@@ -1,0 +1,90 @@
+
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PICOTEARN Missions</title>
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="../index.html"><b>P</b>PICOTEARN</a>
+  <nav>
+    <a href="../index.html">Accueil</a>
+    <a href="../actualites/index.html">Actualités</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <p class="pill">ESPACE MEMBRES</p>
+  <h1 class="page-title">PICOTEARN Missions</h1>
+
+  <section id="authview" class="panel auth">
+    <h2>Connexion / inscription</h2>
+    <p class="muted">Accédez à votre espace membre PICOTEARN.</p>
+
+    <label>Adresse e-mail</label>
+    <input id="email" type="email" placeholder="vous@exemple.com">
+
+    <label>Mot de passe</label>
+    <input id="password" type="password" placeholder="Au moins 8 caractères">
+
+    <div class="actions">
+      <button class="btn primary" id="signup">Créer un compte</button>
+      <button class="btn secondary" id="login">Se connecter</button>
+    </div>
+    <p id="authmsg" class="muted"></p>
+  </section>
+
+  <section id="dashboard" class="hidden">
+    <div class="panel">
+      <h2>Bienvenue sur PICOTEARN !</h2>
+      <p class="muted">Compte connecté : <strong id="memberemail"></strong></p>
+      <button class="btn secondary" id="logout">Déconnexion</button>
+    </div>
+
+    <div class="grid">
+      <article class="article">
+        <p class="muted">Solde confirmé</p>
+        <h2>0.00 USDT</h2>
+        <p class="muted">Aucun gain confirmé pour le moment.</p>
+      </article>
+      <article class="article">
+        <p class="muted">Retrait minimum</p>
+        <h2>10 USDT</h2>
+        <p class="muted">Selon les conditions de paiement.</p>
+      </article>
+    </div>
+
+    <section class="panel">
+      <h2>Mon espace</h2>
+      <div class="actions">
+        <button class="btn primary" data-page="home">Tableau de bord</button>
+        <button class="btn secondary" data-page="missions">Missions</button>
+        <button class="btn secondary" data-page="submissions">Participations</button>
+        <button class="btn secondary" data-page="rewards">Récompenses</button>
+        <button class="btn secondary" data-page="withdrawals">Retraits</button>
+        <button class="btn secondary" data-page="profile">Mon profil</button>
+      </div>
+      <div id="pagecontent" style="margin-top:20px">
+        <h2>Tableau de bord</h2>
+        <p>Bienvenue dans votre espace membre.</p>
+      </div>
+    </section>
+  </section>
+
+  <section class="notice">
+    <b>Information :</b> PICOTEARN ne rémunère pas les faux likes,
+    abonnements, vues, commentaires artificiels ou clics publicitaires.
+    Les récompenses doivent être réellement financées et validées.
+  </section>
+</main>
+
+<footer>PICOTEARN Missions · Publicités AdSense absentes de cet espace.</footer>
+
+<script src="missions.js"></script>
+</body>
+</html>
