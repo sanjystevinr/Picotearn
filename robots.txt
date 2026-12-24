@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://picotearn.sanjystevinr.workers.dev/sitemap.xml
