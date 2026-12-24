@@ -24,15 +24,55 @@ function showDashboard(email) {
 
 function displayPage(page) {
   if (!pagecontent) return;
-  pagecontent.innerHTML =
-    "<h2>Bienvenue sur PICOTEARN Missions</h2>" +
-    "<p>Votre espace membre est connecté.</p>" +
-    "<p>Les missions disponibles seront affichées ici après leur configuration.</p>";
+
+  pagecontent.innerHTML = `
+    <h2>Bienvenue sur PICOTEARN Missions</h2>
+    <p>Votre espace membre est connecté.</p>
+    <p>Accédez aux missions proposées par nos partenaires.</p>
+    <button id="openOfferwall" type="button">
+      Gagner des récompenses
+    </button>
+    <p id="offerwallMessage"></p>
+  `;
+
+  document.getElementById("openOfferwall")
+    .addEventListener("click", openOfferwall);
+}
+
+async function openOfferwall() {
+  const message = document.getElementById("offerwallMessage");
+  const newTab = window.open("about:blank", "_blank");
+
+  if (!newTab) {
+    if (message) message.textContent =
+      "Autorisez les fenêtres pop-up pour PICOTEARN.";
+    return;
+  }
+
+  newTab.document.write("Chargement de vos missions...");
+
+  try {
+    const { data, error } = await client.functions.invoke(
+      "offerwall-user-signature",
+      { body: {} }
+    );
+
+    if (error || !data || !data.url) {
+      throw new Error("Impossible de charger les missions.");
+    }
+
+    newTab.location.href = data.url;
+
+  } catch (error) {
+    newTab.close();
+    if (message) message.textContent = error.message;
+  }
 }
 
 async function auth(mode) {
   if (!client) {
-    if (msg) msg.textContent = "Erreur : Supabase ne se charge pas. Vérifiez votre connexion Internet.";
+    if (msg) msg.textContent =
+      "Erreur : Supabase ne se charge pas. Vérifiez votre connexion Internet.";
     return;
   }
 
@@ -40,7 +80,8 @@ async function auth(mode) {
   const password = document.getElementById("password").value;
 
   if (!email || password.length < 8) {
-    if (msg) msg.textContent = "Entrez un e-mail valide et un mot de passe d'au moins 8 caractères.";
+    if (msg) msg.textContent =
+      "Entrez un e-mail valide et un mot de passe d'au moins 8 caractères.";
     return;
   }
 
@@ -52,16 +93,18 @@ async function auth(mode) {
       : await client.auth.signInWithPassword({ email, password });
 
     if (result.error) {
-      msg.textContent = result.error.message;
+      if (msg) msg.textContent = result.error.message;
       return;
     }
 
     if (mode === "signup" && !result.data.session) {
-      msg.textContent = "Inscription réussie. Vérifiez votre e-mail pour confirmer votre compte.";
+      if (msg) msg.textContent =
+        "Inscription réussie. Vérifiez votre e-mail pour confirmer votre compte.";
       return;
     }
 
     showDashboard(email);
+
   } catch (error) {
     if (msg) msg.textContent = "Erreur : " + error.message;
   }
@@ -69,21 +112,31 @@ async function auth(mode) {
 
 try {
   if (window.supabase) {
-    client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    client = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
   } else if (msg) {
     msg.textContent = "La bibliothèque Supabase ne se charge pas.";
   }
 } catch (error) {
-  if (msg) msg.textContent = "Erreur de configuration : " + error.message;
+  if (msg) msg.textContent =
+    "Erreur de configuration : " + error.message;
 }
 
-document.getElementById("signup").addEventListener("click", () => auth("signup"));
-document.getElementById("login").addEventListener("click", () => auth("login"));
+document.getElementById("signup")
+  .addEventListener("click", () => auth("signup"));
+
+document.getElementById("login")
+  .addEventListener("click", () => auth("login"));
 
 if (client) {
   client.auth.getSession().then(({ data, error }) => {
-    if (!error && data.session) showDashboard(data.session.user.email);
-    else showLogin();
+    if (!error && data.session) {
+      showDashboard(data.session.user.email);
+    } else {
+      showLogin();
+    }
   });
 
   client.auth.onAuthStateChange((event, session) => {
