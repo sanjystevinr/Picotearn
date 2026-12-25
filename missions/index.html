@@ -13,8 +13,6 @@
 :root {
   --blue: #168cff;
   --cyan: #45d5ff;
-  --bg: #030914;
-  --panel: rgba(15,32,54,.88);
   --text: #f3f8ff;
   --muted: #a9bdd4;
 }
@@ -28,7 +26,7 @@ body {
 }
 
 .top {
-  background: rgba(7,17,31,.85);
+  background: rgba(7,17,31,.90);
   border-bottom: 1px solid rgba(75,160,255,.2);
   backdrop-filter: blur(15px);
 }
@@ -90,7 +88,7 @@ body {
   padding: 35px;
   border: 1px solid rgba(75,160,255,.35);
   border-radius: 24px;
-  background: rgba(15,32,54,.88);
+  background: rgba(15,32,54,.94);
   backdrop-filter: blur(18px);
   box-shadow:
     0 20px 70px rgba(0,0,0,.4),
@@ -127,6 +125,7 @@ body {
 
 .input-box {
   position: relative;
+  width: 100%;
 }
 
 .input-icon {
@@ -134,34 +133,40 @@ body {
   left: 15px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   pointer-events: none;
+  z-index: 2;
 }
 
-.auth input {
+.auth .input-box input {
+  display: block;
   width: 100%;
   box-sizing: border-box;
-  padding: 15px 15px 15px 45px;
+  padding: 15px 15px 15px 48px;
   border-radius: 12px;
   border: 1px solid #294b70;
-  background: #091a2d;
-  color: white;
+  background: #091a2d !important;
+  color: #f3f8ff !important;
   outline: none;
   font-size: 15px;
+  color-scheme: dark;
   transition: .25s;
 }
 
-.auth input:focus {
+.auth .input-box input::placeholder {
+  color: #8da6c0 !important;
+  opacity: 1;
+}
+
+.auth .input-box input:focus {
   border-color: #36baff;
   box-shadow: 0 0 0 3px rgba(54,186,255,.13);
 }
 
-.password-box {
-  position: relative;
-}
-
 .password-box input {
-  padding-right: 55px;
+  padding-right: 55px !important;
 }
 
 .password-toggle {
@@ -169,11 +174,22 @@ body {
   right: 10px;
   top: 50%;
   transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
   background: transparent;
   border: none;
   color: #54caff;
-  font-size: 21px;
   cursor: pointer;
+  border-radius: 8px;
+  transition: .2s;
+}
+
+.password-toggle:hover {
+  background: rgba(69,213,255,.12);
+  color: white;
 }
 
 .actions {
@@ -231,7 +247,7 @@ body {
 
 .article,
 .panel {
-  background: var(--panel);
+  background: rgba(15,32,54,.88);
   border: 1px solid rgba(75,160,255,.2);
   border-radius: 18px;
 }
@@ -243,19 +259,39 @@ footer {
 }
 
 @keyframes cardAppear {
-  from { opacity: 0; transform: translateY(25px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes fadeDown {
-  from { opacity: 0; transform: translateY(-15px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media(max-width:550px) {
-  .auth { padding: 23px; }
-  .actions { flex-direction: column; }
-  .auth .actions button { width: 100%; }
+  .auth {
+    padding: 23px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .auth .actions button {
+    width: 100%;
+  }
 }
 
 @media(prefers-reduced-motion:reduce) {
@@ -271,6 +307,7 @@ footer {
 
 <header class="top">
   <a class="brand" href="../index.html"><b>P</b>PICOTEARN</a>
+
   <nav>
     <a href="../index.html">Accueil</a>
     <a href="../actualites/index.html">Actualités</a>
@@ -280,8 +317,10 @@ footer {
 <main class="wrap">
 
   <p class="pill">✦ ESPACE MEMBRES ✦</p>
+
   <h1 class="page-title">Bienvenue sur PICOTEARN</h1>
 
+  <!-- CONNEXION -->
   <section id="authview" class="panel auth">
 
     <h2>Connexion à votre compte</h2>
@@ -293,26 +332,64 @@ footer {
     <label>Adresse e-mail</label>
 
     <div class="input-box">
-      <span class="input-icon">✉</span>
-      <input id="email" type="email"
+
+      <span class="input-icon">
+        <svg viewBox="0 0 24 24" width="21" height="21"
+          fill="none" stroke="#45d5ff" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="3"/>
+          <path d="m4 7 8 6 8-6"/>
+        </svg>
+      </span>
+
+      <input
+        id="email"
+        type="email"
         placeholder="vous@exemple.com"
-        autocomplete="email">
+        autocomplete="email"
+      >
+
     </div>
 
     <label>Mot de passe</label>
 
     <div class="password-box input-box">
-      <span class="input-icon">🔒</span>
-      <input id="password" type="password"
-        placeholder="Votre mot de passe"
-        autocomplete="current-password">
 
-      <button type="button" id="togglePassword"
+      <span class="input-icon">
+        <svg viewBox="0 0 24 24" width="21" height="21"
+          fill="none" stroke="#45d5ff" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="10" width="16" height="11" rx="2"/>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+          <path d="M12 14v3"/>
+        </svg>
+      </span>
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Votre mot de passe"
+        autocomplete="current-password"
+      >
+
+      <button
+        type="button"
+        id="togglePassword"
         class="password-toggle"
-        aria-label="Afficher ou masquer le mot de passe">👁</button>
+        aria-label="Afficher ou masquer le mot de passe"
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22"
+          fill="none" stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+
     </div>
 
     <div class="actions">
+
       <button class="btn primary" id="login">
         Se connecter
       </button>
@@ -320,23 +397,33 @@ footer {
       <button class="btn secondary" id="signup">
         Créer un compte
       </button>
+
     </div>
 
     <p id="authmsg" class="muted"></p>
 
   </section>
 
+  <!-- ESPACE MEMBRE -->
   <section id="dashboard" class="hidden">
 
     <div class="panel">
+
       <h2>Bienvenue sur PICOTEARN !</h2>
+
       <p class="muted">
-        Compte connecté : <strong id="memberemail"></strong>
+        Compte connecté :
+        <strong id="memberemail"></strong>
       </p>
-      <button class="btn secondary" id="logout">Déconnexion</button>
+
+      <button class="btn secondary" id="logout">
+        Déconnexion
+      </button>
+
     </div>
 
     <div class="grid">
+
       <article class="article">
         <p class="muted">Solde confirmé</p>
         <h2 id="confirmedBalance">Chargement...</h2>
@@ -350,33 +437,57 @@ footer {
         <h2>10 USDT</h2>
         <p class="muted">Selon les conditions de paiement.</p>
       </article>
+
     </div>
 
     <section class="panel">
+
       <h2>Mon espace</h2>
 
       <div class="actions">
-        <button class="btn primary" data-page="home">Tableau de bord</button>
-        <button class="btn secondary" data-page="missions">Missions</button>
-        <button class="btn secondary" data-page="submissions">Participations</button>
-        <button class="btn secondary" data-page="rewards">Récompenses</button>
-        <button class="btn secondary" data-page="withdrawals">Retraits</button>
-        <button class="btn secondary" data-page="profile">Mon profil</button>
+
+        <button class="btn primary" data-page="home">
+          Tableau de bord
+        </button>
+
+        <button class="btn secondary" data-page="missions">
+          Missions
+        </button>
+
+        <button class="btn secondary" data-page="submissions">
+          Participations
+        </button>
+
+        <button class="btn secondary" data-page="rewards">
+          Récompenses
+        </button>
+
+        <button class="btn secondary" data-page="withdrawals">
+          Retraits
+        </button>
+
+        <button class="btn secondary" data-page="profile">
+          Mon profil
+        </button>
+
       </div>
 
       <div id="pagecontent" style="margin-top:20px">
         <h2>Tableau de bord</h2>
         <p>Bienvenue dans votre espace membre.</p>
       </div>
+
     </section>
 
   </section>
 
   <section class="notice">
+
     <b>Information :</b>
     PICOTEARN ne rémunère pas les faux likes,
     abonnements, vues, commentaires artificiels ou clics publicitaires.
     Les récompenses doivent être réellement financées et validées.
+
   </section>
 
 </main>
@@ -385,22 +496,39 @@ footer {
   PICOTEARN Missions · Publicités AdSense absentes de cet espace.
 </footer>
 
+<!-- AFFICHER / MASQUER LE MOT DE PASSE -->
 <script>
 const togglePassword = document.getElementById("togglePassword");
+const password = document.getElementById("password");
+
+const eyeOpen = `
+<svg viewBox="0 0 24 24" width="22" height="22"
+fill="none" stroke="currentColor" stroke-width="1.8"
+stroke-linecap="round" stroke-linejoin="round">
+<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+<circle cx="12" cy="12" r="3"/>
+</svg>`;
+
+const eyeClosed = `
+<svg viewBox="0 0 24 24" width="22" height="22"
+fill="none" stroke="currentColor" stroke-width="1.8"
+stroke-linecap="round" stroke-linejoin="round">
+<path d="m3 3 18 18"/>
+<path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a13 13 0 0 1-3 3.7"/>
+<path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.3 0 2.5-.3 3.5-.8"/>
+</svg>`;
 
 togglePassword.addEventListener("click", function() {
-  const password = document.getElementById("password");
 
-  if (password.type === "password") {
-    password.type = "text";
-    this.textContent = "🙈";
-  } else {
-    password.type = "password";
-    this.textContent = "👁";
-  }
+  const visible = password.type === "password";
+
+  password.type = visible ? "text" : "password";
+  this.innerHTML = visible ? eyeClosed : eyeOpen;
+
 });
 </script>
 
+<!-- SCRIPT PRINCIPAL -->
 <script src="missions.js"></script>
 
 </body>
