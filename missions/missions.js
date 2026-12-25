@@ -16,13 +16,25 @@ const formatUSDT = value =>
   Number(value || 0).toFixed(8).replace(/0+$/, "").replace(/\.$/, "") || "0";
 
 function showLogin() {
-  if (authview) authview.style.display = "block";
-  if (dashboard) dashboard.style.display = "none";
+  if (authview) {
+    authview.classList.remove("hidden");
+    authview.style.display = "block";
+  }
+  if (dashboard) {
+    dashboard.classList.add("hidden");
+    dashboard.style.display = "none";
+  }
 }
 
 function showDashboard(email) {
-  if (authview) authview.style.display = "none";
-  if (dashboard) dashboard.style.display = "block";
+  if (authview) {
+    authview.classList.add("hidden");
+    authview.style.display = "none";
+  }
+  if (dashboard) {
+    dashboard.classList.remove("hidden");
+    dashboard.style.display = "block";
+  }
   if (memberemail) memberemail.textContent = email || "";
   displayPage("home");
 }
@@ -36,8 +48,7 @@ async function loadBalance() {
   if (error) throw error;
 
   return (data || []).reduce(
-    (total, row) => total + Number(row.amount_usdt || 0),
-    0
+    (total, row) => total + Number(row.amount_usdt || 0), 0
   );
 }
 
@@ -65,7 +76,7 @@ async function loadWithdrawals() {
 
 function isAdmin() {
   return currentUser?.app_metadata?.picotearn_admin === true ||
-         currentUser?.app_metadata?.picotearn_admin === "true";
+    currentUser?.app_metadata?.picotearn_admin === "true";
 }
 
 async function showAdminWithdrawals() {
@@ -121,7 +132,9 @@ async function showAdminWithdrawals() {
     `).join("");
 
     list.querySelectorAll("[data-save-withdrawal]").forEach(button => {
-      button.addEventListener("click", () => saveAdminWithdrawal(button.dataset.saveWithdrawal));
+      button.addEventListener("click", () =>
+        saveAdminWithdrawal(button.dataset.saveWithdrawal)
+      );
     });
 
   } catch (error) {
@@ -225,19 +238,16 @@ async function showHome() {
 
   try {
     const [balance, profile] = await Promise.all([
-      loadBalance(),
-      loadProfile()
+      loadBalance(), loadProfile()
     ]);
 
     const points = Number(profile?.points_balance || 0);
 
-    // Mise à jour du solde confirmé en haut de la page
     const confirmedBalance = document.getElementById("confirmedBalance");
     const confirmedMessage = document.getElementById("confirmedMessage");
 
-    if (confirmedBalance) {
+    if (confirmedBalance)
       confirmedBalance.textContent = formatUSDT(balance) + " USDT";
-    }
 
     if (confirmedMessage) {
       confirmedMessage.textContent = balance > 0
@@ -292,8 +302,7 @@ async function showWithdrawals() {
 
   try {
     const [balance, withdrawals] = await Promise.all([
-      loadBalance(),
-      loadWithdrawals()
+      loadBalance(), loadWithdrawals()
     ]);
 
     pagecontent.innerHTML = `
@@ -347,7 +356,6 @@ function withdrawalStatusLabel(status) {
     rejected: "Refusé",
     paid: "Payé"
   };
-
   return labels[status] || status || "Inconnu";
 }
 
@@ -366,8 +374,7 @@ function renderWithdrawalHistory(rows) {
       <p>Statut : <strong>${escapeHTML(withdrawalStatusLabel(row.status))}</strong></p>
       <p class="muted">${new Date(row.created_at).toLocaleString("fr-FR")}</p>
       ${row.status === "rejected" && row.admin_note
-        ? `<p><strong>Motif du refus :</strong> ${escapeHTML(row.admin_note)}</p>`
-        : ""}
+        ? `<p><strong>Motif du refus :</strong> ${escapeHTML(row.admin_note)}</p>` : ""}
       ${row.txid ? `<p>Transaction : ${escapeHTML(row.txid)}</p>` : ""}
     </article>
   `).join("");
@@ -383,7 +390,8 @@ async function submitWithdrawal(event) {
   const wallet = document.getElementById("walletAddress").value.trim();
   const network = document.getElementById("network").value;
 
-  if (!Number.isFinite(amount) || amount < 10 || !/^\d+(\.\d{1,2})?$/.test(String(amount))) {
+  if (!Number.isFinite(amount) || amount < 10 ||
+      !/^\d+(\.\d{1,2})?$/.test(String(amount))) {
     message.textContent = "Le montant minimum est de 10 USDT avec deux décimales maximum.";
     return;
   }
@@ -458,15 +466,15 @@ async function openOfferwall() {
   if (message) message.textContent = "Chargement des missions...";
 
   try {
-    const { data: sessionData, error: sessionError } = await client.auth.getSession();
+    const { data: sessionData, error: sessionError } =
+      await client.auth.getSession();
 
     if (sessionError || !sessionData.session) {
       throw new Error("Votre session a expiré. Reconnectez-vous.");
     }
 
     const { data, error } = await client.functions.invoke(
-      "offerwall-user-signature",
-      { body: {} }
+      "offerwall-user-signature", { body: {} }
     );
 
     if (error) throw new Error("Erreur Offerwall : " + error.message);
@@ -478,12 +486,10 @@ async function openOfferwall() {
 
   } catch (error) {
     newTab.close();
-
     if (message) message.textContent = error.message || "Une erreur est survenue.";
 
   } finally {
     openingOfferwall = false;
-
     if (button) button.disabled = false;
   }
 }
@@ -519,7 +525,6 @@ async function auth(mode) {
     if (result.data.session) {
       currentUser = result.data.session.user;
       showDashboard(currentUser.email);
-
       if (msg) msg.textContent = "";
     }
 
