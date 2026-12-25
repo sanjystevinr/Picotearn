@@ -1,7 +1,196 @@
+
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PICOTEARN — Missions et actualités</title><link rel="stylesheet" href="assets/style.css"><meta name="google-site-verification" content="lDC72zalQ2IcaiwRbfJtfJl-Ki1TVOvM8wbFHM6JJZQ" /></head>
-<body><header class="top"><a class="brand" href="index.html"><b>P</b>PICOTEARN</a><nav><a href="missions/index.html">Missions</a><a href="actualites/index.html">Actualités</a><a href="actualites/a-propos.html">À propos</a></nav></header>
-<main class="wrap"><section class="hero"><p class="tag">PLATEFORME NUMÉRIQUE</p><h1>Bienvenue sur <span>PICOTEARN</span></h1><p>Découvrez nos missions numériques et nos contenus pratiques sur les réseaux sociaux et le monde digital.</p><div class="actions"><a class="btn primary" href="missions/index.html">Accéder aux missions</a><a class="btn secondary" href="actualites/index.html">Lire les actualités</a></div></section>
-<section class="tiles"><article><div class="symbol">◎</div><h2>PICOTEARN Missions</h2><p>Un espace dédié aux missions, à leur validation et au suivi des récompenses.</p><a href="missions/index.html">Découvrir →</a></article><article><div class="symbol">▤</div><h2>PICOTEARN Actualités</h2><p>Des articles originaux, guides et conseils utiles sur les outils numériques.</p><a href="actualites/index.html">Lire les articles →</a></article></section>
-<p class="disclaimer">PICOTEARN est en phase de mise en place. Les récompenses et retraits réels ne sont pas activés tant que les contrôles, le financement et les connexions nécessaires ne sont pas finalisés.</p></main><footer>© 2026 PICOTEARN · <a href="actualites/confidentialite.html">Confidentialité</a> · <a href="actualites/contact.html">Contact</a></footer></body></html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PICOTEARN — Missions et actualités</title>
+<link rel="stylesheet" href="assets/style.css">
+<meta name="google-site-verification" content="lDC72zalQ2IcaiwRbfJtfJl-Ki1TVOvM8wbFHM6JJZQ">
+
+<style>
+.home-hero {
+  position:relative;
+  overflow:hidden;
+  padding:55px;
+  border-radius:24px;
+  background:linear-gradient(120deg,#10243a,#123d3b);
+  border:1px solid #1e8e65;
+}
+.home-hero h1 {font-size:clamp(36px,5vw,58px);max-width:650px}
+.home-hero p {max-width:600px}
+.hero-photo {
+  width:100%;
+  max-height:300px;
+  object-fit:cover;
+  border-radius:18px;
+  margin-top:25px;
+}
+.stickers {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:25px 0;
+}
+.sticker {
+  background:#172b3e;
+  border:1px solid #277b60;
+  border-radius:16px;
+  padding:13px 18px;
+  font-size:15px;
+  box-shadow:0 8px 25px #0004;
+}
+.sticker span {font-size:23px;margin-right:7px}
+.home-cards {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:20px;
+  margin:30px 0;
+}
+.home-card {
+  overflow:hidden;
+  background:#151f2c;
+  border:1px solid #294052;
+  border-radius:20px;
+}
+.home-card img {
+  width:100%;
+  height:190px;
+  object-fit:cover;
+  display:block;
+}
+.home-card-content {padding:22px}
+.home-card h2 {margin-top:0}
+.home-card p {color:#aab8c5}
+.section-heading {margin-top:45px}
+.home-banner {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  flex-wrap:wrap;
+  padding:28px;
+  border-radius:20px;
+  background:linear-gradient(110deg,#123b32,#10243a);
+  border:1px solid #267b5b;
+}
+.home-banner .big-emoji {font-size:65px}
+.home-footer-note {
+  margin-top:25px;
+  padding:18px;
+  background:#172b3e;
+  border-radius:14px;
+  color:#c4d4df;
+  font-size:13px;
+}
+@media(max-width:700px) {
+  .home-hero {padding:28px 20px}
+  .home-cards {grid-template-columns:1fr}
+  .home-card img {height:170px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="top">
+  <a class="brand" href="index.html"><b>P</b>PICOTEARN</a>
+  <nav>
+    <a href="missions/index.html">Missions</a>
+    <a href="actualites/index.html">Actualités</a>
+    <a href="actualites/a-propos.html">À propos</a>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <section class="home-hero">
+    <p class="tag">BIENVENUE SUR PICOTEARN</p>
+    <h1>Explorez le monde des <span>missions numériques</span></h1>
+    <p>
+      Découvrez des missions proposées par nos partenaires,
+      suivez vos récompenses et explorez nos contenus numériques.
+    </p>
+
+    <div class="actions">
+      <a class="btn primary" href="missions/index.html">Découvrir les missions</a>
+      <a class="btn secondary" href="actualites/index.html">Lire les actualités</a>
+    </div>
+
+    <img class="hero-photo"
+      src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&auto=format&fit=crop"
+      alt="Espace de travail numérique">
+  </section>
+
+  <div class="stickers">
+    <div class="sticker"><span>🎁</span>Récompenses</div>
+    <div class="sticker"><span>💰</span>Points et gains</div>
+    <div class="sticker"><span>📱</span>Missions mobiles</div>
+    <div class="sticker"><span>🚀</span>Découvertes</div>
+    <div class="sticker"><span>🌟</span>Bonus partenaires</div>
+  </div>
+
+  <h2 class="section-heading">Découvrez PICOTEARN</h2>
+
+  <section class="home-cards">
+
+    <article class="home-card">
+      <img
+        src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900&auto=format&fit=crop"
+        alt="Paiement numérique">
+      <div class="home-card-content">
+        <p class="pill">ESPACE MISSIONS</p>
+        <h2>🎯 PICOTEARN Missions</h2>
+        <p>
+          Explorez les offres de nos partenaires et consultez
+          les missions disponibles dans votre espace membre.
+        </p>
+        <a class="btn primary" href="missions/index.html">Accéder aux missions</a>
+      </div>
+    </article>
+
+    <article class="home-card">
+      <img
+        src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=900&auto=format&fit=crop"
+        alt="Équipe travaillant avec des outils numériques">
+      <div class="home-card-content">
+        <p class="pill">ESPACE ACTUALITÉS</p>
+        <h2>📰 PICOTEARN Actualités</h2>
+        <p>
+          Retrouvez des guides, des conseils pratiques
+          et des informations sur les outils numériques.
+        </p>
+        <a class="btn primary" href="actualites/index.html">Lire les articles</a>
+      </div>
+    </article>
+
+  </section>
+
+  <section class="home-banner">
+    <div>
+      <p class="tag">VOTRE ESPACE NUMÉRIQUE</p>
+      <h2>Prêt à découvrir PICOTEARN ?</h2>
+      <p>Connectez-vous et explorez votre espace membre.</p>
+      <a class="btn primary" href="missions/index.html">Mon espace membre</a>
+    </div>
+    <div class="big-emoji">💎🎁</div>
+  </section>
+
+  <div class="home-footer-note">
+    <strong>Information :</strong>
+    Les missions et récompenses dépendent des offres des partenaires,
+    de leur validation et des conditions applicables.
+    Les retraits sont soumis au seuil minimum et aux vérifications PICOTEARN.
+    Les clics publicitaires ne sont jamais rémunérés.
+  </div>
+
+</main>
+
+<footer>
+  © 2026 PICOTEARN ·
+  <a href="actualites/confidentialite.html">Confidentialité</a> ·
+  <a href="actualites/contact.html">Contact</a>
+</footer>
+
+</body>
+</html>
