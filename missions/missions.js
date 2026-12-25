@@ -489,7 +489,7 @@ async function showMissions() {
   try {
     const { data, error } = await client
       .from("missions")
-      .select("id, title, description, category, rewards_usdt, estimated_minutes, is_active")
+      .select("id, title, description, category, reward_usdt, estimated_minutes, is_active")
       .eq("is_active", true)
       .order("created_at", { ascending: false });
 
