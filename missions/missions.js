@@ -55,7 +55,7 @@ async function loadProfile() {
 async function loadWithdrawals() {
   const { data, error } = await client
     .from("withdrawal_requests")
-    .select("id, amount_usdt, network, status, txid, created_at")
+    .select("id, amount_usdt, network, status, txid, admin_note, created_at")
     .eq("user_id", currentUser.id)
     .order("created_at", { ascending: false });
 
@@ -313,6 +313,16 @@ async function showWithdrawals() {
   }
 }
 
+function withdrawalStatusLabel(status) {
+  const labels = {
+    pending: "En attente",
+    approved: "Approuvé",
+    rejected: "Refusé",
+    paid: "Payé"
+  };
+  return labels[status] || status || "Inconnu";
+}
+
 function renderWithdrawalHistory(rows) {
   const container = document.getElementById("withdrawHistory");
 
@@ -325,8 +335,11 @@ function renderWithdrawalHistory(rows) {
     <article class="article">
       <p><strong>${formatUSDT(row.amount_usdt)} USDT</strong></p>
       <p>Réseau : ${escapeHTML(row.network)}</p>
-      <p>Statut : <strong>${escapeHTML(row.status)}</strong></p>
+      <p>Statut : <strong>${escapeHTML(withdrawalStatusLabel(row.status))}</strong></p>
       <p class="muted">${new Date(row.created_at).toLocaleString("fr-FR")}</p>
+      ${row.status === "rejected" && row.admin_note
+        ? `<p><strong>Motif du refus :</strong> ${escapeHTML(row.admin_note)}</p>`
+        : ""}
       ${row.txid ? `<p>Transaction : ${escapeHTML(row.txid)}</p>` : ""}
     </article>
   `).join("");
