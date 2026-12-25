@@ -5,10 +5,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#071426">
+
 <title>PICOTEARN — Espace membre</title>
 
 <link rel="stylesheet" href="../assets/style.css">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
 
 <style>
 :root {
@@ -63,6 +66,8 @@ body {
   margin:12px auto;
   color:#a9bdd4;
 }
+
+/* CONNEXION */
 
 .auth {
   position:relative;
@@ -211,6 +216,8 @@ body {
   margin-top:20px;
 }
 
+/* TABLEAU DE BORD */
+
 #dashboard {
   margin-top:30px;
 }
@@ -248,15 +255,31 @@ body {
   font-size:27px;
 }
 
+/* NAVIGATION PROFESSIONNELLE */
+
 #dashboard [data-page] {
-  min-height:44px;
-  padding:11px 16px;
-  border-radius:11px;
-  background:#142d49;
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:11px;
+  min-height:48px;
+  padding:12px 17px;
+  border-radius:13px;
+  background:linear-gradient(145deg,#142d49,#10233c);
   color:#eaf5ff;
   border:1px solid #31516f;
   font-weight:700;
-  transition:.2s;
+  font-size:13px;
+  transition:all .25s ease;
+}
+
+#dashboard [data-page] svg {
+  width:20px;
+  height:20px;
+  flex-shrink:0;
+  color:#45d5ff;
+  stroke-width:2;
+  transition:all .25s ease;
 }
 
 #dashboard [data-page]:hover,
@@ -264,6 +287,46 @@ body {
   background:linear-gradient(135deg,#168cff,#45d5ff);
   color:#061b30;
   border-color:#45d5ff;
+  box-shadow:0 7px 22px rgba(22,140,255,.25);
+  transform:translateY(-2px);
+}
+
+#dashboard [data-page]:hover svg,
+#dashboard [data-page].active svg {
+  color:white;
+  transform:scale(1.12);
+}
+
+/* BOUTONS */
+
+#dashboard .btn {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+}
+
+#dashboard .btn svg {
+  width:19px;
+  height:19px;
+  stroke-width:2.2;
+  flex-shrink:0;
+}
+
+#dashboard .btn.primary svg {
+  color:white;
+}
+
+#dashboard .btn.secondary svg {
+  color:#45d5ff;
+}
+
+#dashboard .btn.primary:hover svg {
+  color:white;
+}
+
+#dashboard .btn.secondary:hover svg {
+  color:white;
 }
 
 .member-menu {
@@ -302,6 +365,8 @@ footer {
   text-align:center;
 }
 
+/* RESPONSIVE */
+
 @media(max-width:650px) {
   .wrap {
     padding:0 15px;
@@ -330,6 +395,13 @@ footer {
 
   #dashboard [data-page] {
     flex:1 1 42%;
+    padding:10px 12px;
+    gap:8px;
+  }
+
+  #dashboard [data-page] svg {
+    width:18px;
+    height:18px;
   }
 }
 </style>
@@ -372,14 +444,8 @@ footer {
     <label for="email">Adresse e-mail</label>
 
     <div class="input-box">
-
       <span class="input-icon">
-        <svg viewBox="0 0 24 24" width="21" height="21"
-          fill="none" stroke="#45d5ff" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="5" width="18" height="14" rx="3"/>
-          <path d="m4 7 8 6 8-6"/>
-        </svg>
+        <i data-lucide="mail"></i>
       </span>
 
       <input
@@ -388,7 +454,6 @@ footer {
         placeholder="exemple@email.com"
         autocomplete="email"
       >
-
     </div>
 
     <label for="password">Mot de passe</label>
@@ -396,13 +461,7 @@ footer {
     <div class="password-box input-box">
 
       <span class="input-icon">
-        <svg viewBox="0 0 24 24" width="21" height="21"
-          fill="none" stroke="#45d5ff" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round">
-          <rect x="4" y="10" width="16" height="11" rx="2"/>
-          <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
-          <path d="M12 14v3"/>
-        </svg>
+        <i data-lucide="lock-keyhole"></i>
       </span>
 
       <input
@@ -418,12 +477,7 @@ footer {
         class="password-toggle"
         aria-label="Afficher ou masquer le mot de passe"
       >
-        <svg viewBox="0 0 24 24" width="22" height="22"
-          fill="none" stroke="currentColor" stroke-width="1.8"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
-          <circle cx="12" cy="12" r="3"/>
-        </svg>
+        <i data-lucide="eye"></i>
       </button>
 
     </div>
@@ -431,10 +485,12 @@ footer {
     <div class="actions">
 
       <button class="btn primary" id="login" type="button">
+        <i data-lucide="log-in"></i>
         Se connecter
       </button>
 
       <button class="btn secondary" id="signup" type="button">
+        <i data-lucide="user-plus"></i>
         Créer un compte
       </button>
 
@@ -443,7 +499,7 @@ footer {
     <p id="authmsg" class="muted" aria-live="polite"></p>
 
     <div class="security-note">
-      <span>🔒</span>
+      <i data-lucide="shield-check"></i>
       <span>Connexion sécurisée à votre espace personnel</span>
     </div>
 
@@ -461,6 +517,7 @@ footer {
       </p>
 
       <button class="btn secondary" id="logout" type="button">
+        <i data-lucide="log-out"></i>
         Se déconnecter
       </button>
     </div>
@@ -468,7 +525,10 @@ footer {
     <div class="stats-grid">
 
       <article class="article">
-        <p class="muted">Solde confirmé</p>
+        <p class="muted">
+          <i data-lucide="wallet"></i>
+          Solde confirmé
+        </p>
         <h2 id="confirmedBalance">Chargement...</h2>
         <p class="muted" id="confirmedMessage">
           Récupération de votre solde...
@@ -476,7 +536,10 @@ footer {
       </article>
 
       <article class="article">
-        <p class="muted">Seuil minimum de retrait</p>
+        <p class="muted">
+          <i data-lucide="badge-dollar-sign"></i>
+          Seuil minimum de retrait
+        </p>
         <h2>10 USDT</h2>
         <p class="muted">
           Les demandes sont soumises aux conditions de paiement.
@@ -496,26 +559,32 @@ footer {
       <div class="actions">
 
         <button class="btn primary" data-page="home" type="button">
+          <i data-lucide="layout-dashboard"></i>
           Tableau de bord
         </button>
 
         <button class="btn secondary" data-page="missions" type="button">
+          <i data-lucide="list-checks"></i>
           Mes missions
         </button>
 
         <button class="btn secondary" data-page="submissions" type="button">
+          <i data-lucide="clipboard-check"></i>
           Mes participations
         </button>
 
         <button class="btn secondary" data-page="rewards" type="button">
+          <i data-lucide="gift"></i>
           Mes récompenses
         </button>
 
         <button class="btn secondary" data-page="withdrawals" type="button">
+          <i data-lucide="wallet-cards"></i>
           Mes retraits
         </button>
 
         <button class="btn secondary" data-page="profile" type="button">
+          <i data-lucide="user-round"></i>
           Mon profil
         </button>
 
@@ -526,6 +595,18 @@ footer {
         <p class="muted">
           Retrouvez ici le résumé de votre activité PICOTEARN.
         </p>
+
+        <div class="actions">
+          <button class="btn primary" data-page="missions" type="button">
+            <i data-lucide="rocket"></i>
+            Découvrir les missions
+          </button>
+
+          <button class="btn secondary" data-page="withdrawals" type="button">
+            <i data-lucide="wallet-cards"></i>
+            Demander un retrait
+          </button>
+        </div>
       </div>
 
     </section>
@@ -553,30 +634,31 @@ footer {
 const togglePassword = document.getElementById("togglePassword");
 const password = document.getElementById("password");
 
-const eyeOpen = `
-<svg viewBox="0 0 24 24" width="22" height="22"
-fill="none" stroke="currentColor" stroke-width="1.8"
-stroke-linecap="round" stroke-linejoin="round">
-<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
-<circle cx="12" cy="12" r="3"/>
-</svg>`;
-
-const eyeClosed = `
-<svg viewBox="0 0 24 24" width="22" height="22"
-fill="none" stroke="currentColor" stroke-width="1.8"
-stroke-linecap="round" stroke-linejoin="round">
-<path d="m3 3 18 18"/>
-<path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7s-3.5 7-10 7c-1.3 0-2.5-.3-3.5-.8"/>
-</svg>`;
-
 togglePassword.addEventListener("click", function() {
   const visible = password.type === "password";
+
   password.type = visible ? "text" : "password";
-  this.innerHTML = visible ? eyeClosed : eyeOpen;
+
+  this.innerHTML = visible
+    ? '<i data-lucide="eye-off"></i>'
+    : '<i data-lucide="eye"></i>';
+
+  if (window.lucide) {
+    lucide.createIcons();
+  }
 });
 </script>
 
 <script src="missions.js"></script>
+
+<script>
+/* Initialisation des icônes après le chargement de la page */
+document.addEventListener("DOMContentLoaded", function() {
+  if (window.lucide) {
+    lucide.createIcons();
+  }
+});
+</script>
 
 </body>
 </html>
