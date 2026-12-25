@@ -1,529 +1,946 @@
-```html
-<!doctype html>
-<html lang="fr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PICOTEARN — Espace membre</title>
 
-<link rel="stylesheet" href="../assets/style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+/* =====================================================
+   PICOTEARN — ESPACE MEMBRE
+   Connexion, tableau de bord, missions et retraits
+   ===================================================== */
 
-<style>
-:root {
-  --bg:#07111f;
-  --panel:#101e30;
-  --panel2:#14263b;
-  --line:rgba(150,190,220,.13);
-  --text:#f3f8ff;
-  --muted:#91a7bf;
-  --blue:#168cff;
-  --cyan:#45d5ff;
-}
+const SUPABASE_URL = "https://rmhzkdnoxqnmfqridjhv.supabase.co";
 
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Inter,Arial,sans-serif;
-}
-a{color:inherit;text-decoration:none}
-button{font:inherit;cursor:pointer}
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_taxagg_7BOYazYoKezutUw_QexhPd3F";
 
-.auth-screen{
-  min-height:100vh;
-  display:grid;
-  place-items:center;
-  padding:22px;
-  background:
-    radial-gradient(circle at 20% 10%,rgba(22,140,255,.18),transparent 35%),
-    var(--bg);
-}
-.auth-card{
-  width:100%;
-  max-width:430px;
-  padding:34px;
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:22px;
-  box-shadow:0 25px 80px #0006;
-}
-.brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  font-size:22px;
-  font-weight:900;
-  letter-spacing:.5px;
-}
-.brand-icon{
-  width:43px;height:43px;
-  display:grid;place-items:center;
-  border-radius:14px;
-  color:white;
-  font-weight:900;
-  background:linear-gradient(135deg,var(--blue),var(--cyan));
-  box-shadow:0 8px 25px #168cff55;
-}
-.auth-card h1{font-size:26px;margin:28px 0 8px}
-.muted{color:var(--muted);font-size:14px;line-height:1.6}
-.field{margin-top:19px}
-.field label{display:block;margin-bottom:8px;font-size:13px;color:#c9d8e8}
-.field input{
-  width:100%;
-  padding:14px;
-  border-radius:12px;
-  border:1px solid var(--line);
-  background:#091626;
-  color:white;
-  outline:none;
-}
-.field input:focus{border-color:var(--blue)}
-.auth-actions{display:grid;gap:11px;margin-top:22px}
-.primary-btn,.secondary-btn{
-  border:0;border-radius:12px;padding:14px;
-  font-weight:800;
-}
-.primary-btn{
-  color:white;
-  background:linear-gradient(100deg,#1478ee,#27b9f5);
-}
-.secondary-btn{
-  color:#dcecff;
-  background:#1b3049;
-  border:1px solid var(--line);
-}
-#authmsg{font-size:13px;color:var(--cyan);margin-top:15px}
+// Vérification des éléments HTML
+const msg = document.getElementById("authmsg");
+const authview = document.getElementById("authview");
+const dashboard = document.getElementById("dashboard");
+const memberemail = document.getElementById("memberemail");
+const pagecontent = document.getElementById("pagecontent");
 
-.hidden{display:none!important}
-
-.app-shell{min-height:100vh;display:flex}
-.sidebar{
-  width:255px;
-  flex-shrink:0;
-  min-height:100vh;
-  padding:25px 17px;
-  background:#0b1828;
-  border-right:1px solid var(--line);
-  display:flex;
-  flex-direction:column;
-}
-.sidebar .brand{padding:4px 9px 30px}
-.side-label{
-  padding:12px 12px 9px;
-  color:#6f88a3;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1.5px;
-}
-.side-nav{display:grid;gap:7px}
-.side-nav button{
-  width:100%;
-  display:flex;
-  align-items:center;
-  gap:13px;
-  padding:13px 14px;
-  border:1px solid transparent;
-  border-radius:12px;
-  color:#9eb2c9;
-  background:transparent;
-  text-align:left;
-  font-size:14px;
-  font-weight:700;
-  transition:.2s;
-}
-.side-nav button:hover,
-.side-nav button.active{
-  color:white;
-  background:linear-gradient(100deg,#147de72b,#20b9f51c);
-  border-color:#168cff40;
-}
-.nav-icon{
-  width:22px;
-  text-align:center;
-  font-size:17px;
-}
-.sidebar-bottom{
-  margin-top:auto;
-  padding:15px 12px;
-  border:1px solid var(--line);
-  border-radius:14px;
-  background:#102238;
-}
-.sidebar-bottom strong{display:block;font-size:13px}
-.sidebar-bottom span{font-size:11px;color:var(--muted)}
-
-.main-area{flex:1;min-width:0}
-.topbar{
-  min-height:76px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  padding:15px 30px;
-  background:#0b1828;
-  border-bottom:1px solid var(--line);
-}
-.topbar-title{font-size:17px;font-weight:800}
-.account-area{display:flex;align-items:center;gap:13px}
-.account-email{
-  color:#b7c9dc;
-  font-size:13px;
-  max-width:220px;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.logout-btn{
-  padding:10px 14px;
-  color:#ffb6b6;
-  background:#ef44441a;
-  border:1px solid #ef444433;
-  border-radius:10px;
-  font-weight:700;
-  font-size:12px;
-}
-.content-area{padding:30px;max-width:1450px;margin:auto}
-.welcome-row{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-  margin-bottom:25px;
-}
-.welcome-row h1{font-size:25px;margin:0 0 7px}
-.welcome-row p{margin:0;color:var(--muted);font-size:13px}
-.status-pill{
-  padding:9px 13px;
-  color:#55e5b0;
-  background:#18b98118;
-  border:1px solid #18b98138;
-  border-radius:30px;
-  font-size:12px;
-  font-weight:800;
-}
-.balance-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:17px;
-  margin-bottom:25px;
-}
-.balance-card{
-  min-height:145px;
-  padding:22px;
-  border-radius:18px;
-  border:1px solid var(--line);
-  background:linear-gradient(145deg,#142b44,#101d30);
-}
-.balance-card.featured{
-  background:linear-gradient(120deg,#116bd0,#168cff 65%,#24b9ed);
-  border:0;
-  box-shadow:0 12px 35px #168cff25;
-}
-.card-top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  color:#c0d2e5;
-  font-size:13px;
-}
-.card-symbol{
-  width:35px;height:35px;
-  display:grid;place-items:center;
-  border-radius:11px;
-  background:#ffffff18;
-  font-size:17px;
-}
-.card-number{
-  display:block;
-  margin-top:20px;
-  font-size:27px;
-  font-weight:900;
-  letter-spacing:-.5px;
-}
-.card-note{display:block;margin-top:6px;color:#b7d4ed;font-size:11px}
-.featured .card-top,.featured .card-note{color:#e7f5ff}
-.quick-section{
-  margin-bottom:25px;
-  padding:22px;
-  border-radius:18px;
-  border:1px solid var(--line);
-  background:var(--panel);
-}
-.section-heading{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin-bottom:18px;
-}
-.section-heading h2{font-size:17px;margin:0}
-.quick-grid{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:13px;
-}
-.quick-item{
-  padding:17px;
-  border-radius:13px;
-  border:1px solid var(--line);
-  background:#0c1b2d;
-}
-.quick-item strong{display:block;font-size:14px;margin-bottom:6px}
-.quick-item span{color:var(--muted);font-size:12px;line-height:1.5}
-.page-content{
-  padding:22px;
-  border-radius:18px;
-  border:1px solid var(--line);
-  background:var(--panel);
-  min-height:180px;
-  overflow:hidden;
-}
-.notice{
-  margin-top:20px;
-  padding:14px 16px;
-  border-radius:12px;
-  border:1px solid #168cff35;
-  background:#168cff12;
-  color:#b8d9f8;
-  font-size:12px;
-  line-height:1.6;
-}
-.footer{
-  padding:20px 30px;
-  color:#6f849c;
-  font-size:11px;
-  border-top:1px solid var(--line);
-}
-
-/* Mise en forme des pages générées par missions.js */
-.page-content h2{font-size:20px}
-.page-content h3{font-size:16px}
-.page-content p{line-height:1.6}
-.page-content input,.page-content select,.page-content textarea{
-  max-width:100%;
-  padding:12px;
-  color:white;
-  background:#091626;
-  border:1px solid var(--line);
-  border-radius:10px;
-}
-.page-content button{
-  padding:11px 15px;
-  border:0;
-  border-radius:10px;
-  color:white;
-  background:linear-gradient(100deg,#1478ee,#27b9f5);
-  font-weight:700;
-}
-.page-content table{width:100%;border-collapse:collapse}
-.page-content th,.page-content td{
-  padding:12px;
-  border-bottom:1px solid var(--line);
-  text-align:left;
-  font-size:13px;
-}
-
-@media(max-width:900px){
-  .sidebar{width:210px}
-  .content-area{padding:22px}
-  .balance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:650px){
-  .app-shell{display:block}
-  .sidebar{
-    width:100%;
-    min-height:auto;
-    padding:13px;
-    border-right:0;
-    border-bottom:1px solid var(--line);
-  }
-  .sidebar .brand{padding:5px 7px 13px}
-  .side-label,.sidebar-bottom{display:none}
-  .side-nav{
-    display:flex;
-    overflow-x:auto;
-    gap:6px;
-    padding-bottom:4px;
-  }
-  .side-nav button{
-    width:auto;
-    flex-shrink:0;
-    padding:10px;
-    font-size:12px;
-  }
-  .nav-icon{display:none}
-  .topbar{padding:13px 16px}
-  .account-email{max-width:125px}
-  .content-area{padding:18px 14px}
-  .balance-grid{grid-template-columns:1fr}
-  .quick-grid{grid-template-columns:1fr}
-  .welcome-row{align-items:flex-start}
-  .welcome-row h1{font-size:21px}
-  .footer{padding:18px}
-}
-</style>
-</head>
-
-<body>
-
-<!-- CONNEXION -->
-<section id="authview" class="auth-screen">
-  <div class="auth-card">
-    <div class="brand">
-      <div class="brand-icon">P</div>
-      <span>PICOTEARN</span>
-    </div>
-
-    <h1>Bienvenue !</h1>
-    <p class="muted">Connecte-toi à ton espace membre pour accéder aux missions et suivre tes gains.</p>
-
-    <div class="field">
-      <label for="email">Adresse e-mail</label>
-      <input id="email" type="email" placeholder="exemple@email.com" autocomplete="email">
-    </div>
-
-    <div class="field">
-      <label for="password">Mot de passe</label>
-      <input id="password" type="password" placeholder="Ton mot de passe" autocomplete="current-password">
-      <button id="togglePassword" type="button" class="secondary-btn" style="margin-top:9px;padding:8px 12px;font-size:12px">Afficher le mot de passe</button>
-    </div>
-
-    <div class="auth-actions">
-      <button id="login" class="primary-btn" type="button">Se connecter</button>
-      <button id="signup" class="secondary-btn" type="button">Créer un compte</button>
-    </div>
-
-    <div id="authmsg"></div>
-  </div>
-</section>
-
-<!-- TABLEAU DE BORD -->
-<section id="dashboard" class="app-shell hidden">
-
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">P</div>
-      <span>PICOTEARN</span>
-    </div>
-
-    <div class="side-label">MENU PRINCIPAL</div>
-
-    <nav class="side-nav">
-      <button type="button" data-page="home" class="active"><span class="nav-icon">⌂</span>Vue générale</button>
-      <button type="button" data-page="missions"><span class="nav-icon">◈</span>Missions</button>
-      <button type="button" data-page="submissions"><span class="nav-icon">▤</span>Mes preuves</button>
-      <button type="button" data-page="rewards"><span class="nav-icon">◆</span>Récompenses</button>
-      <button type="button" data-page="withdrawals"><span class="nav-icon">⇧</span>Retraits</button>
-      <button type="button" data-page="profile"><span class="nav-icon">◎</span>Mon profil</button>
-    </nav>
-
-    <div class="sidebar-bottom">
-      <strong>Compte PICOTEARN</strong>
-      <span>Espace membre sécurisé</span>
-    </div>
-  </aside>
-
-  <div class="main-area">
-    <header class="topbar">
-      <div class="topbar-title">Espace membre</div>
-      <div class="account-area">
-        <span id="memberemail" class="account-email"></span>
-        <button id="logout" type="button" class="logout-btn">Déconnexion</button>
-      </div>
-    </header>
-
-    <main class="content-area">
-      <div class="welcome-row">
-        <div>
-          <h1>Tableau de bord</h1>
-          <p>Bienvenue dans ton espace PICOTEARN.</p>
-        </div>
-        <span class="status-pill">● Compte connecté</span>
-      </div>
-
-      <!-- Éléments conservés pour missions.js -->
-      <div class="balance-grid">
-        <div class="balance-card featured">
-          <div class="card-top">
-            <span>Solde confirmé</span>
-            <span class="card-symbol">₮</span>
-          </div>
-          <strong id="confirmedBalance" class="card-number">0.000000 USDT</strong>
-          <span id="confirmedMessage" class="card-note">Chargement de tes gains...</span>
-        </div>
-
-        <div class="balance-card">
-          <div class="card-top">
-            <span>Objectif de retrait</span>
-            <span class="card-symbol">⇧</span>
-          </div>
-          <strong class="card-number">10 USDT</strong>
-          <span class="card-note">Seuil minimum de retrait</span>
-        </div>
-
-        <div class="balance-card">
-          <div class="card-top">
-            <span>Récompenses</span>
-            <span class="card-symbol">◆</span>
-          </div>
-          <strong class="card-number">USDT</strong>
-          <span class="card-note">Récompenses des missions partenaires</span>
-        </div>
-      </div>
-
-      <section class="quick-section">
-        <div class="section-heading">
-          <h2>Accès rapide</h2>
-        </div>
-        <div class="quick-grid">
-          <div class="quick-item">
-            <strong>◈ Missions</strong>
-            <span>Découvre les missions disponibles et participe.</span>
-          </div>
-          <div class="quick-item">
-            <strong>⇧ Retraits</strong>
-            <span>Consulte et demande tes retraits disponibles.</span>
-          </div>
-          <div class="quick-item">
-            <strong>◎ Profil</strong>
-            <span>Consulte les informations de ton compte.</span>
-          </div>
-        </div>
-      </section>
-
-      <div id="pagecontent" class="page-content">
-        Chargement de ton espace...
-      </div>
-
-      <div class="notice">
-        Les récompenses sont confirmées après validation par les plateformes partenaires.
-        Ne partage jamais ton mot de passe ni tes informations privées.
-      </div>
-    </main>
-
-    <footer class="footer">
-      © PICOTEARN — Espace membre
-    </footer>
-  </div>
-</section>
-
-<script>
+const emailInput = document.getElementById("email");
 const passwordInput = document.getElementById("password");
-const togglePassword = document.getElementById("togglePassword");
 
-if (togglePassword && passwordInput) {
-  togglePassword.addEventListener("click", function () {
-    const visible = passwordInput.type === "password";
-    passwordInput.type = visible ? "text" : "password";
-    togglePassword.textContent = visible
-      ? "Masquer le mot de passe"
-      : "Afficher le mot de passe";
+let client = null;
+let currentUser = null;
+let openingOfferwall = false;
+let busy = false;
+
+/* =====================================================
+   INITIALISATION SUPABASE
+   ===================================================== */
+
+if (!window.supabase) {
+  showMessage("Erreur : Supabase ne se charge pas. Vérifie ta connexion Internet.");
+} else {
+  client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
+  );
+}
+
+/* =====================================================
+   OUTILS
+   ===================================================== */
+
+function formatUSDT(value) {
+  const number = Number(value || 0);
+
+  return number.toLocaleString("en-US", {
+    minimumFractionDigits: 6,
+    maximumFractionDigits: 6
+  }) + " USDT";
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function (character) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[character];
   });
 }
-</script>
 
-<script src="missions.js"></script>
-</body>
-</html>
-```
+function showMessage(message, isError = false) {
+  if (!msg) return;
+
+  msg.textContent = message;
+  msg.style.color = isError ? "#ff8585" : "#45d5ff";
+}
+
+function showPageMessage(message) {
+  if (pagecontent) {
+    pagecontent.innerHTML =
+      `<p>${escapeHTML(message)}</p>`;
+  }
+}
+
+function requireClient() {
+  if (!client) {
+    showMessage("Supabase n'est pas disponible.", true);
+    return false;
+  }
+
+  return true;
+}
+
+/* =====================================================
+   AFFICHAGE CONNEXION / TABLEAU DE BORD
+   ===================================================== */
+
+function showLogin() {
+  currentUser = null;
+
+  if (authview) authview.classList.remove("hidden");
+  if (dashboard) dashboard.classList.add("hidden");
+  if (memberemail) memberemail.textContent = "";
+
+  showMessage("");
+}
+
+async function showDashboard(user) {
+  if (!user) return;
+
+  currentUser = user;
+
+  if (authview) authview.classList.add("hidden");
+  if (dashboard) dashboard.classList.remove("hidden");
+  if (memberemail) memberemail.textContent = user.email || "";
+
+  await displayPage("home");
+}
+
+/* =====================================================
+   SOLDE CONFIRMÉ
+   ===================================================== */
+
+async function loadBalance() {
+  if (!currentUser) return 0;
+
+  const balanceElement =
+    document.getElementById("confirmedBalance");
+
+  const messageElement =
+    document.getElementById("confirmedMessage");
+
+  try {
+    const { data, error } = await client
+      .from("ledger")
+      .select("amount_usdt")
+      .eq("user_id", currentUser.id);
+
+    if (error) throw error;
+
+    const total = (data || []).reduce(function (sum, item) {
+      return sum + Number(item.amount_usdt || 0);
+    }, 0);
+
+    if (balanceElement) {
+      balanceElement.textContent = formatUSDT(total);
+    }
+
+    if (messageElement) {
+      messageElement.textContent = "Tes gains confirmés";
+    }
+
+    return total;
+
+  } catch (error) {
+    console.error("Erreur solde :", error);
+
+    if (messageElement) {
+      messageElement.textContent = "Impossible de charger le solde.";
+    }
+
+    return 0;
+  }
+}
+
+/* =====================================================
+   PROFIL
+   ===================================================== */
+
+async function loadProfile() {
+  if (!currentUser) return null;
+
+  const { data, error } = await client
+    .from("profiles")
+    .select("full_name, points_balance")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erreur profil :", error);
+    return null;
+  }
+
+  return data;
+}
+
+/* =====================================================
+   VÉRIFICATION ADMINISTRATEUR
+   ===================================================== */
+
+function isAdmin() {
+  return Boolean(
+    currentUser &&
+    currentUser.app_metadata &&
+    currentUser.app_metadata.picotearn_admin === true
+  );
+}
+
+/* =====================================================
+   NAVIGATION
+   ===================================================== */
+
+async function displayPage(page) {
+  if (!currentUser || !pagecontent) return;
+
+  document.querySelectorAll("[data-page]").forEach(function (button) {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === page
+    );
+  });
+
+  if (page === "home") {
+    await showHome();
+  } else if (page === "missions") {
+    await showMissions();
+  } else if (page === "submissions") {
+    await showSubmissions();
+  } else if (page === "rewards") {
+    await showRewards();
+  } else if (page === "withdrawals") {
+    await showWithdrawals();
+  } else if (page === "profile") {
+    await showProfile();
+  } else if (page === "admin-withdrawals" && isAdmin()) {
+    await showAdminWithdrawals();
+  } else {
+    showPageMessage("Cette page n'est pas disponible.");
+  }
+}
+
+/* =====================================================
+   ACCUEIL
+   ===================================================== */
+
+async function showHome() {
+  showPageMessage("Chargement de ton tableau de bord...");
+
+  const balance = await loadBalance();
+  const profile = await loadProfile();
+
+  const name = profile && profile.full_name
+    ? profile.full_name
+    : currentUser.email;
+
+  pagecontent.innerHTML = `
+    <h2>Bienvenue sur PICOTEARN !</h2>
+
+    <p>
+      Bonjour <strong>${escapeHTML(name)}</strong>,
+      heureux de te retrouver.
+    </p>
+
+    <div class="quick-grid">
+      <div class="quick-item">
+        <strong>Solde confirmé</strong>
+        <span>${escapeHTML(formatUSDT(balance))}</span>
+      </div>
+
+      <div class="quick-item">
+        <strong>Retrait minimum</strong>
+        <span>10 USDT</span>
+      </div>
+
+      <div class="quick-item">
+        <strong>Compte</strong>
+        <span>Connecté</span>
+      </div>
+    </div>
+
+    <h3 style="margin-top:25px">Que souhaites-tu faire ?</h3>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" id="homeMissions">
+        Découvrir les missions
+      </button>
+
+      <button type="button" id="homeWithdraw">
+        Demander un retrait
+      </button>
+    </div>
+  `;
+
+  document.getElementById("homeMissions")
+    ?.addEventListener("click", function () {
+      displayPage("missions");
+    });
+
+  document.getElementById("homeWithdraw")
+    ?.addEventListener("click", function () {
+      displayPage("withdrawals");
+    });
+}
+
+/* =====================================================
+   MISSIONS
+   ===================================================== */
+
+async function showMissions() {
+  showPageMessage("Chargement des missions...");
+
+  try {
+    const { data, error } = await client
+      .from("missions")
+      .select("id, title, description, category, rewards_usdt, estimated_minutes, is_active")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    let html = `
+      <h2>Missions disponibles</h2>
+      <p>Découvre les missions proposées sur PICOTEARN.</p>
+    `;
+
+    if (!data || data.length === 0) {
+      html += `
+        <p>Aucune mission n'est disponible pour le moment.</p>
+      `;
+    } else {
+      data.forEach(function (mission) {
+        html += `
+          <div class="quick-item" style="margin-top:12px">
+            <strong>${escapeHTML(mission.title)}</strong>
+
+            <p>${escapeHTML(mission.description || "")}</p>
+
+            <span>
+              Catégorie : ${escapeHTML(mission.category || "Générale")}
+            </span>
+
+            <p>
+              Récompense :
+              <strong>${escapeHTML(formatUSDT(mission.rewards_usdt))}</strong>
+            </p>
+
+            <p>
+              Durée estimée :
+              ${escapeHTML(mission.estimated_minutes || 0)} minutes
+            </p>
+          </div>
+        `;
+      });
+    }
+
+    html += `
+      <div class="notice">
+        Les missions partenaires sont soumises aux règles de validation
+        de chaque plateforme.
+      </div>
+
+      <button type="button" id="openPartnerOffers" style="margin-top:18px">
+        Ouvrir les missions partenaires
+      </button>
+    `;
+
+    pagecontent.innerHTML = html;
+
+    document.getElementById("openPartnerOffers")
+      ?.addEventListener("click", openOfferwall);
+
+  } catch (error) {
+    console.error("Erreur missions :", error);
+    showPageMessage("Impossible de charger les missions. Vérifie la configuration Supabase.");
+  }
+}
+
+/* =====================================================
+   OUVERTURE OFFRES PARTENAIRES
+   ===================================================== */
+
+async function openOfferwall() {
+  if (!currentUser || openingOfferwall) return;
+
+  openingOfferwall = true;
+
+  const button = document.getElementById("openPartnerOffers");
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Ouverture...";
+  }
+
+  try {
+    const { data, error } = await client.functions.invoke(
+      "offerwall-user-signature",
+      {
+        body: {}
+      }
+    );
+
+    if (error) throw error;
+
+    const offerUrl =
+      data?.url ||
+      data?.offerwall_url ||
+      data?.link;
+
+    if (!offerUrl) {
+      throw new Error("Le lien de la plateforme partenaire est absent de la réponse.");
+    }
+
+    const safeUrl = new URL(offerUrl);
+
+    if (safeUrl.protocol !== "https:") {
+      throw new Error("Le lien partenaire n'est pas sécurisé.");
+    }
+
+    window.open(safeUrl.href, "_blank", "noopener,noreferrer");
+
+  } catch (error) {
+    console.error("Erreur plateforme partenaire :", error);
+    alert("Impossible d'ouvrir les missions partenaires : " + error.message);
+
+  } finally {
+    openingOfferwall = false;
+
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Ouvrir les missions partenaires";
+    }
+  }
+}
+
+/* =====================================================
+   MES PREUVES
+   ===================================================== */
+
+async function showSubmissions() {
+  showPageMessage("Chargement de tes preuves...");
+
+  try {
+    const { data, error } = await client
+      .from("submissions")
+      .select("id, mission_id, proof_text, status, admin_note, created_at")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    let html = `
+      <h2>Mes preuves</h2>
+      <p>Consulte le statut de tes participations.</p>
+    `;
+
+    if (!data || data.length === 0) {
+      html += "<p>Tu n'as pas encore envoyé de preuve.</p>";
+    } else {
+      html += `
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Preuve</th>
+                <th>Statut</th>
+                <th>Note</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      data.forEach(function (item) {
+        html += `
+          <tr>
+            <td>${escapeHTML(new Date(item.created_at).toLocaleDateString("fr-FR"))}</td>
+            <td>${escapeHTML(item.proof_text || "")}</td>
+            <td>${escapeHTML(item.status || "En attente")}</td>
+            <td>${escapeHTML(item.admin_note || "")}</td>
+          </tr>
+        `;
+      });
+
+      html += "</tbody></table></div>";
+    }
+
+    pagecontent.innerHTML = html;
+
+  } catch (error) {
+    console.error("Erreur preuves :", error);
+    showPageMessage("Impossible de charger tes preuves.");
+  }
+}
+
+/* =====================================================
+   RÉCOMPENSES
+   ===================================================== */
+
+async function showRewards() {
+  showPageMessage("Chargement de tes récompenses...");
+
+  try {
+    const { data, error } = await client
+      .from("ledger")
+      .select("amount_usdt")
+      .eq("user_id", currentUser.id);
+
+    if (error) throw error;
+
+    const total = (data || []).reduce(function (sum, item) {
+      return sum + Number(item.amount_usdt || 0);
+    }, 0);
+
+    pagecontent.innerHTML = `
+      <h2>Mes récompenses</h2>
+
+      <div class="quick-item">
+        <strong>Total des gains confirmés</strong>
+        <span>${escapeHTML(formatUSDT(total))}</span>
+      </div>
+
+      <p style="margin-top:18px">
+        Les récompenses sont ajoutées après validation des missions.
+      </p>
+    `;
+
+  } catch (error) {
+    console.error("Erreur récompenses :", error);
+    showPageMessage("Impossible de charger tes récompenses.");
+  }
+}
+
+/* =====================================================
+   RETRAITS
+   ===================================================== */
+
+async function loadWithdrawals() {
+  const { data, error } = await client
+    .from("withdrawal_requests")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) throw error;
+
+  return data || [];
+}
+
+async function showWithdrawals() {
+  showPageMessage("Chargement de tes retraits...");
+
+  try {
+    const balance = await loadBalance();
+    const withdrawals = await loadWithdrawals();
+
+    let html = `
+      <h2>Mes retraits</h2>
+
+      <div class="quick-item">
+        <strong>Solde confirmé</strong>
+        <span>${escapeHTML(formatUSDT(balance))}</span>
+      </div>
+
+      <h3 style="margin-top:24px">Nouvelle demande</h3>
+
+      <p>Montant minimum : 10 USDT</p>
+
+      <form id="withdrawForm">
+        <p>
+          <label for="withdrawAmount">Montant en USDT</label><br>
+          <input id="withdrawAmount" type="number"
+            min="10" step="0.000001" required>
+        </p>
+
+        <p>
+          <label for="walletAddress">Adresse Binance</label><br>
+          <input id="walletAddress" type="text"
+            placeholder="Ton adresse de réception" required>
+        </p>
+
+        <p>
+          <label for="withdrawNetwork">Réseau</label><br>
+          <select id="withdrawNetwork" required>
+            <option value="">Choisir un réseau</option>
+            <option value="TRC20">TRC20</option>
+            <option value="BEP20">BEP20</option>
+            <option value="ERC20">ERC20</option>
+          </select>
+        </p>
+
+        <button type="submit">Envoyer ma demande</button>
+        <p id="withdrawMessage"></p>
+      </form>
+
+      <h3 style="margin-top:30px">Historique des retraits</h3>
+    `;
+
+    if (withdrawals.length === 0) {
+      html += "<p>Aucune demande de retrait pour le moment.</p>";
+    } else {
+      html += `
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Montant</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      withdrawals.forEach(function (item) {
+        html += `
+          <tr>
+            <td>${escapeHTML(new Date(item.created_at).toLocaleDateString("fr-FR"))}</td>
+            <td>${escapeHTML(formatUSDT(item.amount_usdt))}</td>
+            <td>${escapeHTML(item.status || "En attente")}</td>
+          </tr>
+        `;
+      });
+
+      html += "</tbody></table></div>";
+    }
+
+    pagecontent.innerHTML = html;
+
+    document.getElementById("withdrawForm")
+      ?.addEventListener("submit", submitWithdrawal);
+
+  } catch (error) {
+    console.error("Erreur retraits :", error);
+    showPageMessage("Impossible de charger tes retraits.");
+  }
+}
+
+async function submitWithdrawal(event) {
+  event.preventDefault();
+
+  const amount = Number(
+    document.getElementById("withdrawAmount").value
+  );
+
+  const wallet = document.getElementById("walletAddress").value.trim();
+  const network = document.getElementById("withdrawNetwork").value;
+  const message = document.getElementById("withdrawMessage");
+
+  if (!Number.isFinite(amount) || amount < 10) {
+    message.textContent = "Le montant minimum est de 10 USDT.";
+    return;
+  }
+
+  if (!wallet || !network) {
+    message.textContent = "Remplis tous les champs.";
+    return;
+  }
+
+  const button = event.target.querySelector("button[type='submit']");
+  button.disabled = true;
+  button.textContent = "Envoi...";
+
+  try {
+    const { error } = await client.rpc("request_withdrawal", {
+      p_amount: amount,
+      p_wallet_address: wallet,
+      p_network: network
+    });
+
+    if (error) throw error;
+
+    message.textContent = "Ta demande a été envoyée.";
+    await showWithdrawals();
+
+  } catch (error) {
+    console.error("Erreur demande retrait :", error);
+    message.textContent = error.message || "Impossible d'envoyer la demande.";
+
+    button.disabled = false;
+    button.textContent = "Envoyer ma demande";
+  }
+}
+
+/* =====================================================
+   PROFIL
+   ===================================================== */
+
+async function showProfile() {
+  showPageMessage("Chargement de ton profil...");
+
+  try {
+    const profile = await loadProfile();
+
+    pagecontent.innerHTML = `
+      <h2>Mon profil</h2>
+
+      <div class="quick-item">
+        <strong>Adresse e-mail</strong>
+        <span>${escapeHTML(currentUser.email)}</span>
+      </div>
+
+      <div class="quick-item" style="margin-top:12px">
+        <strong>Nom complet</strong>
+        <span>${escapeHTML(profile?.full_name || "Non renseigné")}</span>
+      </div>
+
+      <div class="quick-item" style="margin-top:12px">
+        <strong>Points</strong>
+        <span>${escapeHTML(profile?.points_balance ?? 0)}</span>
+      </div>
+
+      <p style="margin-top:20px">
+        Ton compte PICOTEARN est personnel.
+        Ne partage jamais ton mot de passe.
+      </p>
+    `;
+
+  } catch (error) {
+    console.error("Erreur profil :", error);
+    showPageMessage("Impossible de charger ton profil.");
+  }
+}
+
+/* =====================================================
+   ADMINISTRATEUR — RETRAITS
+   ===================================================== */
+
+async function showAdminWithdrawals() {
+  if (!isAdmin()) {
+    showPageMessage("Accès réservé à l'administrateur.");
+    return;
+  }
+
+  showPageMessage("Chargement des demandes...");
+
+  try {
+    const { data, error } = await client
+      .from("withdrawal_requests")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    let html = `
+      <h2>Administration des retraits</h2>
+    `;
+
+    if (!data || data.length === 0) {
+      html += "<p>Aucune demande.</p>";
+    } else {
+      data.forEach(function (item) {
+        html += `
+          <div class="quick-item" style="margin-top:12px">
+            <strong>${escapeHTML(item.amount_usdt)} USDT</strong>
+            <p>Utilisateur : ${escapeHTML(item.user_id)}</p>
+            <p>Adresse : ${escapeHTML(item.wallet_address || "")}</p>
+            <p>Réseau : ${escapeHTML(item.network || "")}</p>
+            <p>Statut : ${escapeHTML(item.status || "")}</p>
+
+            <select id="status-${escapeHTML(item.id)}">
+              <option value="pending">En attente</option>
+              <option value="approved">Approuvé</option>
+              <option value="rejected">Refusé</option>
+            </select>
+
+            <button type="button"
+              data-save-withdrawal="${escapeHTML(item.id)}">
+              Enregistrer
+            </button>
+          </div>
+        `;
+      });
+    }
+
+    pagecontent.innerHTML = html;
+
+    document.querySelectorAll("[data-save-withdrawal]")
+      .forEach(function (button) {
+        button.addEventListener("click", function () {
+          saveAdminWithdrawal(button.dataset.saveWithdrawal);
+        });
+      });
+
+  } catch (error) {
+    console.error("Erreur administration :", error);
+    showPageMessage("Impossible de charger les demandes.");
+  }
+}
+
+async function saveAdminWithdrawal(id) {
+  if (!isAdmin()) return;
+
+  const select = document.getElementById("status-" + id);
+
+  if (!select) return;
+
+  const { error } = await client
+    .from("withdrawal_requests")
+    .update({ status: select.value })
+    .eq("id", id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  alert("Statut mis à jour.");
+  await showAdminWithdrawals();
+}
+
+/* =====================================================
+   CONNEXION ET INSCRIPTION
+   ===================================================== */
+
+async function auth(mode) {
+  if (!requireClient() || busy) return;
+
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!email || !password) {
+    showMessage("Entre ton adresse e-mail et ton mot de passe.", true);
+    return;
+  }
+
+  busy = true;
+
+  const loginButton = document.getElementById("login");
+  const signupButton = document.getElementById("signup");
+
+  if (loginButton) loginButton.disabled = true;
+  if (signupButton) signupButton.disabled = true;
+
+  showMessage(
+    mode === "login"
+      ? "Connexion en cours..."
+      : "Création du compte en cours..."
+  );
+
+  try {
+    let result;
+
+    if (mode === "login") {
+      result = await client.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+    } else {
+      result = await client.auth.signUp({
+        email: email,
+        password: password
+      });
+    }
+
+    if (result.error) throw result.error;
+
+    if (mode === "signup" && !result.data.session) {
+      showMessage(
+        "Compte créé. Vérifie ta boîte e-mail pour confirmer ton inscription."
+      );
+    } else if (result.data.user) {
+      showMessage("Connexion réussie.");
+      await showDashboard(result.data.user);
+    }
+
+  } catch (error) {
+    console.error("Erreur authentification :", error);
+    showMessage(error.message || "Une erreur est survenue.", true);
+
+  } finally {
+    busy = false;
+
+    if (loginButton) loginButton.disabled = false;
+    if (signupButton) signupButton.disabled = false;
+  }
+}
+
+/* =====================================================
+   DÉCONNEXION
+   ===================================================== */
+
+async function logout() {
+  if (!requireClient()) return;
+
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    console.error("Erreur déconnexion :", error);
+    alert("Impossible de se déconnecter : " + error.message);
+    return;
+  }
+
+  showLogin();
+}
+
+/* =====================================================
+   ÉVÉNEMENTS
+   ===================================================== */
+
+document.getElementById("login")
+  ?.addEventListener("click", function () {
+    auth("login");
+  });
+
+document.getElementById("signup")
+  ?.addEventListener("click", function () {
+    auth("signup");
+  });
+
+document.getElementById("logout")
+  ?.addEventListener("click", logout);
+
+document.querySelectorAll("[data-page]")
+  .forEach(function (button) {
+    button.addEventListener("click", function () {
+      displayPage(button.dataset.page);
+    });
+  });
+
+/* =====================================================
+   SESSION EXISTANTE
+   ===================================================== */
+
+async function initializeApp() {
+  if (!requireClient()) return;
+
+  try {
+    const { data, error } = await client.auth.getSession();
+
+    if (error) throw error;
+
+    if (data.session && data.session.user) {
+      await showDashboard(data.session.user);
+    } else {
+      showLogin();
+    }
+
+  } catch (error) {
+    console.error("Erreur session :", error);
+    showLogin();
+    showMessage("Impossible de vérifier la session : " + error.message, true);
+  }
+}
+
+if (client) {
+  client.auth.onAuthStateChange(function (event, session) {
+    if (event === "SIGNED_OUT") {
+      showLogin();
+    } else if (event === "SIGNED_IN" && session?.user) {
+      showDashboard(session.user);
+    }
+  });
+
+  initializeApp();
+}
