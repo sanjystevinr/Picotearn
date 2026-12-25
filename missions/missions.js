@@ -63,11 +63,114 @@ async function loadWithdrawals() {
   return data || [];
 }
 
+
+function isAdmin() {
+  return currentUser?.app_metadata?.picotearn_admin === true ||
+         currentUser?.app_metadata?.picotearn_admin === "true";
+}
+
+async function showAdminWithdrawals() {
+  if (!isAdmin()) {
+    pagecontent.innerHTML = "<h2>Accès refusé</h2><p>Cette page est réservée à l'administration.</p>";
+    return;
+  }
+
+  pagecontent.innerHTML = "<p>Chargement des demandes de retrait...</p>";
+  try {
+    const { data, error } = await client
+      .from("withdrawal_requests")
+      .select("id, user_id, amount_usdt, wallet_address, network, status, txid, admin_note, created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      pagecontent.innerHTML = "<h2>Administration — Retraits</h2><p>Aucune demande de retrait.</p>";
+      return;
+    }
+
+    pagecontent.innerHTML = `
+      <h2>Administration — Retraits</h2>
+      <p>Vérifiez chaque demande. Effectuez le paiement manuellement sur Binance avant de choisir « payé ».</p>
+      <div id="adminWithdrawalList"></div>
+    `;
+
+    const list = document.getElementById("adminWithdrawalList");
+    list.innerHTML = data.map(row => `
+      <article class="article" style="margin-bottom:16px">
+        <p><strong>${formatUSDT(row.amount_usdt)} USDT</strong></p>
+        <p>Utilisateur : <code>${escapeHTML(row.user_id)}</code></p>
+        <p>Adresse : <code>${escapeHTML(row.wallet_address)}</code></p>
+        <p>Réseau : ${escapeHTML(row.network)}</p>
+        <p>Demandé le : ${new Date(row.created_at).toLocaleString("fr-FR")}</p>
+        <label>Statut</label>
+        <select data-status="${escapeHTML(row.id)}">
+          <option value="pending" ${row.status === "pending" ? "selected" : ""}>En attente</option>
+          <option value="approved" ${row.status === "approved" ? "selected" : ""}>Approuvé</option>
+          <option value="rejected" ${row.status === "rejected" ? "selected" : ""}>Refusé</option>
+          <option value="paid" ${row.status === "paid" ? "selected" : ""}>Payé</option>
+        </select>
+        <label>TXID de transaction (obligatoire si payé)</label>
+        <input type="text" data-txid="${escapeHTML(row.id)}" value="${escapeHTML(row.txid || "")}" placeholder="Identifiant de transaction">
+        <label>Note administrateur</label>
+        <input type="text" data-note="${escapeHTML(row.id)}" value="${escapeHTML(row.admin_note || "")}" placeholder="Note (facultative)">
+        <button class="btn primary" type="button" data-save-withdrawal="${escapeHTML(row.id)}">Enregistrer</button>
+        <p class="muted">${row.txid ? "TXID actuel : " + escapeHTML(row.txid) : ""}</p>
+      </article>
+    `).join("");
+
+    list.querySelectorAll("[data-save-withdrawal]").forEach(button => {
+      button.addEventListener("click", () => saveAdminWithdrawal(button.dataset.saveWithdrawal));
+    });
+  } catch (error) {
+    pagecontent.innerHTML = `<h2>Administration — Retraits</h2><p>Erreur : ${escapeHTML(error.message)}</p>`;
+  }
+}
+
+async function saveAdminWithdrawal(id) {
+  if (!isAdmin()) {
+    alert("Accès refusé.");
+    return;
+  }
+
+  const status = pagecontent.querySelector(`[data-status="${CSS.escape(id)}"]`)?.value;
+  const txid = pagecontent.querySelector(`[data-txid="${CSS.escape(id)}"]`)?.value.trim() || "";
+  const adminNote = pagecontent.querySelector(`[data-note="${CSS.escape(id)}"]`)?.value.trim() || "";
+
+  if (status === "paid" && !txid) {
+    alert("Ajoutez le TXID après avoir effectué le paiement.");
+    return;
+  }
+
+  const { error } = await client
+    .from("withdrawal_requests")
+    .update({
+      status,
+      txid: txid || null,
+      admin_note: adminNote || null,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", id);
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  alert("Demande mise à jour.");
+  await showAdminWithdrawals();
+}
+
 function displayPage(page) {
   if (!pagecontent) return;
 
   if (page === "withdrawals") {
     showWithdrawals();
+    return;
+  }
+
+  if (page === "admin-withdrawals") {
+    showAdminWithdrawals();
     return;
   }
 
@@ -140,12 +243,14 @@ async function showHome() {
       <p>Seuil minimum de retrait : <strong>10 USDT</strong></p>
       <button class="btn primary" id="homeWithdraw">Demander un retrait</button>
       <button class="btn secondary" id="homeMissions">Voir les missions</button>
+      ${isAdmin() ? '<button class="btn primary" id="homeAdmin">Administration — Retraits</button>' : ""}
     `;
 
     document.getElementById("homeWithdraw")
       .addEventListener("click", () => displayPage("withdrawals"));
     document.getElementById("homeMissions")
       .addEventListener("click", () => displayPage("missions"));
+    document.getElementById("homeAdmin")?.addEventListener("click", () => displayPage("admin-withdrawals"));
 
   } catch (error) {
     pagecontent.innerHTML = `
