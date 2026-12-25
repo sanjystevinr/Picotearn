@@ -1,302 +1,335 @@
+
 <!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PICOTEARN Missions</title>
+<meta name="theme-color" content="#071426">
+<title>PICOTEARN — Espace membre</title>
 
 <link rel="stylesheet" href="../assets/style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root {
-  --blue: #168cff;
-  --cyan: #45d5ff;
-  --text: #f3f8ff;
-  --muted: #a9bdd4;
+  --pt-blue:#168cff;
+  --pt-cyan:#45d5ff;
+  --pt-dark:#071426;
 }
 
 body {
   background:
-    radial-gradient(ellipse at 50% 0%, #12345b 0%, transparent 48%),
-    linear-gradient(145deg,#07111f,#030914);
-  color: var(--text);
-  min-height: 100vh;
+    radial-gradient(ellipse at 50% 0%,#153c66 0%,transparent 45%),
+    linear-gradient(145deg,#071426,#030a14);
+  min-height:100vh;
 }
 
 .top {
-  background: rgba(7,17,31,.90);
-  border-bottom: 1px solid rgba(75,160,255,.2);
-  backdrop-filter: blur(15px);
-}
-
-.brand {
-  color: white;
-  font-weight: 900;
-  letter-spacing: 1px;
+  background:rgba(5,15,29,.94);
+  border-bottom:1px solid rgba(69,170,255,.2);
 }
 
 .brand b {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  margin-right: 8px;
-  border-radius: 12px;
-  background: linear-gradient(135deg,#168cff,#45d5ff);
-  box-shadow: 0 0 20px rgba(69,213,255,.45);
-}
-
-.top nav a {
-  color: #c5d8ef;
-  transition: color .25s;
-}
-
-.top nav a:hover {
-  color: var(--cyan);
+  background:linear-gradient(135deg,#168cff,#45d5ff);
+  color:white;
 }
 
 .wrap {
-  max-width: 1050px;
+  max-width:1120px;
+}
+
+.intro {
+  text-align:center;
+  margin:45px auto 30px;
+}
+
+.intro .pill {
+  color:#45d5ff;
+  letter-spacing:3px;
 }
 
 .page-title {
-  text-align: center;
-  font-size: clamp(30px,5vw,46px);
-  font-weight: 900;
-  background: linear-gradient(90deg,#fff,#57c7ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: fadeDown .8s ease both;
+  margin-top:10px;
+  font-size:clamp(30px,5vw,48px);
+  font-weight:900;
+  background:linear-gradient(90deg,#fff,#45d5ff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
 }
 
-.pill {
-  text-align: center;
-  color: #51caff;
-  letter-spacing: 3px;
-  font-weight: 800;
+.intro-description {
+  max-width:620px;
+  margin:12px auto;
+  color:#a9bdd4;
 }
 
 .auth {
-  position: relative;
-  overflow: hidden;
-  max-width: 460px;
-  margin: 35px auto;
-  padding: 35px;
-  border: 1px solid rgba(75,160,255,.35);
-  border-radius: 24px;
-  background: rgba(15,32,54,.94);
-  backdrop-filter: blur(18px);
-  box-shadow:
-    0 20px 70px rgba(0,0,0,.4),
-    0 0 35px rgba(30,140,255,.12);
-  animation: cardAppear .8s ease both;
+  position:relative;
+  overflow:hidden;
+  max-width:470px;
+  margin:35px auto;
+  padding:34px;
+  border-radius:24px;
+  background:linear-gradient(145deg,#142d4b,#0b192c);
+  border:1px solid rgba(69,170,255,.3);
+  box-shadow:0 22px 70px rgba(0,0,0,.42);
 }
 
 .auth::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 15%;
-  width: 70%;
-  height: 1px;
-  background: linear-gradient(90deg,transparent,#45d5ff,transparent);
-  box-shadow: 0 0 18px #45d5ff;
+  content:"";
+  position:absolute;
+  top:0;
+  left:15%;
+  width:70%;
+  height:2px;
+  background:linear-gradient(90deg,transparent,#45d5ff,transparent);
 }
 
 .auth h2 {
-  text-align: center;
-  font-size: 27px;
+  text-align:center;
+  font-size:25px;
+  margin-top:5px;
 }
 
-.muted {
-  color: var(--muted);
+.auth-subtitle {
+  text-align:center;
+  color:#a9bdd4;
+  font-size:13px;
 }
 
 .auth label {
-  display: block;
-  margin: 18px 0 8px;
-  color: #d9eaff;
-  font-weight: 700;
+  margin:19px 0 8px;
+  color:#e0edfa;
+  font-size:13px;
+  font-weight:700;
 }
 
 .input-box {
-  position: relative;
-  width: 100%;
+  position:relative;
+  width:100%;
 }
 
 .input-icon {
-  position: absolute;
-  left: 15px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  pointer-events: none;
-  z-index: 2;
+  position:absolute;
+  left:15px;
+  top:50%;
+  transform:translateY(-50%);
+  display:flex;
+  pointer-events:none;
+  z-index:2;
 }
 
 .auth .input-box input {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  padding: 15px 15px 15px 48px;
-  border-radius: 12px;
-  border: 1px solid #294b70;
-  background: #091a2d !important;
-  color: #f3f8ff !important;
-  outline: none;
-  font-size: 15px;
-  color-scheme: dark;
-  transition: .25s;
+  width:100%;
+  box-sizing:border-box;
+  padding:15px 15px 15px 48px;
+  margin:0;
+  border-radius:12px;
+  border:1px solid #31516f;
+  background:#08182b!important;
+  color:#fff!important;
+  outline:none;
+  font-size:14px;
+  color-scheme:dark;
 }
 
 .auth .input-box input::placeholder {
-  color: #8da6c0 !important;
-  opacity: 1;
+  color:#8199b3!important;
 }
 
 .auth .input-box input:focus {
-  border-color: #36baff;
-  box-shadow: 0 0 0 3px rgba(54,186,255,.13);
+  border-color:#45d5ff;
+  box-shadow:0 0 0 3px rgba(69,213,255,.13);
 }
 
 .password-box input {
-  padding-right: 55px !important;
+  padding-right:55px!important;
 }
 
 .password-toggle {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 38px;
-  height: 38px;
-  background: transparent;
-  border: none;
-  color: #54caff;
-  cursor: pointer;
-  border-radius: 8px;
-  transition: .2s;
+  position:absolute;
+  right:9px;
+  top:50%;
+  transform:translateY(-50%);
+  width:39px;
+  height:39px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:#45d5ff;
+  cursor:pointer;
 }
 
 .password-toggle:hover {
-  background: rgba(69,213,255,.12);
-  color: white;
+  background:rgba(69,213,255,.12);
+  color:white;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 22px;
+.auth .actions {
+  display:flex;
+  gap:12px;
+  margin-top:25px;
 }
 
 .auth .actions button {
-  flex: 1 1 150px;
-  padding: 14px;
-  border-radius: 12px;
-  font-weight: 800;
-  cursor: pointer;
+  flex:1;
+  min-height:48px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:800;
 }
 
-.btn.primary {
-  background: linear-gradient(135deg,#087cff,#20c5ff);
-  color: white;
-  border: none;
-  box-shadow: 0 0 15px rgba(32,197,255,.25);
-  transition: all .3s ease;
+.auth .btn.primary {
+  background:linear-gradient(135deg,#168cff,#20c5ff);
+  color:white;
+  border:0;
 }
 
-.btn.primary:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 0 28px rgba(32,197,255,.65);
-}
-
-.btn.secondary {
-  background: #183653;
-  color: white;
-  border: 1px solid #315b80;
-  transition: all .3s ease;
-}
-
-.btn.secondary:hover {
-  background: #234c70;
-  transform: translateY(-2px);
+.auth .btn.secondary {
+  background:#193653;
+  color:white;
+  border:1px solid #315b80;
 }
 
 #authmsg {
-  text-align: center;
-  margin-top: 18px;
+  text-align:center;
+  margin-top:18px;
+  overflow-wrap:anywhere;
+}
+
+.security-note {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  color:#9db6d0;
+  font-size:11px;
+  margin-top:20px;
+}
+
+#dashboard {
+  margin-top:30px;
+}
+
+.dashboard-heading {
+  padding:27px;
+  border-radius:20px;
+  background:linear-gradient(120deg,#12395e,#10223b);
+  border:1px solid rgba(69,213,255,.23);
+}
+
+.dashboard-heading h2 {
+  margin-top:0;
+}
+
+.dashboard-heading strong {
+  color:#45d5ff;
+  overflow-wrap:anywhere;
+}
+
+.stats-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:18px;
+  margin:22px 0;
+}
+
+.stats-grid .article {
+  border-radius:18px;
+  padding:24px;
+}
+
+.stats-grid h2 {
+  color:#45d5ff;
+  font-size:27px;
+}
+
+#dashboard [data-page] {
+  min-height:44px;
+  padding:11px 16px;
+  border-radius:11px;
+  background:#142d49;
+  color:#eaf5ff;
+  border:1px solid #31516f;
+  font-weight:700;
+  transition:.2s;
+}
+
+#dashboard [data-page]:hover,
+#dashboard [data-page].active {
+  background:linear-gradient(135deg,#168cff,#45d5ff);
+  color:#061b30;
+  border-color:#45d5ff;
+}
+
+.member-menu {
+  padding:24px;
+  margin-top:22px;
+}
+
+.member-menu h2 {
+  margin-top:0;
+}
+
+#pagecontent {
+  margin-top:25px;
+  min-width:0;
+}
+
+#pagecontent .article {
+  margin-bottom:15px;
 }
 
 .notice {
-  padding: 20px;
-  border: 1px solid #294b70;
-  border-radius: 15px;
-  background: rgba(15,32,54,.7);
-  color: #b9cce0;
-}
-
-.article,
-.panel {
-  background: rgba(15,32,54,.88);
-  border: 1px solid rgba(75,160,255,.2);
-  border-radius: 18px;
+  max-width:900px;
+  margin:35px auto;
+  padding:19px 22px;
+  border-radius:15px;
+  background:rgba(69,213,255,.055);
+  border:1px solid rgba(69,213,255,.2);
+  color:#c6dced;
+  font-size:12px;
 }
 
 footer {
-  text-align: center;
-  padding: 25px;
-  color: #8ea7c1;
+  border-top:1px solid rgba(69,170,255,.15);
+  color:#849bb4;
+  padding:28px 15px;
+  text-align:center;
 }
 
-@keyframes cardAppear {
-  from {
-    opacity: 0;
-    transform: translateY(25px);
+@media(max-width:650px) {
+  .wrap {
+    padding:0 15px;
+    margin:25px auto;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-@keyframes fadeDown {
-  from {
-    opacity: 0;
-    transform: translateY(-15px);
+  .intro {
+    margin:30px auto 20px;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
 
-@media(max-width:550px) {
   .auth {
-    padding: 23px;
+    padding:23px;
   }
 
-  .actions {
-    flex-direction: column;
+  .auth .actions {
+    flex-direction:column;
   }
 
-  .auth .actions button {
-    width: 100%;
+  .stats-grid {
+    grid-template-columns:1fr;
   }
-}
 
-@media(prefers-reduced-motion:reduce) {
-  *, *::before, *::after {
-    animation-duration: .01ms !important;
-    transition-duration: .01ms !important;
+  .dashboard-heading {
+    padding:21px;
+  }
+
+  #dashboard [data-page] {
+    flex:1 1 42%;
   }
 }
 </style>
@@ -305,7 +338,10 @@ footer {
 <body>
 
 <header class="top">
-  <a class="brand" href="../index.html"><b>P</b>PICOTEARN</a>
+  <a class="brand" href="../index.html">
+    <b>P</b>
+    <span>PICOTEARN</span>
+  </a>
 
   <nav>
     <a href="../index.html">Accueil</a>
@@ -315,20 +351,25 @@ footer {
 
 <main class="wrap">
 
-  <p class="pill">✦ ESPACE MEMBRES ✦</p>
-
-  <h1 class="page-title">Bienvenue sur PICOTEARN</h1>
+  <section class="intro">
+    <p class="pill">✦ VOTRE ESPACE MEMBRE ✦</p>
+    <h1 class="page-title">Bienvenue sur PICOTEARN</h1>
+    <p class="intro-description">
+      Découvrez les missions disponibles, suivez vos récompenses
+      et gérez votre compte depuis un espace unique.
+    </p>
+  </section>
 
   <!-- CONNEXION -->
   <section id="authview" class="panel auth">
 
-    <h2>Connexion à votre compte</h2>
+    <h2>Accéder à mon compte</h2>
 
-    <p class="muted" style="text-align:center">
-      Connectez-vous pour accéder à vos missions et récompenses.
+    <p class="auth-subtitle">
+      Connectez-vous pour retrouver votre espace personnel.
     </p>
 
-    <label>Adresse e-mail</label>
+    <label for="email">Adresse e-mail</label>
 
     <div class="input-box">
 
@@ -344,13 +385,13 @@ footer {
       <input
         id="email"
         type="email"
-        placeholder="vous@exemple.com"
+        placeholder="exemple@email.com"
         autocomplete="email"
       >
 
     </div>
 
-    <label>Mot de passe</label>
+    <label for="password">Mot de passe</label>
 
     <div class="password-box input-box">
 
@@ -367,7 +408,7 @@ footer {
       <input
         id="password"
         type="password"
-        placeholder="Votre mot de passe"
+        placeholder="Saisissez votre mot de passe"
         autocomplete="current-password"
       >
 
@@ -389,91 +430,102 @@ footer {
 
     <div class="actions">
 
-      <button class="btn primary" id="login">
+      <button class="btn primary" id="login" type="button">
         Se connecter
       </button>
 
-      <button class="btn secondary" id="signup">
+      <button class="btn secondary" id="signup" type="button">
         Créer un compte
       </button>
 
     </div>
 
-    <p id="authmsg" class="muted"></p>
+    <p id="authmsg" class="muted" aria-live="polite"></p>
+
+    <div class="security-note">
+      <span>🔒</span>
+      <span>Connexion sécurisée à votre espace personnel</span>
+    </div>
 
   </section>
 
   <!-- ESPACE MEMBRE -->
   <section id="dashboard" class="hidden">
 
-    <div class="panel">
-
-      <h2>Bienvenue sur PICOTEARN !</h2>
+    <div class="dashboard-heading">
+      <h2>Votre espace personnel</h2>
 
       <p class="muted">
-        Compte connecté :
+        Vous êtes connecté avec :
         <strong id="memberemail"></strong>
       </p>
 
-      <button class="btn secondary" id="logout">
-        Déconnexion
+      <button class="btn secondary" id="logout" type="button">
+        Se déconnecter
       </button>
-
     </div>
 
-    <div class="grid">
+    <div class="stats-grid">
 
       <article class="article">
         <p class="muted">Solde confirmé</p>
         <h2 id="confirmedBalance">Chargement...</h2>
         <p class="muted" id="confirmedMessage">
-          Chargement de vos gains...
+          Récupération de votre solde...
         </p>
       </article>
 
       <article class="article">
-        <p class="muted">Retrait minimum</p>
+        <p class="muted">Seuil minimum de retrait</p>
         <h2>10 USDT</h2>
-        <p class="muted">Selon les conditions de paiement.</p>
+        <p class="muted">
+          Les demandes sont soumises aux conditions de paiement.
+        </p>
       </article>
 
     </div>
 
-    <section class="panel">
+    <section class="panel member-menu">
 
-      <h2>Mon espace</h2>
+      <h2>Navigation</h2>
+
+      <p class="muted">
+        Sélectionnez une rubrique pour gérer votre activité.
+      </p>
 
       <div class="actions">
 
-        <button class="btn primary" data-page="home">
+        <button class="btn primary" data-page="home" type="button">
           Tableau de bord
         </button>
 
-        <button class="btn secondary" data-page="missions">
-          Missions
+        <button class="btn secondary" data-page="missions" type="button">
+          Mes missions
         </button>
 
-        <button class="btn secondary" data-page="submissions">
-          Participations
+        <button class="btn secondary" data-page="submissions" type="button">
+          Mes participations
         </button>
 
-        <button class="btn secondary" data-page="rewards">
-          Récompenses
+        <button class="btn secondary" data-page="rewards" type="button">
+          Mes récompenses
         </button>
 
-        <button class="btn secondary" data-page="withdrawals">
-          Retraits
+        <button class="btn secondary" data-page="withdrawals" type="button">
+          Mes retraits
         </button>
 
-        <button class="btn secondary" data-page="profile">
+        <button class="btn secondary" data-page="profile" type="button">
           Mon profil
         </button>
 
       </div>
 
-      <div id="pagecontent" style="margin-top:20px">
+      <div id="pagecontent">
         <h2>Tableau de bord</h2>
-        <p>Bienvenue dans votre espace membre.</p>
+        <p class="muted">
+          Retrouvez ici le résumé de votre activité PICOTEARN.
+        </p>
       </div>
 
     </section>
@@ -481,18 +533,19 @@ footer {
   </section>
 
   <section class="notice">
-
-    <b>Information :</b>
-    PICOTEARN ne rémunère pas les faux likes,
-    abonnements, vues, commentaires artificiels ou clics publicitaires.
-    Les récompenses doivent être réellement financées et validées.
-
+    <strong>Engagement PICOTEARN :</strong>
+    les missions doivent respecter les règles des plateformes partenaires.
+    Les récompenses dépendent de la validation effective des activités.
+    Aucun faux clic publicitaire ni aucune interaction artificielle
+    ne doit être rémunéré.
   </section>
 
 </main>
 
 <footer>
-  PICOTEARN Missions · Publicités AdSense absentes de cet espace.
+  <strong>PICOTEARN</strong> · Espace Missions
+  <p>Un espace dédié aux missions et au suivi des récompenses.</p>
+  <p>Les publicités AdSense ne sont pas affichées dans cet espace.</p>
 </footer>
 
 <!-- AFFICHER / MASQUER LE MOT DE PASSE -->
@@ -513,21 +566,17 @@ const eyeClosed = `
 fill="none" stroke="currentColor" stroke-width="1.8"
 stroke-linecap="round" stroke-linejoin="round">
 <path d="m3 3 18 18"/>
-<path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a13 13 0 0 1-3 3.7"/>
-<path d="M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.3 0 2.5-.3 3.5-.8"/>
+<path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7s-3.5 7-10 7c-1.3 0-2.5-.3-3.5-.8"/>
 </svg>`;
 
 togglePassword.addEventListener("click", function() {
-
   const visible = password.type === "password";
-
   password.type = visible ? "text" : "password";
   this.innerHTML = visible ? eyeClosed : eyeOpen;
-
 });
 </script>
 
-<!-- SCRIPT PRINCIPAL -->
 <script src="missions.js"></script>
 
 </body>
+</html>
