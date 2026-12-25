@@ -5,386 +5,304 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PICOTEARN — Missions et actualités</title>
-<meta name="description" content="Découvrez les missions numériques de PICOTEARN et nos actualités digitales.">
+<meta name="description" content="Découvrez les missions numériques et actualités PICOTEARN.">
 <meta name="google-site-verification" content="lDC72zalQ2IcaiwRbfJtfJl-Ki1TVOvM8wbFHM6JJZQ">
-<link rel="stylesheet" href="assets/style.css">
 
 <style>
-:root {
-  --bg:#061225;
-  --panel:#101f38;
-  --panel2:#142b4b;
-  --blue:#258bff;
-  --blue2:#54c5ff;
-  --light:#a9ddff;
-  --white:#f4f9ff;
-  --muted:#a5b8ce;
-}
 *{box-sizing:border-box}
+:root{
+--bg:#061225;
+--panel:#102442;
+--blue:#258bff;
+--cyan:#55caff;
+--white:#f4f9ff;
+--muted:#b0c2d8;
+}
 html{scroll-behavior:smooth}
 body{
-  margin:0;
-  color:var(--white);
-  font-family:Inter,Arial,sans-serif;
-  background:
-    radial-gradient(ellipse at 10% 5%,#1455a333,transparent 35%),
-    radial-gradient(ellipse at 90% 35%,#087dc522,transparent 35%),
-    var(--bg);
+margin:0;color:var(--white);
+font-family:Arial,sans-serif;
+background:
+radial-gradient(ellipse at 10% 5%,#1455a344,transparent 35%),
+radial-gradient(ellipse at 90% 45%,#087dc522,transparent 35%),
+var(--bg);
 }
 a{text-decoration:none}
 .top{
-  position:sticky;top:0;z-index:20;
-  display:flex;justify-content:space-between;
-  align-items:center;gap:20px;
-  padding:15px 6%;
-  background:#07152aed;
-  border-bottom:1px solid #ffffff12;
-  backdrop-filter:blur(18px);
+position:sticky;top:0;z-index:10;
+display:flex;justify-content:space-between;
+align-items:center;gap:20px;
+padding:15px 6%;
+background:#07152af2;
+border-bottom:1px solid #ffffff18;
+backdrop-filter:blur(15px);
 }
 .brand{
-  display:flex;align-items:center;gap:10px;
-  color:white;font-size:21px;font-weight:900;
-  letter-spacing:1px;
+display:flex;align-items:center;gap:10px;
+color:white;font-size:21px;font-weight:900;
 }
 .brand b{
-  display:grid;place-items:center;
-  width:40px;height:40px;border-radius:13px;
-  color:white;
-  background:linear-gradient(135deg,#68caff,#176bfa);
-  box-shadow:0 0 25px #258bff66;
+display:grid;place-items:center;
+width:40px;height:40px;border-radius:13px;
+background:linear-gradient(135deg,#68caff,#176bfa);
+box-shadow:0 0 25px #258bff66;
 }
-.top nav{display:flex;gap:24px;flex-wrap:wrap}
-.top nav a{color:#c5d7eb;font-size:14px;font-weight:600}
-.top nav a:hover{color:var(--blue2)}
-.wrap{width:min(1160px,90%);margin:auto}
-
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:#c5d7eb;font-size:14px;font-weight:bold}
+nav a:hover,footer a:hover{color:var(--cyan)}
+.wrap{width:min(1160px,92%);margin:auto}
 .hero{
-  position:relative;overflow:hidden;
-  display:grid;grid-template-columns:1.1fr .9fr;
-  align-items:center;gap:35px;
-  min-height:510px;
-  margin:45px auto 30px;padding:52px;
-  border:1px solid #4aaaff40;
-  border-radius:30px;
-  background:linear-gradient(120deg,#102b4b,#10223d 55%,#102e54);
-  box-shadow:0 25px 80px #0006;
+display:grid;grid-template-columns:1.1fr .9fr;
+align-items:center;gap:35px;
+margin:42px auto 30px;padding:48px;
+border:1px solid #4aaaff45;
+border-radius:28px;
+background:linear-gradient(120deg,#102b4b,#10223d 55%,#102e54);
+box-shadow:0 25px 80px #0006;
 }
-.hero:before{
-  content:"";position:absolute;
-  width:400px;height:400px;right:5%;top:-220px;
-  border-radius:50%;background:#258bff35;
-  filter:blur(65px);
-}
-.hero-content,.hero-visual{position:relative}
 .tag{
-  display:inline-block;padding:9px 14px;
-  border:1px solid #54c5ff55;
-  border-radius:30px;background:#258bff18;
-  color:#9cdbff;font-size:11px;
-  font-weight:800;letter-spacing:1.4px;
+display:inline-block;padding:9px 14px;
+border:1px solid #54c5ff55;
+border-radius:30px;background:#258bff18;
+color:#9cdbff;font-size:11px;
+font-weight:800;letter-spacing:1.3px;
 }
 .hero h1{
-  max-width:650px;margin:22px 0;
-  font-size:clamp(38px,5vw,62px);
-  line-height:1.08;letter-spacing:-2px;
+font-size:clamp(38px,5vw,61px);
+line-height:1.08;letter-spacing:-2px;
+margin:22px 0;
 }
-.hero h1 span{
-  color:#54c5ff;
-  text-shadow:0 0 30px #258bff55;
+.hero h1 span{color:#55caff}
+.hero p{color:var(--muted);line-height:1.8}
+.hero-photo{
+width:100%;height:330px;object-fit:cover;
+border-radius:23px;border:1px solid #ffffff30;
+box-shadow:0 20px 55px #0008;
 }
-.hero-copy{
-  max-width:550px;color:#bdcde0;
-  font-size:16px;line-height:1.8;
-}
-.actions{display:flex;flex-wrap:wrap;gap:13px;margin-top:28px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:25px}
 .btn{
-  display:inline-flex;align-items:center;
-  justify-content:center;padding:14px 21px;
-  border-radius:12px;font-size:14px;
-  font-weight:800;transition:.25s;
+display:inline-block;padding:14px 20px;
+border-radius:12px;font-size:14px;
+font-weight:800;transition:.25s;
 }
-.btn:hover{transform:translateY(-3px);filter:brightness(1.12)}
+.btn:hover{transform:translateY(-3px)}
 .primary{
-  color:white;
-  background:linear-gradient(135deg,#54c5ff,#176bfa);
-  box-shadow:0 9px 28px #258bff40;
+color:white;
+background:linear-gradient(135deg,#55caff,#176bfa);
+box-shadow:0 8px 25px #258bff44;
 }
 .secondary{
-  color:white;border:1px solid #ffffff35;
-  background:#ffffff0b;
+color:white;border:1px solid #ffffff45;
+background:#ffffff0b;
 }
-.hero-photo{
-  width:100%;height:330px;object-fit:cover;
-  display:block;border-radius:25px;
-  border:1px solid #ffffff30;
-  box-shadow:0 25px 60px #0008;
-}
-.floating-card{
-  position:absolute;left:-20px;bottom:18px;
-  padding:16px 20px;border:1px solid #ffffff30;
-  border-radius:16px;background:#0a1c35ed;
-  box-shadow:0 12px 35px #0007;
-  backdrop-filter:blur(15px);
-}
-.floating-card strong{display:block;color:#65caff;font-size:18px}
-.floating-card small{color:#c0d4e9}
-
 .stickers{
-  display:grid;grid-template-columns:repeat(5,1fr);
-  gap:15px;margin:35px 0 60px;
+display:grid;
+grid-template-columns:repeat(5,minmax(0,1fr));
+gap:14px;margin:35px 0 60px;
 }
 .sticker{
-  position:relative;overflow:hidden;
-  display:flex;flex-direction:column;
-  align-items:center;justify-content:center;
-  min-height:155px;padding:17px 10px;
-  border:1px solid #4aaaff35;
-  border-radius:20px;
-  background:linear-gradient(145deg,#142d4d,#0b1b32);
-  color:#dceeff;font-size:13px;font-weight:800;
-  text-align:center;transition:.3s;
-}
-.sticker:before{
-  content:"";position:absolute;
-  width:95px;height:95px;top:-42px;right:-35px;
-  border-radius:50%;background:#258bff25;
-  filter:blur(20px);
+overflow:hidden;text-align:center;
+padding:12px;
+min-width:0;
+border:1px solid #4aaaff45;
+border-radius:20px;
+background:linear-gradient(145deg,#142e50,#0b1b32);
+transition:.3s;
 }
 .sticker:hover{
-  transform:translateY(-7px);
-  border-color:#54c5ff;
-  box-shadow:0 15px 35px #147dff22;
+transform:translateY(-7px);
+border-color:#55caff;
+box-shadow:0 15px 35px #147dff30;
 }
-.sticker-art{
-  position:relative;display:grid;
-  place-items:center;width:78px;height:78px;
-  margin-bottom:12px;border-radius:25px;
-  font-size:42px;
-  background:linear-gradient(145deg,#3caeff,#1454cf);
-  box-shadow:inset 0 3px 8px #ffffff55,
-             0 10px 25px #087bff55;
-  transform:rotate(-5deg);
+.sticker img{
+display:block;width:100%;height:130px;
+object-fit:contain;border-radius:13px;
 }
-.sticker:nth-child(even) .sticker-art{transform:rotate(5deg)}
+.sticker span{
+display:block;margin-top:10px;
+color:white;font-size:14px;font-weight:800;
+}
 .section-title{margin-bottom:25px}
-.section-title h2{font-size:32px;margin:14px 0}
+.section-title h2{font-size:32px;margin:15px 0}
 .section-title p{color:var(--muted);line-height:1.7}
 .home-cards{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:22px;margin:25px 0 65px;
+display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+gap:22px;margin:25px 0 60px;
 }
 .home-card{
-  overflow:hidden;border:1px solid #ffffff17;
-  border-radius:23px;
-  background:linear-gradient(145deg,#142b49,#0c1b31);
-  transition:.3s;
+overflow:hidden;border:1px solid #ffffff1c;
+border-radius:22px;
+background:linear-gradient(145deg,#142b49,#0c1b31);
+transition:.3s;
 }
 .home-card:hover{
-  transform:translateY(-7px);
-  border-color:#54c5ff80;
-  box-shadow:0 20px 45px #0006;
+transform:translateY(-6px);
+border-color:#55caff;
+box-shadow:0 20px 45px #0006;
 }
-.card-image{position:relative;overflow:hidden}
 .home-card img{
-  display:block;width:100%;height:230px;
-  object-fit:cover;transition:transform .5s;
+display:block;width:100%;height:220px;
+object-fit:cover;
 }
-.home-card:hover img{transform:scale(1.05)}
 .card-label{
-  position:absolute;left:18px;bottom:15px;
-  padding:8px 12px;border:1px solid #ffffff35;
-  border-radius:30px;background:#071525e8;
-  color:#9cdbff;font-size:11px;font-weight:800;
+display:inline-block;margin:18px 22px 0;
+padding:8px 12px;border-radius:20px;
+background:#176bfa30;color:#9cdbff;
+font-size:11px;font-weight:bold;
 }
-.home-card-content{padding:25px}
-.home-card h3{margin:12px 0;font-size:23px}
-.home-card p{color:#b4c7dc;line-height:1.8;font-size:14px}
-.home-card .btn{margin-top:10px}
-
+.home-card-content{padding:8px 22px 25px}
+.home-card h3{font-size:23px}
+.home-card p{color:var(--muted);font-size:14px;line-height:1.8}
 .banner{
-  display:flex;align-items:center;
-  justify-content:space-between;gap:25px;
-  padding:38px;margin:45px 0;
-  border:1px solid #4aaaff50;border-radius:25px;
-  background:linear-gradient(110deg,#123d70,#102746);
-  box-shadow:0 15px 45px #0004;
+display:flex;align-items:center;
+justify-content:space-between;gap:25px;
+padding:35px;margin:45px 0;
+border:1px solid #4aaaff55;border-radius:24px;
+background:linear-gradient(110deg,#123d70,#102746);
 }
-.banner h2{font-size:29px;margin:15px 0}
+.banner h2{font-size:28px}
 .banner p{color:#c0d1e4;line-height:1.7}
 .banner-art{
-  display:grid;place-items:center;
-  width:125px;height:125px;flex-shrink:0;
-  border-radius:35px;font-size:68px;
-  background:linear-gradient(145deg,#5ccaff,#1458d9);
-  box-shadow:inset 0 4px 12px #ffffff55,
-             0 15px 40px #087bff55;
-  transform:rotate(7deg);
+display:grid;place-items:center;
+width:115px;height:115px;flex-shrink:0;
+border-radius:30px;font-size:60px;
+background:linear-gradient(145deg,#5ccaff,#1458d9);
+box-shadow:0 15px 40px #087bff55;
 }
 .notice{
-  margin:30px 0;padding:20px;
-  border:1px solid #ffffff15;
-  border-radius:16px;background:#ffffff08;
-  color:#aebfd0;font-size:12px;line-height:1.8;
+margin:30px 0;padding:20px;
+border:1px solid #ffffff20;
+border-radius:15px;background:#ffffff08;
+color:#b4c7dc;font-size:12px;line-height:1.8;
 }
 footer{
-  margin-top:55px;padding:28px 15px;
-  border-top:1px solid #ffffff13;
-  color:#91a5b8;text-align:center;font-size:13px;
+margin-top:55px;padding:28px 15px;
+border-top:1px solid #ffffff18;
+color:#91a5b8;text-align:center;font-size:13px;
 }
 footer a{color:#78caff;margin:0 5px}
 @media(max-width:850px){
-  .hero{grid-template-columns:1fr;padding:35px}
-  .stickers{grid-template-columns:repeat(3,1fr)}
+.hero{grid-template-columns:1fr;padding:30px}
+.stickers{grid-template-columns:repeat(3,1fr)}
 }
 @media(max-width:600px){
-  .top{padding:13px 5%;align-items:flex-start;flex-direction:column}
-  .top nav{gap:15px}
-  .top nav a{font-size:12px}
-  .wrap{width:92%}
-  .hero{padding:27px 20px;margin-top:25px}
-  .hero h1{font-size:39px}
-  .hero-photo{height:230px}
-  .floating-card{left:10px;bottom:10px}
-  .stickers{grid-template-columns:repeat(2,1fr);gap:10px}
-  .sticker{min-height:135px}
-  .sticker-art{width:65px;height:65px;font-size:35px}
-  .home-cards{grid-template-columns:1fr}
-  .home-card img{height:200px}
-  .banner{padding:25px;flex-direction:column;align-items:flex-start}
-  .banner-art{width:95px;height:95px;font-size:52px}
+.top{align-items:flex-start;flex-direction:column;padding:13px 5%}
+nav{gap:14px}
+nav a{font-size:12px}
+.hero{padding:23px;margin-top:22px}
+.hero h1{font-size:39px}
+.hero-photo{height:220px}
+.stickers{grid-template-columns:repeat(2,1fr);gap:10px}
+.sticker img{height:115px}
+.home-cards{grid-template-columns:1fr}
+.banner{align-items:flex-start;flex-direction:column;padding:24px}
 }
 </style>
 </head>
 
 <body>
 <header class="top">
-  <a class="brand" href="index.html"><b>P</b>PICOTEARN</a>
-  <nav>
-    <a href="missions/index.html">Missions</a>
-    <a href="actualites/index.html">Actualités</a>
-    <a href="actualites/a-propos.html">À propos</a>
-  </nav>
+<a class="brand" href="index.html"><b>P</b>PICOTEARN</a>
+<nav>
+<a href="missions/index.html">Missions</a>
+<a href="actualites/index.html">Actualités</a>
+<a href="actualites/a-propos.html">À propos</a>
+</nav>
 </header>
 
 <main class="wrap">
 
 <section class="hero">
-  <div class="hero-content">
-    <span class="tag">✦ BIENVENUE SUR PICOTEARN</span>
-    <h1>Le numérique ouvre de <span>nouvelles possibilités.</span></h1>
-    <p class="hero-copy">
-      Découvrez des missions proposées par nos partenaires,
-      suivez vos récompenses et explorez un univers de contenus
-      et de découvertes numériques.
-    </p>
-    <div class="actions">
-      <a class="btn primary" href="missions/index.html">Explorer les missions →</a>
-      <a class="btn secondary" href="actualites/index.html">Lire les actualités</a>
-    </div>
-  </div>
-
-  <div class="hero-visual">
-    <img class="hero-photo"
-      src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&auto=format&fit=crop"
-      alt="Espace de travail numérique">
-    <div class="floating-card">
-      <strong>✦ PICOTEARN</strong>
-      <small>Explorez. Découvrez. Progressez.</small>
-    </div>
-  </div>
+<div>
+<span class="tag">BIENVENUE SUR PICOTEARN</span>
+<h1>Le numérique ouvre de <span>nouvelles possibilités.</span></h1>
+<p>Découvrez des missions proposées par nos partenaires, suivez vos récompenses et explorez un univers de contenus numériques.</p>
+<div class="actions">
+<a class="btn primary" href="missions/index.html">Explorer les missions →</a>
+<a class="btn secondary" href="actualites/index.html">Lire les actualités</a>
+</div>
+</div>
+<img class="hero-photo"
+src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200&auto=format&fit=crop"
+alt="Espace de travail numérique">
 </section>
 
 <section class="stickers">
-  <div class="sticker">
-    <div class="sticker-art">🎯</div>
-    Missions
-  </div>
-  <div class="sticker">
-    <div class="sticker-art">🎁</div>
-    Récompenses
-  </div>
-  <div class="sticker">
-    <div class="sticker-art">💎</div>
-    Portefeuille
-  </div>
-  <div class="sticker">
-    <div class="sticker-art">🏆</div>
-    Succès
-  </div>
-  <div class="sticker">
-    <div class="sticker-art">🚀</div>
-    Découvertes
-  </div>
+<div class="sticker">
+<img src="assets/sticker-missions.jpg" alt="Illustration missions">
+<span>Missions</span>
+</div>
+<div class="sticker">
+<img src="assets/sticker-recompenses.jpg" alt="Illustration récompenses">
+<span>Récompenses</span>
+</div>
+<div class="sticker">
+<img src="assets/sticker-portefeuille.jpg" alt="Illustration portefeuille">
+<span>Portefeuille</span>
+</div>
+<div class="sticker">
+<img src="assets/sticker-succes.jpg" alt="Illustration succès">
+<span>Succès</span>
+</div>
+<div class="sticker">
+<img src="assets/sticker-decouvertes.jpg" alt="Illustration découvertes">
+<span>Découvertes</span>
+</div>
 </section>
 
 <section>
-  <div class="section-title">
-    <span class="tag">NOS UNIVERS</span>
-    <h2>Découvrez PICOTEARN</h2>
-    <p>Deux espaces pour explorer les missions et rester informé du monde numérique.</p>
-  </div>
+<div class="section-title">
+<span class="tag">NOS UNIVERS</span>
+<h2>Découvrez PICOTEARN</h2>
+<p>Deux espaces pour explorer les missions et rester informé du monde numérique.</p>
+</div>
 
-  <div class="home-cards">
-    <article class="home-card">
-      <div class="card-image">
-        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1000&auto=format&fit=crop"
-             alt="Paiement et services numériques">
-        <span class="card-label">ESPACE MISSIONS</span>
-      </div>
-      <div class="home-card-content">
-        <h3>PICOTEARN Missions</h3>
-        <p>
-          Explorez les offres de nos partenaires, consultez les
-          missions disponibles et suivez vos récompenses dans
-          votre espace membre.
-        </p>
-        <a class="btn primary" href="missions/index.html">Accéder aux missions →</a>
-      </div>
-    </article>
+<div class="home-cards">
+<article class="home-card">
+<img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1000&auto=format&fit=crop" alt="Paiement numérique">
+<span class="card-label">ESPACE MISSIONS</span>
+<div class="home-card-content">
+<h3>PICOTEARN Missions</h3>
+<p>Explorez les offres de nos partenaires, consultez les missions disponibles et suivez vos récompenses dans votre espace membre.</p>
+<a class="btn primary" href="missions/index.html">Accéder aux missions →</a>
+</div>
+</article>
 
-    <article class="home-card">
-      <div class="card-image">
-        <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1000&auto=format&fit=crop"
-             alt="Équipe travaillant avec des outils numériques">
-        <span class="card-label">ESPACE ACTUALITÉS</span>
-      </div>
-      <div class="home-card-content">
-        <h3>PICOTEARN Actualités</h3>
-        <p>
-          Retrouvez des guides, des conseils pratiques et des
-          informations utiles sur les outils, applications
-          et tendances du numérique.
-        </p>
-        <a class="btn primary" href="actualites/index.html">Lire les articles →</a>
-      </div>
-    </article>
-  </div>
+<article class="home-card">
+<img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1000&auto=format&fit=crop" alt="Équipe numérique">
+<span class="card-label">ESPACE ACTUALITÉS</span>
+<div class="home-card-content">
+<h3>PICOTEARN Actualités</h3>
+<p>Retrouvez des guides, des conseils pratiques et des informations utiles sur les outils et tendances du numérique.</p>
+<a class="btn primary" href="actualites/index.html">Lire les articles →</a>
+</div>
+</article>
+</div>
 </section>
 
 <section class="banner">
-  <div>
-    <span class="tag">VOTRE ESPACE NUMÉRIQUE</span>
-    <h2>Prêt à explorer de nouvelles possibilités ?</h2>
-    <p>Connectez-vous et découvrez les offres disponibles.</p>
-    <a class="btn primary" href="missions/index.html">Ouvrir mon espace membre →</a>
-  </div>
-  <div class="banner-art">💎</div>
+<div>
+<span class="tag">VOTRE ESPACE NUMÉRIQUE</span>
+<h2>Prêt à explorer de nouvelles possibilités ?</h2>
+<p>Connectez-vous et découvrez les offres disponibles.</p>
+<a class="btn primary" href="missions/index.html">Ouvrir mon espace membre →</a>
+</div>
+<div class="banner-art">💎</div>
 </section>
 
 <div class="notice">
-  <strong>Information importante :</strong>
-  Les missions et récompenses dépendent des offres des partenaires,
-  de leur validation et des conditions applicables.
-  Les retraits sont soumis au seuil minimum et aux vérifications PICOTEARN.
-  Les clics publicitaires ne sont jamais rémunérés.
+<strong>Information importante :</strong>
+Les missions et récompenses dépendent des offres des partenaires,
+de leur validation et des conditions applicables.
+Les retraits sont soumis au seuil minimum et aux vérifications PICOTEARN.
+Les clics publicitaires ne sont jamais rémunérés.
 </div>
-
 </main>
 
 <footer>
-  © 2026 PICOTEARN ·
-  <a href="actualites/confidentialite.html">Confidentialité</a> ·
-  <a href="actualites/contact.html">Contact</a>
+© 2026 PICOTEARN ·
+<a href="actualites/confidentialite.html">Confidentialité</a> ·
+<a href="actualites/contact.html">Contact</a>
 </footer>
 </body>
 </html>
