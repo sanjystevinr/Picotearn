@@ -63,7 +63,6 @@ async function loadWithdrawals() {
   return data || [];
 }
 
-
 function isAdmin() {
   return currentUser?.app_metadata?.picotearn_admin === true ||
          currentUser?.app_metadata?.picotearn_admin === "true";
@@ -76,6 +75,7 @@ async function showAdminWithdrawals() {
   }
 
   pagecontent.innerHTML = "<p>Chargement des demandes de retrait...</p>";
+
   try {
     const { data, error } = await client
       .from("withdrawal_requests")
@@ -96,6 +96,7 @@ async function showAdminWithdrawals() {
     `;
 
     const list = document.getElementById("adminWithdrawalList");
+
     list.innerHTML = data.map(row => `
       <article class="article" style="margin-bottom:16px">
         <p><strong>${formatUSDT(row.amount_usdt)} USDT</strong></p>
@@ -122,6 +123,7 @@ async function showAdminWithdrawals() {
     list.querySelectorAll("[data-save-withdrawal]").forEach(button => {
       button.addEventListener("click", () => saveAdminWithdrawal(button.dataset.saveWithdrawal));
     });
+
   } catch (error) {
     pagecontent.innerHTML = `<h2>Administration — Retraits</h2><p>Erreur : ${escapeHTML(error.message)}</p>`;
   }
@@ -200,6 +202,7 @@ function displayPage(page) {
       <p>Consultez les missions et récompenses directement dans votre espace partenaire.</p>
       <button class="btn primary" id="goOffers">Ouvrir les missions</button>
     `;
+
     document.getElementById("goOffers")
       .addEventListener("click", () => displayPage("missions"));
     return;
@@ -211,6 +214,7 @@ function displayPage(page) {
       <p>${escapeHTML(currentUser.email || "")}</p>
       <button class="btn secondary" id="profileLogout">Déconnexion</button>
     `;
+
     document.getElementById("profileLogout")
       .addEventListener("click", logout);
   }
@@ -226,6 +230,20 @@ async function showHome() {
     ]);
 
     const points = Number(profile?.points_balance || 0);
+
+    // Mise à jour du solde confirmé en haut de la page
+    const confirmedBalance = document.getElementById("confirmedBalance");
+    const confirmedMessage = document.getElementById("confirmedMessage");
+
+    if (confirmedBalance) {
+      confirmedBalance.textContent = formatUSDT(balance) + " USDT";
+    }
+
+    if (confirmedMessage) {
+      confirmedMessage.textContent = balance > 0
+        ? "Vos gains confirmés sont enregistrés."
+        : "Aucun gain confirmé pour le moment.";
+    }
 
     pagecontent.innerHTML = `
       <h2>Tableau de bord</h2>
@@ -248,15 +266,24 @@ async function showHome() {
 
     document.getElementById("homeWithdraw")
       .addEventListener("click", () => displayPage("withdrawals"));
+
     document.getElementById("homeMissions")
       .addEventListener("click", () => displayPage("missions"));
-    document.getElementById("homeAdmin")?.addEventListener("click", () => displayPage("admin-withdrawals"));
+
+    document.getElementById("homeAdmin")
+      ?.addEventListener("click", () => displayPage("admin-withdrawals"));
 
   } catch (error) {
     pagecontent.innerHTML = `
       <h2>Tableau de bord</h2>
       <p>Impossible de charger le solde : ${escapeHTML(error.message)}</p>
     `;
+
+    const confirmedBalance = document.getElementById("confirmedBalance");
+    const confirmedMessage = document.getElementById("confirmedMessage");
+
+    if (confirmedBalance) confirmedBalance.textContent = "Indisponible";
+    if (confirmedMessage) confirmedMessage.textContent = "Erreur de chargement du solde.";
   }
 }
 
@@ -320,6 +347,7 @@ function withdrawalStatusLabel(status) {
     rejected: "Refusé",
     paid: "Payé"
   };
+
   return labels[status] || status || "Inconnu";
 }
 
@@ -408,6 +436,7 @@ async function logout() {
 
   currentUser = null;
   showLogin();
+
   if (msg) msg.textContent = "Vous êtes déconnecté.";
 }
 
@@ -424,6 +453,7 @@ async function openOfferwall() {
   }
 
   openingOfferwall = true;
+
   if (button) button.disabled = true;
   if (message) message.textContent = "Chargement des missions...";
 
@@ -443,13 +473,17 @@ async function openOfferwall() {
     if (!data || !data.url) throw new Error("Adresse Offerwall non reçue.");
 
     newTab.location.href = data.url;
+
     if (message) message.textContent = "Missions chargées.";
 
   } catch (error) {
     newTab.close();
+
     if (message) message.textContent = error.message || "Une erreur est survenue.";
+
   } finally {
     openingOfferwall = false;
+
     if (button) button.disabled = false;
   }
 }
@@ -485,8 +519,10 @@ async function auth(mode) {
     if (result.data.session) {
       currentUser = result.data.session.user;
       showDashboard(currentUser.email);
+
       if (msg) msg.textContent = "";
     }
+
   } catch (error) {
     if (msg) msg.textContent = "Erreur : " + error.message;
   }
@@ -508,6 +544,7 @@ try {
   } else if (msg) {
     msg.textContent = "La bibliothèque Supabase ne se charge pas.";
   }
+
 } catch (error) {
   if (msg) msg.textContent = "Erreur de configuration : " + error.message;
 }
