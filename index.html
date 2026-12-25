@@ -4,309 +4,259 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PICOTEARN — Explorez, découvrez, progressez</title>
+<title>PICOTEARN — Missions et actualités</title>
+<meta name="description" content="Découvrez les missions numériques de PICOTEARN et nos actualités digitales.">
 <meta name="google-site-verification" content="lDC72zalQ2IcaiwRbfJtfJl-Ki1TVOvM8wbFHM6JJZQ">
-<meta name="description" content="Découvrez PICOTEARN, les missions numériques de nos partenaires et nos actualités digitales.">
 <link rel="stylesheet" href="assets/style.css">
 
 <style>
 :root {
-  --night:#06111f;
-  --panel:#101f31;
-  --green:#20d69a;
-  --mint:#8affd1;
-  --white:#f4fbff;
-  --muted:#a5b6c8;
+  --bg:#061225;
+  --panel:#101f38;
+  --panel2:#142b4b;
+  --blue:#258bff;
+  --blue2:#54c5ff;
+  --light:#a9ddff;
+  --white:#f4f9ff;
+  --muted:#a5b8ce;
 }
-* {box-sizing:border-box}
-html {scroll-behavior:smooth}
-body {
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
   margin:0;
   color:var(--white);
-  background:
-    radial-gradient(ellipse at 15% 5%,#123d3a55,transparent 35%),
-    radial-gradient(ellipse at 90% 35%,#123d6550,transparent 35%),
-    var(--night);
   font-family:Inter,Arial,sans-serif;
+  background:
+    radial-gradient(ellipse at 10% 5%,#1455a333,transparent 35%),
+    radial-gradient(ellipse at 90% 35%,#087dc522,transparent 35%),
+    var(--bg);
 }
-a {text-decoration:none}
-.top {
-  position:sticky;
-  top:0;
-  z-index:20;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:20px;
-  padding:16px 6%;
-  background:#071525ed;
+a{text-decoration:none}
+.top{
+  position:sticky;top:0;z-index:20;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:20px;
+  padding:15px 6%;
+  background:#07152aed;
   border-bottom:1px solid #ffffff12;
   backdrop-filter:blur(18px);
 }
-.brand {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  color:white;
-  font-size:21px;
-  font-weight:900;
+.brand{
+  display:flex;align-items:center;gap:10px;
+  color:white;font-size:21px;font-weight:900;
   letter-spacing:1px;
 }
-.brand b {
-  display:grid;
-  place-items:center;
-  width:39px;
-  height:39px;
-  color:#061b19;
-  border-radius:13px;
-  background:linear-gradient(135deg,#83ffd0,#13c98c);
-  box-shadow:0 0 25px #20d69a55;
-}
-.top nav {display:flex;gap:25px;flex-wrap:wrap}
-.top nav a {
-  color:#c3d2df;
-  font-size:14px;
-  font-weight:600;
-  transition:.25s;
-}
-.top nav a:hover {color:var(--green)}
-.wrap {width:min(1160px,90%);margin:auto}
-.hero {
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  display:grid;
-  grid-template-columns:1.1fr .9fr;
-  align-items:center;
-  gap:35px;
-  min-height:510px;
-  margin:45px auto 30px;
-  padding:55px;
-  border:1px solid #5ce8b32c;
-  border-radius:30px;
-  background:linear-gradient(120deg,#102b38,#0c2631 55%,#102b48);
-  box-shadow:0 25px 80px #0005;
-}
-.hero:before {
-  content:"";
-  position:absolute;
-  z-index:-1;
-  width:400px;
-  height:400px;
-  right:15%;
-  top:-220px;
-  border-radius:50%;
-  background:#20d69a25;
-  filter:blur(50px);
-}
-.tag {
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  padding:9px 14px;
-  border:1px solid #20d69a55;
-  border-radius:30px;
-  background:#20d69a12;
-  color:var(--mint);
-  font-size:11px;
-  font-weight:800;
-  letter-spacing:1.5px;
-}
-.hero h1 {
-  max-width:650px;
-  margin:20px 0;
-  font-size:clamp(38px,5vw,62px);
-  line-height:1.08;
-  letter-spacing:-2px;
-}
-.hero h1 span {
-  color:var(--green);
-  text-shadow:0 0 30px #20d69a35;
-}
-.hero-copy {
-  max-width:550px;
-  color:#b9c9d8;
-  font-size:16px;
-  line-height:1.8;
-}
-.actions {display:flex;flex-wrap:wrap;gap:13px;margin-top:28px}
-.btn {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  padding:14px 21px;
-  border-radius:12px;
-  font-size:14px;
-  font-weight:800;
-  transition:.25s;
-}
-.btn:hover {transform:translateY(-3px);filter:brightness(1.12)}
-.primary {
-  color:#052119;
-  background:linear-gradient(135deg,#8affd1,#20d69a);
-  box-shadow:0 9px 28px #20d69a32;
-}
-.secondary {
+.brand b{
+  display:grid;place-items:center;
+  width:40px;height:40px;border-radius:13px;
   color:white;
-  border:1px solid #ffffff35;
+  background:linear-gradient(135deg,#68caff,#176bfa);
+  box-shadow:0 0 25px #258bff66;
+}
+.top nav{display:flex;gap:24px;flex-wrap:wrap}
+.top nav a{color:#c5d7eb;font-size:14px;font-weight:600}
+.top nav a:hover{color:var(--blue2)}
+.wrap{width:min(1160px,90%);margin:auto}
+
+.hero{
+  position:relative;overflow:hidden;
+  display:grid;grid-template-columns:1.1fr .9fr;
+  align-items:center;gap:35px;
+  min-height:510px;
+  margin:45px auto 30px;padding:52px;
+  border:1px solid #4aaaff40;
+  border-radius:30px;
+  background:linear-gradient(120deg,#102b4b,#10223d 55%,#102e54);
+  box-shadow:0 25px 80px #0006;
+}
+.hero:before{
+  content:"";position:absolute;
+  width:400px;height:400px;right:5%;top:-220px;
+  border-radius:50%;background:#258bff35;
+  filter:blur(65px);
+}
+.hero-content,.hero-visual{position:relative}
+.tag{
+  display:inline-block;padding:9px 14px;
+  border:1px solid #54c5ff55;
+  border-radius:30px;background:#258bff18;
+  color:#9cdbff;font-size:11px;
+  font-weight:800;letter-spacing:1.4px;
+}
+.hero h1{
+  max-width:650px;margin:22px 0;
+  font-size:clamp(38px,5vw,62px);
+  line-height:1.08;letter-spacing:-2px;
+}
+.hero h1 span{
+  color:#54c5ff;
+  text-shadow:0 0 30px #258bff55;
+}
+.hero-copy{
+  max-width:550px;color:#bdcde0;
+  font-size:16px;line-height:1.8;
+}
+.actions{display:flex;flex-wrap:wrap;gap:13px;margin-top:28px}
+.btn{
+  display:inline-flex;align-items:center;
+  justify-content:center;padding:14px 21px;
+  border-radius:12px;font-size:14px;
+  font-weight:800;transition:.25s;
+}
+.btn:hover{transform:translateY(-3px);filter:brightness(1.12)}
+.primary{
+  color:white;
+  background:linear-gradient(135deg,#54c5ff,#176bfa);
+  box-shadow:0 9px 28px #258bff40;
+}
+.secondary{
+  color:white;border:1px solid #ffffff35;
   background:#ffffff0b;
 }
-.hero-visual {position:relative}
-.hero-photo {
-  display:block;
-  width:100%;
-  height:330px;
-  object-fit:cover;
+.hero-photo{
+  width:100%;height:330px;object-fit:cover;
+  display:block;border-radius:25px;
   border:1px solid #ffffff30;
-  border-radius:25px;
-  box-shadow:0 25px 60px #0007;
+  box-shadow:0 25px 60px #0008;
 }
-.floating-card {
-  position:absolute;
-  left:-25px;
-  bottom:22px;
-  padding:16px 20px;
-  border:1px solid #ffffff25;
-  border-radius:16px;
-  background:#0c2034ed;
-  box-shadow:0 12px 35px #0006;
+.floating-card{
+  position:absolute;left:-20px;bottom:18px;
+  padding:16px 20px;border:1px solid #ffffff30;
+  border-radius:16px;background:#0a1c35ed;
+  box-shadow:0 12px 35px #0007;
   backdrop-filter:blur(15px);
 }
-.floating-card strong {display:block;color:var(--green);font-size:19px}
-.floating-card small {color:#b8c9d9}
-.stickers {
-  display:grid;
-  grid-template-columns:repeat(5,1fr);
-  gap:13px;
-  margin:28px 0 55px;
+.floating-card strong{display:block;color:#65caff;font-size:18px}
+.floating-card small{color:#c0d4e9}
+
+.stickers{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  gap:15px;margin:35px 0 60px;
 }
-.sticker {
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  padding:17px 10px;
-  border:1px solid #ffffff13;
-  border-radius:17px;
-  background:linear-gradient(145deg,#142a3c,#0d1c2c);
-  color:#dceaf4;
-  font-size:13px;
-  font-weight:700;
-  transition:.25s;
+.sticker{
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  min-height:155px;padding:17px 10px;
+  border:1px solid #4aaaff35;
+  border-radius:20px;
+  background:linear-gradient(145deg,#142d4d,#0b1b32);
+  color:#dceeff;font-size:13px;font-weight:800;
+  text-align:center;transition:.3s;
 }
-.sticker:hover {
-  transform:translateY(-5px);
-  border-color:#20d69a75;
-  box-shadow:0 12px 30px #20d69a12;
+.sticker:before{
+  content:"";position:absolute;
+  width:95px;height:95px;top:-42px;right:-35px;
+  border-radius:50%;background:#258bff25;
+  filter:blur(20px);
 }
-.sticker span {font-size:25px}
-.section-title {margin-bottom:25px}
-.section-title h2 {font-size:32px;margin:12px 0}
-.section-title p {color:var(--muted);line-height:1.7}
-.home-cards {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:22px;
-  margin:25px 0 65px;
+.sticker:hover{
+  transform:translateY(-7px);
+  border-color:#54c5ff;
+  box-shadow:0 15px 35px #147dff22;
 }
-.home-card {
-  overflow:hidden;
-  border:1px solid #ffffff17;
+.sticker-art{
+  position:relative;display:grid;
+  place-items:center;width:78px;height:78px;
+  margin-bottom:12px;border-radius:25px;
+  font-size:42px;
+  background:linear-gradient(145deg,#3caeff,#1454cf);
+  box-shadow:inset 0 3px 8px #ffffff55,
+             0 10px 25px #087bff55;
+  transform:rotate(-5deg);
+}
+.sticker:nth-child(even) .sticker-art{transform:rotate(5deg)}
+.section-title{margin-bottom:25px}
+.section-title h2{font-size:32px;margin:14px 0}
+.section-title p{color:var(--muted);line-height:1.7}
+.home-cards{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:22px;margin:25px 0 65px;
+}
+.home-card{
+  overflow:hidden;border:1px solid #ffffff17;
   border-radius:23px;
-  background:linear-gradient(145deg,#14283b,#0d1b2b);
+  background:linear-gradient(145deg,#142b49,#0c1b31);
   transition:.3s;
 }
-.home-card:hover {
+.home-card:hover{
   transform:translateY(-7px);
-  border-color:#20d69a75;
-  box-shadow:0 20px 45px #0005;
+  border-color:#54c5ff80;
+  box-shadow:0 20px 45px #0006;
 }
-.card-image {position:relative;overflow:hidden}
-.home-card img {
-  display:block;
-  width:100%;
-  height:230px;
-  object-fit:cover;
-  transition:transform .5s;
+.card-image{position:relative;overflow:hidden}
+.home-card img{
+  display:block;width:100%;height:230px;
+  object-fit:cover;transition:transform .5s;
 }
-.home-card:hover img {transform:scale(1.05)}
-.card-label {
-  position:absolute;
-  left:18px;
-  bottom:15px;
-  padding:8px 12px;
-  border:1px solid #ffffff35;
-  border-radius:30px;
-  background:#071525d9;
-  color:#8affd1;
-  font-size:11px;
-  font-weight:800;
+.home-card:hover img{transform:scale(1.05)}
+.card-label{
+  position:absolute;left:18px;bottom:15px;
+  padding:8px 12px;border:1px solid #ffffff35;
+  border-radius:30px;background:#071525e8;
+  color:#9cdbff;font-size:11px;font-weight:800;
 }
-.home-card-content {padding:25px}
-.home-card h3 {margin:12px 0;font-size:23px}
-.home-card p {color:#aebfd0;line-height:1.8;font-size:14px}
-.home-card .btn {margin-top:10px}
-.banner {
-  position:relative;
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:25px;
-  padding:38px;
-  margin:45px 0;
-  border:1px solid #20d69a45;
-  border-radius:25px;
-  background:linear-gradient(110deg,#123e38,#102b42);
+.home-card-content{padding:25px}
+.home-card h3{margin:12px 0;font-size:23px}
+.home-card p{color:#b4c7dc;line-height:1.8;font-size:14px}
+.home-card .btn{margin-top:10px}
+
+.banner{
+  display:flex;align-items:center;
+  justify-content:space-between;gap:25px;
+  padding:38px;margin:45px 0;
+  border:1px solid #4aaaff50;border-radius:25px;
+  background:linear-gradient(110deg,#123d70,#102746);
+  box-shadow:0 15px 45px #0004;
 }
-.banner h2 {font-size:29px;margin:15px 0}
-.banner p {color:#c0d1dd;line-height:1.7}
-.banner-art {font-size:90px;filter:drop-shadow(0 10px 20px #0005)}
-.notice {
-  margin:30px 0;
-  padding:20px;
+.banner h2{font-size:29px;margin:15px 0}
+.banner p{color:#c0d1e4;line-height:1.7}
+.banner-art{
+  display:grid;place-items:center;
+  width:125px;height:125px;flex-shrink:0;
+  border-radius:35px;font-size:68px;
+  background:linear-gradient(145deg,#5ccaff,#1458d9);
+  box-shadow:inset 0 4px 12px #ffffff55,
+             0 15px 40px #087bff55;
+  transform:rotate(7deg);
+}
+.notice{
+  margin:30px 0;padding:20px;
   border:1px solid #ffffff15;
-  border-radius:16px;
-  background:#ffffff08;
-  color:#aebfd0;
-  font-size:12px;
-  line-height:1.8;
+  border-radius:16px;background:#ffffff08;
+  color:#aebfd0;font-size:12px;line-height:1.8;
 }
-footer {
-  margin-top:55px;
-  padding:28px 15px;
+footer{
+  margin-top:55px;padding:28px 15px;
   border-top:1px solid #ffffff13;
-  color:#91a5b8;
-  text-align:center;
-  font-size:13px;
+  color:#91a5b8;text-align:center;font-size:13px;
 }
-footer a {color:#7deec0;margin:0 5px}
-@media(max-width:850px) {
-  .hero {grid-template-columns:1fr;padding:35px}
-  .hero-visual {max-width:600px}
-  .stickers {grid-template-columns:repeat(3,1fr)}
+footer a{color:#78caff;margin:0 5px}
+@media(max-width:850px){
+  .hero{grid-template-columns:1fr;padding:35px}
+  .stickers{grid-template-columns:repeat(3,1fr)}
 }
-@media(max-width:600px) {
-  .top {padding:13px 5%;align-items:flex-start;flex-direction:column}
-  .top nav {gap:15px}
-  .top nav a {font-size:12px}
-  .wrap {width:92%}
-  .hero {padding:27px 20px;margin-top:25px}
-  .hero h1 {font-size:39px}
-  .hero-photo {height:230px}
-  .floating-card {left:10px;bottom:10px}
-  .stickers {grid-template-columns:repeat(2,1fr);gap:9px}
-  .sticker {font-size:11px;padding:13px 5px}
-  .home-cards {grid-template-columns:1fr}
-  .home-card img {height:200px}
-  .banner {padding:25px;flex-direction:column;align-items:flex-start}
-  .banner-art {font-size:65px}
+@media(max-width:600px){
+  .top{padding:13px 5%;align-items:flex-start;flex-direction:column}
+  .top nav{gap:15px}
+  .top nav a{font-size:12px}
+  .wrap{width:92%}
+  .hero{padding:27px 20px;margin-top:25px}
+  .hero h1{font-size:39px}
+  .hero-photo{height:230px}
+  .floating-card{left:10px;bottom:10px}
+  .stickers{grid-template-columns:repeat(2,1fr);gap:10px}
+  .sticker{min-height:135px}
+  .sticker-art{width:65px;height:65px;font-size:35px}
+  .home-cards{grid-template-columns:1fr}
+  .home-card img{height:200px}
+  .banner{padding:25px;flex-direction:column;align-items:flex-start}
+  .banner-art{width:95px;height:95px;font-size:52px}
 }
 </style>
 </head>
 
 <body>
-
 <header class="top">
   <a class="brand" href="index.html"><b>P</b>PICOTEARN</a>
   <nav>
@@ -319,7 +269,7 @@ footer a {color:#7deec0;margin:0 5px}
 <main class="wrap">
 
 <section class="hero">
-  <div>
+  <div class="hero-content">
     <span class="tag">✦ BIENVENUE SUR PICOTEARN</span>
     <h1>Le numérique ouvre de <span>nouvelles possibilités.</span></h1>
     <p class="hero-copy">
@@ -329,7 +279,7 @@ footer a {color:#7deec0;margin:0 5px}
     </p>
     <div class="actions">
       <a class="btn primary" href="missions/index.html">Explorer les missions →</a>
-      <a class="btn secondary" href="actualites/index.html">Découvrir les actualités</a>
+      <a class="btn secondary" href="actualites/index.html">Lire les actualités</a>
     </div>
   </div>
 
@@ -345,11 +295,26 @@ footer a {color:#7deec0;margin:0 5px}
 </section>
 
 <section class="stickers">
-  <div class="sticker"><span>🎯</span>Missions</div>
-  <div class="sticker"><span>🎁</span>Récompenses</div>
-  <div class="sticker"><span>💎</span>USDT</div>
-  <div class="sticker"><span>📱</span>Digital</div>
-  <div class="sticker"><span>🚀</span>Découvertes</div>
+  <div class="sticker">
+    <div class="sticker-art">🎯</div>
+    Missions
+  </div>
+  <div class="sticker">
+    <div class="sticker-art">🎁</div>
+    Récompenses
+  </div>
+  <div class="sticker">
+    <div class="sticker-art">💎</div>
+    Portefeuille
+  </div>
+  <div class="sticker">
+    <div class="sticker-art">🏆</div>
+    Succès
+  </div>
+  <div class="sticker">
+    <div class="sticker-art">🚀</div>
+    Découvertes
+  </div>
 </section>
 
 <section>
@@ -367,7 +332,7 @@ footer a {color:#7deec0;margin:0 5px}
         <span class="card-label">ESPACE MISSIONS</span>
       </div>
       <div class="home-card-content">
-        <h3>🎯 PICOTEARN Missions</h3>
+        <h3>PICOTEARN Missions</h3>
         <p>
           Explorez les offres de nos partenaires, consultez les
           missions disponibles et suivez vos récompenses dans
@@ -384,7 +349,7 @@ footer a {color:#7deec0;margin:0 5px}
         <span class="card-label">ESPACE ACTUALITÉS</span>
       </div>
       <div class="home-card-content">
-        <h3>📰 PICOTEARN Actualités</h3>
+        <h3>PICOTEARN Actualités</h3>
         <p>
           Retrouvez des guides, des conseils pratiques et des
           informations utiles sur les outils, applications
@@ -400,10 +365,10 @@ footer a {color:#7deec0;margin:0 5px}
   <div>
     <span class="tag">VOTRE ESPACE NUMÉRIQUE</span>
     <h2>Prêt à explorer de nouvelles possibilités ?</h2>
-    <p>Rejoignez votre espace membre et découvrez les offres disponibles.</p>
+    <p>Connectez-vous et découvrez les offres disponibles.</p>
     <a class="btn primary" href="missions/index.html">Ouvrir mon espace membre →</a>
   </div>
-  <div class="banner-art">💎🎁</div>
+  <div class="banner-art">💎</div>
 </section>
 
 <div class="notice">
@@ -421,6 +386,5 @@ footer a {color:#7deec0;margin:0 5px}
   <a href="actualites/confidentialite.html">Confidentialité</a> ·
   <a href="actualites/contact.html">Contact</a>
 </footer>
-
 </body>
 </html>
