@@ -1,7 +1,7 @@
 
 /* =====================================================
    PICOTEARN — ESPACE MEMBRE
-   Connexion, tableau de bord, missions et retraits
+   Version premium — Tableau de bord
    ===================================================== */
 
 const SUPABASE_URL = "https://rmhzkdnoxqnmfqridjhv.supabase.co";
@@ -9,7 +9,7 @@ const SUPABASE_URL = "https://rmhzkdnoxqnmfqridjhv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY =
   "sb_publishable_taxagg_7BOYazYoKezutUw_QexhPd3F";
 
-// Vérification des éléments HTML
+// Éléments HTML
 const msg = document.getElementById("authmsg");
 const authview = document.getElementById("authview");
 const dashboard = document.getElementById("dashboard");
@@ -29,7 +29,7 @@ let busy = false;
    ===================================================== */
 
 if (!window.supabase) {
-  showMessage("Erreur : Supabase ne se charge pas. Vérifie ta connexion Internet.");
+  showMessage("Erreur : Supabase ne se charge pas. Vérifie ta connexion Internet.", true);
 } else {
   client = window.supabase.createClient(
     SUPABASE_URL,
@@ -231,56 +231,242 @@ async function displayPage(page) {
 }
 
 /* =====================================================
-   ACCUEIL
+   ACCUEIL — TABLEAU DE BORD PREMIUM
    ===================================================== */
 
 async function showHome() {
   showPageMessage("Chargement de ton tableau de bord...");
 
   const balance = await loadBalance();
-  const profile = await loadProfile();
-
-  const name = profile && profile.full_name
-    ? profile.full_name
-    : currentUser.email;
+  const email = currentUser.email || "Membre PICOTEARN";
 
   pagecontent.innerHTML = `
-    <h2>Bienvenue sur PICOTEARN !</h2>
+    <section style="width:100%;">
 
-    <p>
-      Bonjour <strong>${escapeHTML(name)}</strong>,
-      heureux de te retrouver.
-    </p>
+      <div style="
+        padding:28px;
+        margin-bottom:24px;
+        border:1px solid rgba(69,170,255,.22);
+        border-radius:20px;
+        background:linear-gradient(120deg,#102b49,#0b192c);
+        box-shadow:0 12px 35px rgba(0,0,0,.18);
+      ">
 
-    <div class="quick-grid">
-      <div class="quick-item">
-        <strong>Solde confirmé</strong>
-        <span>${escapeHTML(formatUSDT(balance))}</span>
+        <div style="
+          color:#45c8ff;
+          font-size:13px;
+          font-weight:700;
+          letter-spacing:1.5px;
+          margin-bottom:12px;
+        ">
+          <i data-lucide="sparkles"
+             style="width:16px;height:16px;vertical-align:middle;"></i>
+          ESPACE MEMBRE
+        </div>
+
+        <h2 style="
+          font-size:28px;
+          margin:0 0 12px;
+          color:#fff;
+        ">
+          Bienvenue sur PICOTEARN !
+        </h2>
+
+        <p style="color:#a9bed3;margin:0;font-size:15px;">
+          Bonjour
+          <strong style="color:#fff;">${escapeHTML(email)}</strong>,
+          heureux de te retrouver.
+        </p>
+
       </div>
 
-      <div class="quick-item">
-        <strong>Retrait minimum</strong>
-        <span>10 USDT</span>
+      <div style="
+        display:grid;
+        grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+        gap:16px;
+        margin-bottom:28px;
+      ">
+
+        <div style="
+          padding:24px;
+          border-radius:18px;
+          background:linear-gradient(135deg,#123b59,#10263e);
+          border:1px solid rgba(69,213,255,.3);
+        ">
+
+          <div style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+            color:#a9c6dc;
+            font-size:14px;
+            margin-bottom:18px;
+          ">
+            <i data-lucide="wallet" style="color:#45d5ff;"></i>
+            Solde confirmé
+          </div>
+
+          <div style="
+            font-size:25px;
+            font-weight:800;
+            color:#fff;
+            overflow-wrap:anywhere;
+          ">
+            ${escapeHTML(formatUSDT(balance))}
+          </div>
+
+          <p style="
+            font-size:12px;
+            color:#8eabc2;
+            margin:12px 0 0;
+          ">
+            Tes gains confirmés
+          </p>
+
+        </div>
+
+        <div style="
+          padding:24px;
+          border-radius:18px;
+          background:#102238;
+          border:1px solid rgba(69,170,255,.18);
+        ">
+
+          <div style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+            color:#a9c6dc;
+            font-size:14px;
+            margin-bottom:18px;
+          ">
+            <i data-lucide="arrow-down-to-line" style="color:#45d5ff;"></i>
+            Retrait minimum
+          </div>
+
+          <div style="
+            font-size:25px;
+            font-weight:800;
+            color:#fff;
+          ">
+            10 USDT
+          </div>
+
+          <p style="
+            font-size:12px;
+            color:#8eabc2;
+            margin:12px 0 0;
+          ">
+            Seuil minimum de retrait
+          </p>
+
+        </div>
+
+        <div style="
+          padding:24px;
+          border-radius:18px;
+          background:#102238;
+          border:1px solid rgba(69,170,255,.18);
+        ">
+
+          <div style="
+            display:flex;
+            align-items:center;
+            gap:10px;
+            color:#a9c6dc;
+            font-size:14px;
+            margin-bottom:18px;
+          ">
+            <i data-lucide="shield-check" style="color:#36d69a;"></i>
+            État du compte
+          </div>
+
+          <div style="
+            font-size:25px;
+            font-weight:800;
+            color:#36d69a;
+          ">
+            Connecté
+          </div>
+
+          <p style="
+            font-size:12px;
+            color:#8eabc2;
+            margin:12px 0 0;
+          ">
+            Session active
+          </p>
+
+        </div>
+
       </div>
 
-      <div class="quick-item">
-        <strong>Compte</strong>
-        <span>Connecté</span>
+      <div style="margin-bottom:18px;">
+
+        <h3 style="
+          font-size:21px;
+          color:#fff;
+          margin-bottom:8px;
+        ">
+          Que souhaites-tu faire ?
+        </h3>
+
+        <p style="color:#9aafc4;font-size:14px;">
+          Continue ton expérience et découvre les opportunités PICOTEARN.
+        </p>
+
       </div>
-    </div>
 
-    <h3 style="margin-top:25px">Que souhaites-tu faire ?</h3>
+      <div style="
+        display:flex;
+        gap:14px;
+        flex-wrap:wrap;
+      ">
 
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <button type="button" id="homeMissions">
-        Découvrir les missions
-      </button>
+        <button type="button" id="homeMissions"
+          style="
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:10px;
+            padding:15px 22px;
+            border:0;
+            border-radius:12px;
+            background:linear-gradient(135deg,#087fbd,#16b8e5);
+            color:white;
+            font-weight:700;
+            cursor:pointer;
+          ">
+          <i data-lucide="rocket"></i>
+          Découvrir les missions
+        </button>
 
-      <button type="button" id="homeWithdraw">
-        Demander un retrait
-      </button>
-    </div>
+        <button type="button" id="homeWithdraw"
+          style="
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:10px;
+            padding:15px 22px;
+            border:1px solid rgba(69,170,255,.35);
+            border-radius:12px;
+            background:#142943;
+            color:#fff;
+            font-weight:700;
+            cursor:pointer;
+          ">
+          <i data-lucide="wallet-cards"></i>
+          Demander un retrait
+        </button>
+
+      </div>
+
+    </section>
   `;
+
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
 
   document.getElementById("homeMissions")
     ?.addEventListener("click", function () {
