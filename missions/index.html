@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PICOTEARN Missions</title>
+
 <link rel="stylesheet" href="../assets/style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -14,12 +15,18 @@ body {
   color: #f3f8ff;
   min-height: 100vh;
 }
+
 .top {
   background: rgba(7,17,31,.85);
   border-bottom: 1px solid rgba(75,160,255,.2);
   backdrop-filter: blur(15px);
 }
-.brand { color: white; font-weight: 900; }
+
+.brand {
+  color: white;
+  font-weight: 900;
+}
+
 .brand b {
   display: inline-flex;
   align-items: center;
@@ -30,8 +37,15 @@ body {
   border-radius: 10px;
   background: linear-gradient(135deg,#168cff,#45d5ff);
 }
-.top nav a { color: #c5d8ef; }
-.wrap { max-width: 1050px; }
+
+.top nav a {
+  color: #c5d8ef;
+}
+
+.wrap {
+  max-width: 1050px;
+}
+
 .page-title {
   text-align: center;
   font-size: clamp(30px,5vw,46px);
@@ -40,12 +54,14 @@ body {
   -webkit-background-clip: text;
   color: transparent;
 }
+
 .pill {
   text-align: center;
   color: #51caff;
   letter-spacing: 3px;
   font-weight: 800;
 }
+
 .auth {
   max-width: 460px;
   margin: 35px auto;
@@ -55,17 +71,23 @@ body {
   background: rgba(15,32,54,.88);
   box-shadow: 0 20px 70px rgba(0,0,0,.4),0 0 35px rgba(30,140,255,.12);
 }
+
 .auth h2 {
   text-align: center;
   font-size: 27px;
 }
-.muted { color: #a9bdd4; }
+
+.muted {
+  color: #a9bdd4;
+}
+
 .auth label {
   display: block;
   margin: 18px 0 8px;
   color: #d9eaff;
   font-weight: 700;
 }
+
 .auth input {
   width: 100%;
   box-sizing: border-box;
@@ -77,16 +99,39 @@ body {
   outline: none;
   font-size: 15px;
 }
+
 .auth input:focus {
   border-color: #36baff;
   box-shadow: 0 0 0 3px rgba(54,186,255,.13);
 }
+
+.password-box {
+  position: relative;
+}
+
+.password-box input {
+  padding-right: 55px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: none;
+  color: #54caff;
+  font-size: 21px;
+  cursor: pointer;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-top: 22px;
 }
+
 .auth .actions button {
   flex: 1 1 150px;
   padding: 14px;
@@ -94,20 +139,36 @@ body {
   font-weight: 800;
   cursor: pointer;
 }
+
 .btn.primary {
   background: linear-gradient(135deg,#087cff,#20c5ff);
   color: white;
   border: none;
+  box-shadow: 0 0 15px rgba(32,197,255,.25);
+  transition: all .3s ease;
 }
+
+.btn.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 25px rgba(32,197,255,.65);
+}
+
 .btn.secondary {
   background: #183653;
   color: white;
   border: 1px solid #315b80;
+  transition: all .3s ease;
 }
+
+.btn.secondary:hover {
+  background: #234c70;
+}
+
 #authmsg {
   text-align: center;
   margin-top: 18px;
 }
+
 .notice {
   padding: 20px;
   border: 1px solid #294b70;
@@ -115,27 +176,41 @@ body {
   background: rgba(15,32,54,.7);
   color: #b9cce0;
 }
-.article, .panel {
+
+.article,
+.panel {
   background: rgba(15,32,54,.88);
   border: 1px solid rgba(75,160,255,.2);
   border-radius: 18px;
 }
+
 footer {
   text-align: center;
   padding: 25px;
   color: #8ea7c1;
 }
+
 @media(max-width:550px) {
-  .auth { padding: 23px; }
-  .actions { flex-direction: column; }
-  .auth .actions button { width: 100%; }
+  .auth {
+    padding: 23px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .auth .actions button {
+    width: 100%;
+  }
 }
 </style>
 </head>
+
 <body>
 
 <header class="top">
   <a class="brand" href="../index.html"><b>P</b>PICOTEARN</a>
+
   <nav>
     <a href="../index.html">Accueil</a>
     <a href="../actualites/index.html">Actualités</a>
@@ -143,75 +218,181 @@ footer {
 </header>
 
 <main class="wrap">
+
   <p class="pill">✦ ESPACE MEMBRES ✦</p>
+
   <h1 class="page-title">Bienvenue sur PICOTEARN</h1>
 
+  <!-- CONNEXION -->
   <section id="authview" class="panel auth">
+
     <h2>Connexion à votre compte</h2>
+
     <p class="muted" style="text-align:center">
       Connectez-vous pour accéder à vos missions et récompenses.
     </p>
 
     <label>Adresse e-mail</label>
-    <input id="email" type="email" placeholder="vous@exemple.com" autocomplete="email">
+
+    <input
+      id="email"
+      type="email"
+      placeholder="vous@exemple.com"
+      autocomplete="email"
+    >
 
     <label>Mot de passe</label>
-    <input id="password" type="password" placeholder="Votre mot de passe" autocomplete="current-password">
+
+    <div class="password-box">
+
+      <input
+        id="password"
+        type="password"
+        placeholder="Votre mot de passe"
+        autocomplete="current-password"
+      >
+
+      <button
+        type="button"
+        id="togglePassword"
+        class="password-toggle"
+        aria-label="Afficher ou masquer le mot de passe"
+      >👁</button>
+
+    </div>
 
     <div class="actions">
-      <button class="btn primary" id="login">Se connecter</button>
-      <button class="btn secondary" id="signup">Créer un compte</button>
+
+      <button class="btn primary" id="login">
+        Se connecter
+      </button>
+
+      <button class="btn secondary" id="signup">
+        Créer un compte
+      </button>
+
     </div>
+
     <p id="authmsg" class="muted"></p>
+
   </section>
 
+  <!-- ESPACE MEMBRE -->
   <section id="dashboard" class="hidden">
+
     <div class="panel">
+
       <h2>Bienvenue sur PICOTEARN !</h2>
-      <p class="muted">Compte connecté : <strong id="memberemail"></strong></p>
-      <button class="btn secondary" id="logout">Déconnexion</button>
+
+      <p class="muted">
+        Compte connecté :
+        <strong id="memberemail"></strong>
+      </p>
+
+      <button class="btn secondary" id="logout">
+        Déconnexion
+      </button>
+
     </div>
 
     <div class="grid">
+
       <article class="article">
         <p class="muted">Solde confirmé</p>
         <h2 id="confirmedBalance">Chargement...</h2>
-        <p class="muted" id="confirmedMessage">Chargement de vos gains...</p>
+        <p class="muted" id="confirmedMessage">
+          Chargement de vos gains...
+        </p>
       </article>
+
       <article class="article">
         <p class="muted">Retrait minimum</p>
         <h2>10 USDT</h2>
         <p class="muted">Selon les conditions de paiement.</p>
       </article>
+
     </div>
 
     <section class="panel">
+
       <h2>Mon espace</h2>
+
       <div class="actions">
-        <button class="btn primary" data-page="home">Tableau de bord</button>
-        <button class="btn secondary" data-page="missions">Missions</button>
-        <button class="btn secondary" data-page="submissions">Participations</button>
-        <button class="btn secondary" data-page="rewards">Récompenses</button>
-        <button class="btn secondary" data-page="withdrawals">Retraits</button>
-        <button class="btn secondary" data-page="profile">Mon profil</button>
+
+        <button class="btn primary" data-page="home">
+          Tableau de bord
+        </button>
+
+        <button class="btn secondary" data-page="missions">
+          Missions
+        </button>
+
+        <button class="btn secondary" data-page="submissions">
+          Participations
+        </button>
+
+        <button class="btn secondary" data-page="rewards">
+          Récompenses
+        </button>
+
+        <button class="btn secondary" data-page="withdrawals">
+          Retraits
+        </button>
+
+        <button class="btn secondary" data-page="profile">
+          Mon profil
+        </button>
+
       </div>
+
       <div id="pagecontent" style="margin-top:20px">
+
         <h2>Tableau de bord</h2>
         <p>Bienvenue dans votre espace membre.</p>
+
       </div>
+
     </section>
+
   </section>
 
   <section class="notice">
-    <b>Information :</b> PICOTEARN ne rémunère pas les faux likes,
+
+    <b>Information :</b>
+    PICOTEARN ne rémunère pas les faux likes,
     abonnements, vues, commentaires artificiels ou clics publicitaires.
     Les récompenses doivent être réellement financées et validées.
+
   </section>
+
 </main>
 
-<footer>PICOTEARN Missions · Publicités AdSense absentes de cet espace.</footer>
+<footer>
+  PICOTEARN Missions · Publicités AdSense absentes de cet espace.
+</footer>
 
+<!-- AFFICHER / MASQUER MOT DE PASSE -->
+<script>
+const togglePassword = document.getElementById("togglePassword");
+
+togglePassword.addEventListener("click", function() {
+
+  const password = document.getElementById("password");
+
+  if (password.type === "password") {
+    password.type = "text";
+    this.textContent = "🙈";
+  } else {
+    password.type = "password";
+    this.textContent = "👁";
+  }
+
+});
+</script>
+
+<!-- SCRIPT PRINCIPAL : NE PAS SUPPRIMER -->
 <script src="missions.js"></script>
+
 </body>
 </html>
 ```
