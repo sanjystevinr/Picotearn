@@ -1,585 +1,529 @@
+```html
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PICOTEARN — Espace membre</title>
 
-const SUPABASE_URL = "https://rmhzkdnoxqnmfqridjhv.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_taxagg_7BOYazYoKezutUw_QexhPd3F";
+<link rel="stylesheet" href="../assets/style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-const msg = document.getElementById("authmsg");
-const authview = document.getElementById("authview");
-const dashboard = document.getElementById("dashboard");
-const memberemail = document.getElementById("memberemail");
-const pagecontent = document.getElementById("pagecontent");
-
-let client = null;
-let openingOfferwall = false;
-let currentUser = null;
-
-const formatUSDT = value =>
-  Number(value || 0).toFixed(8).replace(/0+$/, "").replace(/\.$/, "") || "0";
-
-function showLogin() {
-  if (authview) {
-    authview.classList.remove("hidden");
-    authview.style.display = "block";
-  }
-  if (dashboard) {
-    dashboard.classList.add("hidden");
-    dashboard.style.display = "none";
-  }
+<style>
+:root {
+  --bg:#07111f;
+  --panel:#101e30;
+  --panel2:#14263b;
+  --line:rgba(150,190,220,.13);
+  --text:#f3f8ff;
+  --muted:#91a7bf;
+  --blue:#168cff;
+  --cyan:#45d5ff;
 }
 
-function showDashboard(email) {
-  if (authview) {
-    authview.classList.add("hidden");
-    authview.style.display = "none";
-  }
-  if (dashboard) {
-    dashboard.classList.remove("hidden");
-    dashboard.style.display = "block";
-  }
-  if (memberemail) memberemail.textContent = email || "";
-  displayPage("home");
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,Arial,sans-serif;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+
+.auth-screen{
+  min-height:100vh;
+  display:grid;
+  place-items:center;
+  padding:22px;
+  background:
+    radial-gradient(circle at 20% 10%,rgba(22,140,255,.18),transparent 35%),
+    var(--bg);
+}
+.auth-card{
+  width:100%;
+  max-width:430px;
+  padding:34px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:0 25px 80px #0006;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:22px;
+  font-weight:900;
+  letter-spacing:.5px;
+}
+.brand-icon{
+  width:43px;height:43px;
+  display:grid;place-items:center;
+  border-radius:14px;
+  color:white;
+  font-weight:900;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  box-shadow:0 8px 25px #168cff55;
+}
+.auth-card h1{font-size:26px;margin:28px 0 8px}
+.muted{color:var(--muted);font-size:14px;line-height:1.6}
+.field{margin-top:19px}
+.field label{display:block;margin-bottom:8px;font-size:13px;color:#c9d8e8}
+.field input{
+  width:100%;
+  padding:14px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:#091626;
+  color:white;
+  outline:none;
+}
+.field input:focus{border-color:var(--blue)}
+.auth-actions{display:grid;gap:11px;margin-top:22px}
+.primary-btn,.secondary-btn{
+  border:0;border-radius:12px;padding:14px;
+  font-weight:800;
+}
+.primary-btn{
+  color:white;
+  background:linear-gradient(100deg,#1478ee,#27b9f5);
+}
+.secondary-btn{
+  color:#dcecff;
+  background:#1b3049;
+  border:1px solid var(--line);
+}
+#authmsg{font-size:13px;color:var(--cyan);margin-top:15px}
+
+.hidden{display:none!important}
+
+.app-shell{min-height:100vh;display:flex}
+.sidebar{
+  width:255px;
+  flex-shrink:0;
+  min-height:100vh;
+  padding:25px 17px;
+  background:#0b1828;
+  border-right:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+}
+.sidebar .brand{padding:4px 9px 30px}
+.side-label{
+  padding:12px 12px 9px;
+  color:#6f88a3;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+.side-nav{display:grid;gap:7px}
+.side-nav button{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:13px 14px;
+  border:1px solid transparent;
+  border-radius:12px;
+  color:#9eb2c9;
+  background:transparent;
+  text-align:left;
+  font-size:14px;
+  font-weight:700;
+  transition:.2s;
+}
+.side-nav button:hover,
+.side-nav button.active{
+  color:white;
+  background:linear-gradient(100deg,#147de72b,#20b9f51c);
+  border-color:#168cff40;
+}
+.nav-icon{
+  width:22px;
+  text-align:center;
+  font-size:17px;
+}
+.sidebar-bottom{
+  margin-top:auto;
+  padding:15px 12px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:#102238;
+}
+.sidebar-bottom strong{display:block;font-size:13px}
+.sidebar-bottom span{font-size:11px;color:var(--muted)}
+
+.main-area{flex:1;min-width:0}
+.topbar{
+  min-height:76px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:15px 30px;
+  background:#0b1828;
+  border-bottom:1px solid var(--line);
+}
+.topbar-title{font-size:17px;font-weight:800}
+.account-area{display:flex;align-items:center;gap:13px}
+.account-email{
+  color:#b7c9dc;
+  font-size:13px;
+  max-width:220px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.logout-btn{
+  padding:10px 14px;
+  color:#ffb6b6;
+  background:#ef44441a;
+  border:1px solid #ef444433;
+  border-radius:10px;
+  font-weight:700;
+  font-size:12px;
+}
+.content-area{padding:30px;max-width:1450px;margin:auto}
+.welcome-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:25px;
+}
+.welcome-row h1{font-size:25px;margin:0 0 7px}
+.welcome-row p{margin:0;color:var(--muted);font-size:13px}
+.status-pill{
+  padding:9px 13px;
+  color:#55e5b0;
+  background:#18b98118;
+  border:1px solid #18b98138;
+  border-radius:30px;
+  font-size:12px;
+  font-weight:800;
+}
+.balance-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:17px;
+  margin-bottom:25px;
+}
+.balance-card{
+  min-height:145px;
+  padding:22px;
+  border-radius:18px;
+  border:1px solid var(--line);
+  background:linear-gradient(145deg,#142b44,#101d30);
+}
+.balance-card.featured{
+  background:linear-gradient(120deg,#116bd0,#168cff 65%,#24b9ed);
+  border:0;
+  box-shadow:0 12px 35px #168cff25;
+}
+.card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  color:#c0d2e5;
+  font-size:13px;
+}
+.card-symbol{
+  width:35px;height:35px;
+  display:grid;place-items:center;
+  border-radius:11px;
+  background:#ffffff18;
+  font-size:17px;
+}
+.card-number{
+  display:block;
+  margin-top:20px;
+  font-size:27px;
+  font-weight:900;
+  letter-spacing:-.5px;
+}
+.card-note{display:block;margin-top:6px;color:#b7d4ed;font-size:11px}
+.featured .card-top,.featured .card-note{color:#e7f5ff}
+.quick-section{
+  margin-bottom:25px;
+  padding:22px;
+  border-radius:18px;
+  border:1px solid var(--line);
+  background:var(--panel);
+}
+.section-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:18px;
+}
+.section-heading h2{font-size:17px;margin:0}
+.quick-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
+}
+.quick-item{
+  padding:17px;
+  border-radius:13px;
+  border:1px solid var(--line);
+  background:#0c1b2d;
+}
+.quick-item strong{display:block;font-size:14px;margin-bottom:6px}
+.quick-item span{color:var(--muted);font-size:12px;line-height:1.5}
+.page-content{
+  padding:22px;
+  border-radius:18px;
+  border:1px solid var(--line);
+  background:var(--panel);
+  min-height:180px;
+  overflow:hidden;
+}
+.notice{
+  margin-top:20px;
+  padding:14px 16px;
+  border-radius:12px;
+  border:1px solid #168cff35;
+  background:#168cff12;
+  color:#b8d9f8;
+  font-size:12px;
+  line-height:1.6;
+}
+.footer{
+  padding:20px 30px;
+  color:#6f849c;
+  font-size:11px;
+  border-top:1px solid var(--line);
 }
 
-async function loadBalance() {
-  const { data, error } = await client
-    .from("ledger")
-    .select("amount_usdt")
-    .eq("user_id", currentUser.id);
-
-  if (error) throw error;
-
-  return (data || []).reduce(
-    (total, row) => total + Number(row.amount_usdt || 0), 0
-  );
+/* Mise en forme des pages générées par missions.js */
+.page-content h2{font-size:20px}
+.page-content h3{font-size:16px}
+.page-content p{line-height:1.6}
+.page-content input,.page-content select,.page-content textarea{
+  max-width:100%;
+  padding:12px;
+  color:white;
+  background:#091626;
+  border:1px solid var(--line);
+  border-radius:10px;
+}
+.page-content button{
+  padding:11px 15px;
+  border:0;
+  border-radius:10px;
+  color:white;
+  background:linear-gradient(100deg,#1478ee,#27b9f5);
+  font-weight:700;
+}
+.page-content table{width:100%;border-collapse:collapse}
+.page-content th,.page-content td{
+  padding:12px;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+  font-size:13px;
 }
 
-async function loadProfile() {
-  const { data, error } = await client
-    .from("profiles")
-    .select("full_name, points_balance")
-    .eq("id", currentUser.id)
-    .maybeSingle();
-
-  if (error) throw error;
-  return data;
+@media(max-width:900px){
+  .sidebar{width:210px}
+  .content-area{padding:22px}
+  .balance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-
-async function loadWithdrawals() {
-  const { data, error } = await client
-    .from("withdrawal_requests")
-    .select("id, amount_usdt, network, status, txid, admin_note, created_at")
-    .eq("user_id", currentUser.id)
-    .order("created_at", { ascending: false });
-
-  if (error) throw error;
-  return data || [];
+@media(max-width:650px){
+  .app-shell{display:block}
+  .sidebar{
+    width:100%;
+    min-height:auto;
+    padding:13px;
+    border-right:0;
+    border-bottom:1px solid var(--line);
+  }
+  .sidebar .brand{padding:5px 7px 13px}
+  .side-label,.sidebar-bottom{display:none}
+  .side-nav{
+    display:flex;
+    overflow-x:auto;
+    gap:6px;
+    padding-bottom:4px;
+  }
+  .side-nav button{
+    width:auto;
+    flex-shrink:0;
+    padding:10px;
+    font-size:12px;
+  }
+  .nav-icon{display:none}
+  .topbar{padding:13px 16px}
+  .account-email{max-width:125px}
+  .content-area{padding:18px 14px}
+  .balance-grid{grid-template-columns:1fr}
+  .quick-grid{grid-template-columns:1fr}
+  .welcome-row{align-items:flex-start}
+  .welcome-row h1{font-size:21px}
+  .footer{padding:18px}
 }
+</style>
+</head>
 
-function isAdmin() {
-  return currentUser?.app_metadata?.picotearn_admin === true ||
-    currentUser?.app_metadata?.picotearn_admin === "true";
-}
+<body>
 
-async function showAdminWithdrawals() {
-  if (!isAdmin()) {
-    pagecontent.innerHTML = "<h2>Accès refusé</h2><p>Cette page est réservée à l'administration.</p>";
-    return;
-  }
+<!-- CONNEXION -->
+<section id="authview" class="auth-screen">
+  <div class="auth-card">
+    <div class="brand">
+      <div class="brand-icon">P</div>
+      <span>PICOTEARN</span>
+    </div>
 
-  pagecontent.innerHTML = "<p>Chargement des demandes de retrait...</p>";
+    <h1>Bienvenue !</h1>
+    <p class="muted">Connecte-toi à ton espace membre pour accéder aux missions et suivre tes gains.</p>
 
-  try {
-    const { data, error } = await client
-      .from("withdrawal_requests")
-      .select("id, user_id, amount_usdt, wallet_address, network, status, txid, admin_note, created_at")
-      .order("created_at", { ascending: false });
+    <div class="field">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" placeholder="exemple@email.com" autocomplete="email">
+    </div>
 
-    if (error) throw error;
+    <div class="field">
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" placeholder="Ton mot de passe" autocomplete="current-password">
+      <button id="togglePassword" type="button" class="secondary-btn" style="margin-top:9px;padding:8px 12px;font-size:12px">Afficher le mot de passe</button>
+    </div>
 
-    if (!data || data.length === 0) {
-      pagecontent.innerHTML = "<h2>Administration — Retraits</h2><p>Aucune demande de retrait.</p>";
-      return;
-    }
+    <div class="auth-actions">
+      <button id="login" class="primary-btn" type="button">Se connecter</button>
+      <button id="signup" class="secondary-btn" type="button">Créer un compte</button>
+    </div>
 
-    pagecontent.innerHTML = `
-      <h2>Administration — Retraits</h2>
-      <p>Vérifiez chaque demande. Effectuez le paiement manuellement sur Binance avant de choisir « payé ».</p>
-      <div id="adminWithdrawalList"></div>
-    `;
+    <div id="authmsg"></div>
+  </div>
+</section>
 
-    const list = document.getElementById("adminWithdrawalList");
+<!-- TABLEAU DE BORD -->
+<section id="dashboard" class="app-shell hidden">
 
-    list.innerHTML = data.map(row => `
-      <article class="article" style="margin-bottom:16px">
-        <p><strong>${formatUSDT(row.amount_usdt)} USDT</strong></p>
-        <p>Utilisateur : <code>${escapeHTML(row.user_id)}</code></p>
-        <p>Adresse : <code>${escapeHTML(row.wallet_address)}</code></p>
-        <p>Réseau : ${escapeHTML(row.network)}</p>
-        <p>Demandé le : ${new Date(row.created_at).toLocaleString("fr-FR")}</p>
-        <label>Statut</label>
-        <select data-status="${escapeHTML(row.id)}">
-          <option value="pending" ${row.status === "pending" ? "selected" : ""}>En attente</option>
-          <option value="approved" ${row.status === "approved" ? "selected" : ""}>Approuvé</option>
-          <option value="rejected" ${row.status === "rejected" ? "selected" : ""}>Refusé</option>
-          <option value="paid" ${row.status === "paid" ? "selected" : ""}>Payé</option>
-        </select>
-        <label>TXID de transaction (obligatoire si payé)</label>
-        <input type="text" data-txid="${escapeHTML(row.id)}" value="${escapeHTML(row.txid || "")}" placeholder="Identifiant de transaction">
-        <label>Note administrateur</label>
-        <input type="text" data-note="${escapeHTML(row.id)}" value="${escapeHTML(row.admin_note || "")}" placeholder="Note (facultative)">
-        <button class="btn primary" type="button" data-save-withdrawal="${escapeHTML(row.id)}">Enregistrer</button>
-        <p class="muted">${row.txid ? "TXID actuel : " + escapeHTML(row.txid) : ""}</p>
-      </article>
-    `).join("");
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">P</div>
+      <span>PICOTEARN</span>
+    </div>
 
-    list.querySelectorAll("[data-save-withdrawal]").forEach(button => {
-      button.addEventListener("click", () =>
-        saveAdminWithdrawal(button.dataset.saveWithdrawal)
-      );
-    });
+    <div class="side-label">MENU PRINCIPAL</div>
 
-  } catch (error) {
-    pagecontent.innerHTML = `<h2>Administration — Retraits</h2><p>Erreur : ${escapeHTML(error.message)}</p>`;
-  }
-}
+    <nav class="side-nav">
+      <button type="button" data-page="home" class="active"><span class="nav-icon">⌂</span>Vue générale</button>
+      <button type="button" data-page="missions"><span class="nav-icon">◈</span>Missions</button>
+      <button type="button" data-page="submissions"><span class="nav-icon">▤</span>Mes preuves</button>
+      <button type="button" data-page="rewards"><span class="nav-icon">◆</span>Récompenses</button>
+      <button type="button" data-page="withdrawals"><span class="nav-icon">⇧</span>Retraits</button>
+      <button type="button" data-page="profile"><span class="nav-icon">◎</span>Mon profil</button>
+    </nav>
 
-async function saveAdminWithdrawal(id) {
-  if (!isAdmin()) {
-    alert("Accès refusé.");
-    return;
-  }
+    <div class="sidebar-bottom">
+      <strong>Compte PICOTEARN</strong>
+      <span>Espace membre sécurisé</span>
+    </div>
+  </aside>
 
-  const status = pagecontent.querySelector(`[data-status="${CSS.escape(id)}"]`)?.value;
-  const txid = pagecontent.querySelector(`[data-txid="${CSS.escape(id)}"]`)?.value.trim() || "";
-  const adminNote = pagecontent.querySelector(`[data-note="${CSS.escape(id)}"]`)?.value.trim() || "";
-
-  if (status === "paid" && !txid) {
-    alert("Ajoutez le TXID après avoir effectué le paiement.");
-    return;
-  }
-
-  const { error } = await client
-    .from("withdrawal_requests")
-    .update({
-      status,
-      txid: txid || null,
-      admin_note: adminNote || null,
-      updated_at: new Date().toISOString()
-    })
-    .eq("id", id);
-
-  if (error) {
-    alert("Erreur : " + error.message);
-    return;
-  }
-
-  alert("Demande mise à jour.");
-  await showAdminWithdrawals();
-}
-
-function displayPage(page) {
-  if (!pagecontent) return;
-
-  if (page === "withdrawals") {
-    showWithdrawals();
-    return;
-  }
-
-  if (page === "admin-withdrawals") {
-    showAdminWithdrawals();
-    return;
-  }
-
-  if (page === "home") {
-    showHome();
-    return;
-  }
-
-  if (page === "missions") {
-    pagecontent.innerHTML = `
-      <h2>Missions partenaires</h2>
-      <p>Découvrez les missions proposées par nos partenaires.</p>
-      <button class="btn primary" id="openOfferwall" type="button">
-        Gagner des récompenses
-      </button>
-      <p id="offerwallMessage" class="muted"></p>
-    `;
-
-    document.getElementById("openOfferwall")
-      .addEventListener("click", openOfferwall);
-    return;
-  }
-
-  if (page === "submissions" || page === "rewards") {
-    pagecontent.innerHTML = `
-      <h2>${page === "rewards" ? "Mes récompenses" : "Mes participations"}</h2>
-      <p>Consultez les missions et récompenses directement dans votre espace partenaire.</p>
-      <button class="btn primary" id="goOffers">Ouvrir les missions</button>
-    `;
-
-    document.getElementById("goOffers")
-      .addEventListener("click", () => displayPage("missions"));
-    return;
-  }
-
-  if (page === "profile") {
-    pagecontent.innerHTML = `
-      <h2>Mon profil</h2>
-      <p>${escapeHTML(currentUser.email || "")}</p>
-      <button class="btn secondary" id="profileLogout">Déconnexion</button>
-    `;
-
-    document.getElementById("profileLogout")
-      .addEventListener("click", logout);
-  }
-}
-
-async function showHome() {
-  pagecontent.innerHTML = "<p>Chargement du tableau de bord...</p>";
-
-  try {
-    const [balance, profile] = await Promise.all([
-      loadBalance(), loadProfile()
-    ]);
-
-    const points = Number(profile?.points_balance || 0);
-
-    const confirmedBalance = document.getElementById("confirmedBalance");
-    const confirmedMessage = document.getElementById("confirmedMessage");
-
-    if (confirmedBalance)
-      confirmedBalance.textContent = formatUSDT(balance) + " USDT";
-
-    if (confirmedMessage) {
-      confirmedMessage.textContent = balance > 0
-        ? "Vos gains confirmés sont enregistrés."
-        : "Aucun gain confirmé pour le moment.";
-    }
-
-    pagecontent.innerHTML = `
-      <h2>Tableau de bord</h2>
-      <div class="grid">
-        <article class="article">
-          <p class="muted">Solde disponible</p>
-          <h2>${formatUSDT(balance)} USDT</h2>
-        </article>
-        <article class="article">
-          <p class="muted">Mes points</p>
-          <h2>${formatUSDT(points)}</h2>
-          <p class="muted">1 000 points = 1 USDT</p>
-        </article>
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title">Espace membre</div>
+      <div class="account-area">
+        <span id="memberemail" class="account-email"></span>
+        <button id="logout" type="button" class="logout-btn">Déconnexion</button>
       </div>
-      <p>Seuil minimum de retrait : <strong>10 USDT</strong></p>
-      <button class="btn primary" id="homeWithdraw">Demander un retrait</button>
-      <button class="btn secondary" id="homeMissions">Voir les missions</button>
-      ${isAdmin() ? '<button class="btn primary" id="homeAdmin">Administration — Retraits</button>' : ""}
-    `;
-
-    document.getElementById("homeWithdraw")
-      .addEventListener("click", () => displayPage("withdrawals"));
-
-    document.getElementById("homeMissions")
-      .addEventListener("click", () => displayPage("missions"));
-
-    document.getElementById("homeAdmin")
-      ?.addEventListener("click", () => displayPage("admin-withdrawals"));
-
-  } catch (error) {
-    pagecontent.innerHTML = `
-      <h2>Tableau de bord</h2>
-      <p>Impossible de charger le solde : ${escapeHTML(error.message)}</p>
-    `;
-
-    const confirmedBalance = document.getElementById("confirmedBalance");
-    const confirmedMessage = document.getElementById("confirmedMessage");
-
-    if (confirmedBalance) confirmedBalance.textContent = "Indisponible";
-    if (confirmedMessage) confirmedMessage.textContent = "Erreur de chargement du solde.";
-  }
-}
-
-async function showWithdrawals() {
-  pagecontent.innerHTML = "<p>Chargement du solde et des retraits...</p>";
-
-  try {
-    const [balance, withdrawals] = await Promise.all([
-      loadBalance(), loadWithdrawals()
-    ]);
-
-    pagecontent.innerHTML = `
-      <h2>Retrait Binance USDT</h2>
-      <article class="article">
-        <p class="muted">Solde disponible</p>
-        <h2>${formatUSDT(balance)} USDT</h2>
-        <p class="muted">Minimum : 10 USDT</p>
-      </article>
-
-      <form id="withdrawForm" class="panel">
-        <label for="withdrawAmount">Montant à retirer (USDT)</label>
-        <input id="withdrawAmount" type="number" min="10" step="0.01" required placeholder="10.00">
-
-        <label for="walletAddress">Adresse Binance USDT</label>
-        <input id="walletAddress" type="text" minlength="15" required placeholder="Votre adresse de portefeuille">
-
-        <label for="network">Réseau</label>
-        <select id="network" required>
-          <option value="TRC20">TRC20</option>
-          <option value="BEP20">BEP20 (BSC)</option>
-          <option value="ERC20">ERC20</option>
-        </select>
-
-        <p class="muted">Vérifiez que le réseau choisi correspond exactement à celui de votre portefeuille Binance.</p>
-        <button class="btn primary" type="submit">Envoyer ma demande</button>
-        <p id="withdrawMessage" class="muted"></p>
-      </form>
-
-      <h2>Historique de mes retraits</h2>
-      <div id="withdrawHistory"></div>
-    `;
-
-    renderWithdrawalHistory(withdrawals);
-
-    document.getElementById("withdrawForm")
-      .addEventListener("submit", submitWithdrawal);
-
-  } catch (error) {
-    pagecontent.innerHTML = `
-      <h2>Retraits</h2>
-      <p>Erreur : ${escapeHTML(error.message)}</p>
-    `;
-  }
-}
-
-function withdrawalStatusLabel(status) {
-  const labels = {
-    pending: "En attente",
-    approved: "Approuvé",
-    rejected: "Refusé",
-    paid: "Payé"
-  };
-  return labels[status] || status || "Inconnu";
-}
-
-function renderWithdrawalHistory(rows) {
-  const container = document.getElementById("withdrawHistory");
-
-  if (!rows.length) {
-    container.innerHTML = "<p>Aucune demande de retrait pour le moment.</p>";
-    return;
-  }
-
-  container.innerHTML = rows.map(row => `
-    <article class="article">
-      <p><strong>${formatUSDT(row.amount_usdt)} USDT</strong></p>
-      <p>Réseau : ${escapeHTML(row.network)}</p>
-      <p>Statut : <strong>${escapeHTML(withdrawalStatusLabel(row.status))}</strong></p>
-      <p class="muted">${new Date(row.created_at).toLocaleString("fr-FR")}</p>
-      ${row.status === "rejected" && row.admin_note
-        ? `<p><strong>Motif du refus :</strong> ${escapeHTML(row.admin_note)}</p>` : ""}
-      ${row.txid ? `<p>Transaction : ${escapeHTML(row.txid)}</p>` : ""}
-    </article>
-  `).join("");
-}
-
-async function submitWithdrawal(event) {
-  event.preventDefault();
-
-  const message = document.getElementById("withdrawMessage");
-  const button = event.target.querySelector('button[type="submit"]');
-
-  const amount = Number(document.getElementById("withdrawAmount").value);
-  const wallet = document.getElementById("walletAddress").value.trim();
-  const network = document.getElementById("network").value;
-
-  if (!Number.isFinite(amount) || amount < 10 ||
-      !/^\d+(\.\d{1,2})?$/.test(String(amount))) {
-    message.textContent = "Le montant minimum est de 10 USDT avec deux décimales maximum.";
-    return;
-  }
-
-  if (wallet.length < 15) {
-    message.textContent = "Adresse de portefeuille invalide.";
-    return;
-  }
-
-  button.disabled = true;
-  message.textContent = "Envoi de la demande...";
-
-  try {
-    const { data, error } = await client.rpc("request_withdrawal", {
-      p_amount: amount,
-      p_wallet_address: wallet,
-      p_network: network
-    });
-
-    if (error) throw error;
-
-    message.textContent = "Demande enregistrée avec succès. Identifiant : " + data;
-    await showWithdrawals();
-
-  } catch (error) {
-    message.textContent = "Erreur : " + error.message;
-    button.disabled = false;
-  }
-}
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-async function logout() {
-  if (!client) return;
-
-  const { error } = await client.auth.signOut();
-
-  if (error) {
-    if (msg) msg.textContent = error.message;
-    return;
-  }
-
-  currentUser = null;
-  showLogin();
-
-  if (msg) msg.textContent = "Vous êtes déconnecté.";
-}
-
-async function openOfferwall() {
-  if (!client || openingOfferwall) return;
-
-  const message = document.getElementById("offerwallMessage");
-  const button = document.getElementById("openOfferwall");
-  const newTab = window.open("about:blank", "_blank");
-
-  if (!newTab) {
-    if (message) message.textContent = "Autorisez les fenêtres pop-up pour PICOTEARN.";
-    return;
-  }
-
-  openingOfferwall = true;
-
-  if (button) button.disabled = true;
-  if (message) message.textContent = "Chargement des missions...";
-
-  try {
-    const { data: sessionData, error: sessionError } =
-      await client.auth.getSession();
-
-    if (sessionError || !sessionData.session) {
-      throw new Error("Votre session a expiré. Reconnectez-vous.");
-    }
-
-    const { data, error } = await client.functions.invoke(
-      "offerwall-user-signature", { body: {} }
-    );
-
-    if (error) throw new Error("Erreur Offerwall : " + error.message);
-    if (!data || !data.url) throw new Error("Adresse Offerwall non reçue.");
-
-    newTab.location.href = data.url;
-
-    if (message) message.textContent = "Missions chargées.";
-
-  } catch (error) {
-    newTab.close();
-    if (message) message.textContent = error.message || "Une erreur est survenue.";
-
-  } finally {
-    openingOfferwall = false;
-    if (button) button.disabled = false;
-  }
-}
-
-async function auth(mode) {
-  if (!client) {
-    if (msg) msg.textContent = "Supabase ne se charge pas.";
-    return;
-  }
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  if (!email || password.length < 8) {
-    if (msg) msg.textContent = "Entrez un e-mail valide et un mot de passe d'au moins 8 caractères.";
-    return;
-  }
-
-  if (msg) msg.textContent = "Connexion en cours...";
-
-  try {
-    const result = mode === "signup"
-      ? await client.auth.signUp({ email, password })
-      : await client.auth.signInWithPassword({ email, password });
-
-    if (result.error) throw result.error;
-
-    if (mode === "signup" && !result.data.session) {
-      msg.textContent = "Inscription réussie. Vérifiez votre e-mail.";
-      return;
-    }
-
-    if (result.data.session) {
-      currentUser = result.data.session.user;
-      showDashboard(currentUser.email);
-      if (msg) msg.textContent = "";
-    }
-
-  } catch (error) {
-    if (msg) msg.textContent = "Erreur : " + error.message;
-  }
-}
-
-try {
-  if (window.supabase) {
-    client = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_PUBLISHABLE_KEY,
-      {
-        auth: {
-          persistSession: true,
-          autoRefreshToken: true,
-          detectSessionInUrl: true
-        }
-      }
-    );
-  } else if (msg) {
-    msg.textContent = "La bibliothèque Supabase ne se charge pas.";
-  }
-
-} catch (error) {
-  if (msg) msg.textContent = "Erreur de configuration : " + error.message;
-}
-
-document.getElementById("signup")?.addEventListener("click", () => auth("signup"));
-document.getElementById("login")?.addEventListener("click", () => auth("login"));
-document.getElementById("logout")?.addEventListener("click", logout);
-
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => displayPage(button.dataset.page));
-});
-
-if (client) {
-  client.auth.getSession().then(({ data, error }) => {
-    if (!error && data.session) {
-      currentUser = data.session.user;
-      showDashboard(currentUser.email);
-    } else {
-      currentUser = null;
-      showLogin();
-    }
-  });
-
-  client.auth.onAuthStateChange((event, session) => {
-    currentUser = session?.user || null;
-
-    if (currentUser) {
-      showDashboard(currentUser.email);
-    } else {
-      showLogin();
-    }
+    </header>
+
+    <main class="content-area">
+      <div class="welcome-row">
+        <div>
+          <h1>Tableau de bord</h1>
+          <p>Bienvenue dans ton espace PICOTEARN.</p>
+        </div>
+        <span class="status-pill">● Compte connecté</span>
+      </div>
+
+      <!-- Éléments conservés pour missions.js -->
+      <div class="balance-grid">
+        <div class="balance-card featured">
+          <div class="card-top">
+            <span>Solde confirmé</span>
+            <span class="card-symbol">₮</span>
+          </div>
+          <strong id="confirmedBalance" class="card-number">0.000000 USDT</strong>
+          <span id="confirmedMessage" class="card-note">Chargement de tes gains...</span>
+        </div>
+
+        <div class="balance-card">
+          <div class="card-top">
+            <span>Objectif de retrait</span>
+            <span class="card-symbol">⇧</span>
+          </div>
+          <strong class="card-number">10 USDT</strong>
+          <span class="card-note">Seuil minimum de retrait</span>
+        </div>
+
+        <div class="balance-card">
+          <div class="card-top">
+            <span>Récompenses</span>
+            <span class="card-symbol">◆</span>
+          </div>
+          <strong class="card-number">USDT</strong>
+          <span class="card-note">Récompenses des missions partenaires</span>
+        </div>
+      </div>
+
+      <section class="quick-section">
+        <div class="section-heading">
+          <h2>Accès rapide</h2>
+        </div>
+        <div class="quick-grid">
+          <div class="quick-item">
+            <strong>◈ Missions</strong>
+            <span>Découvre les missions disponibles et participe.</span>
+          </div>
+          <div class="quick-item">
+            <strong>⇧ Retraits</strong>
+            <span>Consulte et demande tes retraits disponibles.</span>
+          </div>
+          <div class="quick-item">
+            <strong>◎ Profil</strong>
+            <span>Consulte les informations de ton compte.</span>
+          </div>
+        </div>
+      </section>
+
+      <div id="pagecontent" class="page-content">
+        Chargement de ton espace...
+      </div>
+
+      <div class="notice">
+        Les récompenses sont confirmées après validation par les plateformes partenaires.
+        Ne partage jamais ton mot de passe ni tes informations privées.
+      </div>
+    </main>
+
+    <footer class="footer">
+      © PICOTEARN — Espace membre
+    </footer>
+  </div>
+</section>
+
+<script>
+const passwordInput = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
+
+if (togglePassword && passwordInput) {
+  togglePassword.addEventListener("click", function () {
+    const visible = passwordInput.type === "password";
+    passwordInput.type = visible ? "text" : "password";
+    togglePassword.textContent = visible
+      ? "Masquer le mot de passe"
+      : "Afficher le mot de passe";
   });
 }
+</script>
+
+<script src="missions.js"></script>
+</body>
+</html>
+```
