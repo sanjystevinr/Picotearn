@@ -31,17 +31,39 @@ function displayPage(page) {
     <h2>Bienvenue sur PICOTEARN Missions</h2>
     <p>Votre espace membre est connecté.</p>
     <p>Accédez aux missions proposées par nos partenaires.</p>
+
     <button id="openOfferwall" type="button">
       Gagner des récompenses
     </button>
+
+    <button id="logoutButton" type="button">
+      Déconnexion
+    </button>
+
     <p id="offerwallMessage"></p>
   `;
 
-  const button = document.getElementById("openOfferwall");
+  document.getElementById("openOfferwall")
+    .addEventListener("click", openOfferwall);
 
-  if (button) {
-    button.addEventListener("click", openOfferwall);
+  document.getElementById("logoutButton")
+    .addEventListener("click", logout);
+}
+
+async function logout() {
+  if (!client) return;
+
+  if (msg) msg.textContent = "Déconnexion en cours...";
+
+  const { error } = await client.auth.signOut();
+
+  if (error) {
+    if (msg) msg.textContent = error.message;
+    return;
   }
+
+  showLogin();
+  if (msg) msg.textContent = "Vous êtes déconnecté.";
 }
 
 async function openOfferwall() {
@@ -50,7 +72,6 @@ async function openOfferwall() {
   const message = document.getElementById("offerwallMessage");
   const button = document.getElementById("openOfferwall");
 
-  // Ouvrir l'onglet immédiatement pour éviter le blocage des pop-ups.
   const newTab = window.open("about:blank", "_blank");
 
   if (!newTab) {
@@ -64,29 +85,31 @@ async function openOfferwall() {
   openingOfferwall = true;
 
   if (button) button.disabled = true;
-  if (message) message.textContent = "Chargement de vos missions...";
+  if (message) message.textContent = "Chargement des missions...";
 
   try {
-    // Vérifier que l'utilisateur possède une session active.
     const { data: sessionData, error: sessionError } =
       await client.auth.getSession();
 
     if (sessionError || !sessionData.session) {
-      throw new Error("Veuillez vous reconnecter à PICOTEARN.");
+      throw new Error("Votre session a expiré. Reconnectez-vous.");
     }
 
-    // Demander une URL signée pour l'utilisateur connecté.
     const { data, error } = await client.functions.invoke(
       "offerwall-user-signature",
-      { body: {} }
+      {
+        body: {}
+      }
     );
 
     if (error) {
-      throw new Error("Erreur de connexion à Offerwall.me : " + error.message);
+      throw new Error(
+        "Erreur Offerwall : " + error.message
+      );
     }
 
     if (!data || !data.url) {
-      throw new Error("Impossible de charger les missions.");
+      throw new Error("L'adresse Offerwall n'a pas été reçue.");
     }
 
     newTab.location.href = data.url;
@@ -97,7 +120,8 @@ async function openOfferwall() {
     newTab.close();
 
     if (message) {
-      message.textContent = error.message || "Une erreur est survenue.";
+      message.textContent =
+        error.message || "Une erreur est survenue.";
     }
 
   } finally {
@@ -109,8 +133,7 @@ async function openOfferwall() {
 async function auth(mode) {
   if (!client) {
     if (msg) {
-      msg.textContent =
-        "Erreur : Supabase ne se charge pas. Vérifiez votre connexion Internet.";
+      msg.textContent = "Supabase ne se charge pas.";
     }
     return;
   }
@@ -153,6 +176,7 @@ async function auth(mode) {
 
     if (result.data.session) {
       showDashboard(result.data.session.user.email);
+      if (msg) msg.textContent = "";
     }
 
   } catch (error) {
@@ -160,7 +184,6 @@ async function auth(mode) {
   }
 }
 
-// Initialisation de Supabase.
 try {
   if (window.supabase) {
     client = window.supabase.createClient(
@@ -183,7 +206,6 @@ try {
   }
 }
 
-// Boutons d'inscription et de connexion.
 const signupButton = document.getElementById("signup");
 const loginButton = document.getElementById("login");
 
@@ -195,7 +217,6 @@ if (loginButton) {
   loginButton.addEventListener("click", () => auth("login"));
 }
 
-// Restaurer la session et suivre les changements de connexion.
 if (client) {
   client.auth.getSession().then(({ data, error }) => {
     if (!error && data.session) {
