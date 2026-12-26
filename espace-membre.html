@@ -276,6 +276,13 @@ function isAdmin() {
   );
 }
 
+function updateAdminMenu() {
+  const adminButton = document.getElementById("adminMenuButton");
+
+  if (adminButton && isAdmin()) {
+    adminButton.style.display = "inline-flex";
+  }
+}
 /* =====================================================
    NAVIGATION
    ===================================================== */
