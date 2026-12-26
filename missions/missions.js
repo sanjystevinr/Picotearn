@@ -1,3 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PICOTEARN — Espace membre</title>
+  <style>
+    :root{color-scheme:dark;--bg:#06101f;--panel:#102238;--line:rgba(69,170,255,.2);--text:#f4f8ff;--muted:#9aafc4;--blue:#16b8e5;--green:#36d69a}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+    .wrap{width:min(1100px,94%);margin:32px auto}
+    .brand{font-size:25px;font-weight:800;color:#45c8ff;margin-bottom:20px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+    .hidden{display:none!important}
+    input,select,button{font:inherit;border-radius:9px;padding:12px;border:1px solid var(--line);background:#0b192c;color:var(--text);max-width:100%}
+    input{width:100%;margin:6px 0 14px}
+    button{cursor:pointer;background:#087fbd;border:0;font-weight:700;margin:5px 5px 5px 0}
+    button.secondary{background:#18334e;border:1px solid var(--line)}
+    button:disabled{opacity:.6;cursor:wait}
+    nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+    nav button{background:#142943}
+    h1,h2,h3{line-height:1.25}
+    p{color:var(--muted);line-height:1.55}
+    table{border-collapse:collapse;width:100%;margin-top:12px}
+    th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+    .quick-item,.article{background:#0b192c;border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
+    .notice{padding:14px;border:1px solid var(--line);border-radius:10px;margin-top:18px;color:var(--muted)}
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+    .muted{color:var(--muted)}
+    #authmsg{min-height:22px;color:#45c8ff}
+    @media(max-width:600px){.wrap{width:94%;margin:18px auto}.panel{padding:16px}nav button{flex:1 1 42%}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand">PICOTEARN</div>
+
+    <section id="authview" class="panel">
+      <h1>Espace membre</h1>
+      <p>Connecte-toi ou crée ton compte PICOTEARN.</p>
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" autocomplete="email" placeholder="ton@email.com">
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Mot de passe">
+      <button id="login" type="button">Se connecter</button>
+      <button id="signup" class="secondary" type="button">Créer un compte</button>
+      <p id="authmsg" aria-live="polite"></p>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <div class="panel">
+        <div>Connecté : <strong id="memberemail"></strong></div>
+        <nav aria-label="Navigation membre">
+          <button type="button" data-page="home">Accueil</button>
+          <button type="button" data-page="missions">Missions</button>
+          <button type="button" data-page="submissions">Mes preuves</button>
+          <button type="button" data-page="rewards">Récompenses</button>
+          <button type="button" data-page="withdrawals">Retraits</button>
+          <button type="button" data-page="referrals">Parrainage</button>
+          <button type="button" data-page="profile">Profil</button>
+          <button type="button" id="logout" class="secondary">Déconnexion</button>
+        </nav>
+      </div>
+      <section id="pagecontent" class="panel" aria-live="polite"></section>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+
 /* =====================================================
    PICOTEARN — ESPACE MEMBRE
    Version premium — Tableau de bord
@@ -417,9 +488,6 @@ async function showHome() {
         </p>
 
       </div>
-              </p>
-
-      </div>
 
       <div style="
         display:flex;
@@ -493,7 +561,7 @@ async function showMissions() {
   try {
     const { data, error } = await client
       .from("missions")
-      .select("id, title, description, category, reward_usdt, estimated_minutes, is_active")
+      .select("id, title, description, category, rewards_usdt, estimated_minutes, is_active")
       .eq("is_active", true)
       .order("created_at", { ascending: false });
 
@@ -522,7 +590,7 @@ async function showMissions() {
 
             <p>
               Récompense :
-              <strong>${escapeHTML(formatUSDT(mission.reward_usdt))}</strong>
+              <strong>${escapeHTML(formatUSDT(mission.rewards_usdt))}</strong>
             </p>
 
             <p>
@@ -861,43 +929,13 @@ async function submitWithdrawal(event) {
     button.textContent = "Envoyer ma demande";
   }
 }
-/* =====================================================
-   PROFIL
-   ===================================================== */
-
-async function showProfile() {
-  showPageMessage("Chargement du profil...");
-
-  try {
-    const profile = await loadProfile();
-
-    pagecontent.innerHTML = `
-      <h2>Mon profil</h2>
-
-      <div class="quick-item">
-        <p><strong>Adresse e-mail</strong></p>
-        <p>${escapeHTML(currentUser.email || "")}</p>
-
-        <p><strong>Nom complet</strong></p>
-        <p>${escapeHTML(profile?.full_name || "Non renseigné")}</p>
-
-        <p><strong>Points</strong></p>
-        <p>${escapeHTML(profile?.points_balance || 0)}</p>
-      </div>
-    `;
-
-  } catch (error) {
-    console.error("Erreur profil :", error);
-    showPageMessage("Impossible de charger ton profil.");
-  }
-}
 
 /* =====================================================
-   PARRAINAGE — INVITER UN AMI
+   PARRAINAGE — LIEN PERSONNEL ET SUIVI
    ===================================================== */
 
 async function showReferrals() {
-  showPageMessage("Chargement du parrainage...");
+  showPageMessage("Chargement de ton espace de parrainage...");
 
   try {
     const { data: profile, error: profileError } = await client
@@ -907,152 +945,134 @@ async function showReferrals() {
       .maybeSingle();
 
     if (profileError) throw profileError;
+    if (!profile || !profile.referral_code) {
+      throw new Error("Ton code de parrainage n'est pas encore disponible. Vérifie que la colonne referral_code existe dans profiles.");
+    }
 
-    const referralCode = profile?.referral_code || "";
-
-    const referralLink = referralCode
-      ? `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(referralCode)}`
-      : "";
+    const referralUrl = new URL(window.location.href);
+    referralUrl.search = "";
+    referralUrl.hash = "";
+    referralUrl.searchParams.set("ref", profile.referral_code);
 
     const { data: referrals, error: referralsError } = await client
       .from("referrals")
-      .select("id, referred_id, reward_usdt, reward_paid, created_at")
+      .select("id, reward_usdt, reward_paid, created_at")
       .eq("referrer_id", currentUser.id)
       .order("created_at", { ascending: false });
 
-    if (referralsError) {
-      console.warn("Historique parrainage :", referralsError);
-    }
+    if (referralsError) throw referralsError;
 
-    const list = referrals || [];
-    const paidCount = list.filter(item => item.reward_paid).length;
-    const pendingCount = list.length - paidCount;
+    const rows = referrals || [];
+    const paid = rows.filter(item => item.reward_paid === true);
+    const pending = rows.filter(item => item.reward_paid !== true);
+    const totalPaid = paid.reduce((sum, item) => sum + Number(item.reward_usdt || 0), 0);
+
+    let table = "";
+    if (rows.length) {
+      table = `
+        <div style="overflow-x:auto;margin-top:20px">
+          <table>
+            <thead><tr><th>Date</th><th>Récompense</th><th>Statut</th></tr></thead>
+            <tbody>
+              ${rows.map(item => `
+                <tr>
+                  <td>${escapeHTML(new Date(item.created_at).toLocaleDateString("fr-FR"))}</td>
+                  <td>${escapeHTML(formatUSDT(item.reward_usdt))}</td>
+                  <td>${item.reward_paid === true ? "Payée" : "En attente de validation"}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    } else {
+      table = "<p>Tu n'as pas encore de filleul enregistré.</p>";
+    }
 
     pagecontent.innerHTML = `
       <h2>Parrainer un ami</h2>
-
-      <p>
-        Invite tes amis à découvrir PICOTEARN.
-      </p>
-
+      <p>Partage ton lien personnel. Ton ami doit s'inscrire avec ce lien et réaliser une mission partenaire validée.</p>
       <div class="quick-item" style="margin-top:18px">
-        <h3>Ta récompense</h3>
-        <strong style="font-size:25px;color:#36d69a">
-          0,20 USDT
-        </strong>
-
-        <p>
-          La récompense est prévue après inscription de ton ami,
-          réalisation d'au moins une mission partenaire et confirmation
-          de cette mission par la plateforme.
-        </p>
+        <strong>Ta récompense potentielle</strong>
+        <span>0,20 USDT par filleul admissible</span>
+        <p style="font-size:12px;margin-bottom:0">La récompense n'est due qu'après validation de l'activité et confirmation du revenu partenaire. Les clics et les inscriptions seuls ne sont pas rémunérés.</p>
       </div>
-
-      <div class="quick-item" style="margin-top:18px">
-        <h3>Ton lien personnel</h3>
-
-        ${
-          referralLink
-            ? `
-              <input
-                id="referralLink"
-                type="text"
-                readonly
-                value="${escapeHTML(referralLink)}"
-                style="width:100%;box-sizing:border-box"
-              >
-
-              <button type="button" id="copyReferralLink"
-                style="margin-top:12px">
-                Copier mon lien
-              </button>
-            `
-            : `
-              <p>
-                Ton code de parrainage n'est pas encore disponible.
-                Vérifie que la colonne referral_code existe dans profiles.
-              </p>
-            `
-        }
+      <label for="myReferralLink" style="display:block;margin:20px 0 8px">Ton lien de parrainage</label>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input id="myReferralLink" type="text" readonly value="${escapeHTML(referralUrl.href)}" style="flex:1;min-width:220px">
+        <button type="button" id="copyReferralLink" class="btn primary">Copier le lien</button>
       </div>
-
-      <div style="
-        display:grid;
-        grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
-        gap:12px;
-        margin-top:18px;
-      ">
-        <div class="quick-item">
-          <p>Amis enregistrés</p>
-          <strong>${list.length}</strong>
-        </div>
-
-        <div class="quick-item">
-          <p>Récompenses validées</p>
-          <strong>${paidCount}</strong>
-        </div>
-
-        <div class="quick-item">
-          <p>En attente</p>
-          <strong>${pendingCount}</strong>
-        </div>
+      <p id="referralMessage" class="muted" aria-live="polite"></p>
+      <div class="stats-grid" style="margin-top:22px">
+        <article class="article"><p class="muted">Filleuls enregistrés</p><h2>${rows.length}</h2></article>
+        <article class="article"><p class="muted">Récompenses en attente</p><h2>${pending.length}</h2></article>
+        <article class="article"><p class="muted">Récompenses payées</p><h2>${escapeHTML(formatUSDT(totalPaid))}</h2></article>
       </div>
-
-      <h3 style="margin-top:25px">Mes invitations</h3>
-
-      ${
-        list.length
-          ? list.map(item => `
-              <div class="quick-item" style="margin-top:10px">
-                <p>
-                  Date :
-                  ${escapeHTML(new Date(item.created_at).toLocaleDateString("fr-FR"))}
-                </p>
-                <p>
-                  Récompense prévue :
-                  ${escapeHTML(formatUSDT(item.reward_usdt))}
-                </p>
-                <p>
-                  Statut :
-                  ${item.reward_paid ? "Récompense payée" : "En attente de validation"}
-                </p>
-              </div>
-            `).join("")
-          : "<p>Tu n'as pas encore invité d'ami.</p>"
-      }
-
-      <p style="margin-top:20px;font-size:13px;color:#9aafc4">
-        Important : une inscription ou un clic ne suffit pas pour obtenir
-        une récompense. La mission doit être confirmée par le partenaire
-        et le versement doit être traité de manière sécurisée.
-      </p>
+      <h3>Historique du parrainage</h3>
+      ${table}
     `;
 
-    document.getElementById("copyReferralLink")
-      ?.addEventListener("click", async function () {
-        const input = document.getElementById("referralLink");
+    document.getElementById("copyReferralLink")?.addEventListener("click", async function () {
+      const field = document.getElementById("myReferralLink");
+      const status = document.getElementById("referralMessage");
+      try {
+        await navigator.clipboard.writeText(field.value);
+        status.textContent = "Lien copié. Tu peux le partager à tes amis.";
+      } catch (_) {
+        field.focus();
+        field.select();
+        status.textContent = "Sélectionne le lien puis copie-le avec Ctrl+C.";
+      }
+    });
 
-        try {
-          await navigator.clipboard.writeText(input.value);
-          this.textContent = "Lien copié !";
-        } catch (error) {
-          input.select();
-          document.execCommand("copy");
-          this.textContent = "Lien copié !";
-        }
-      });
-
+    if (window.lucide) window.lucide.createIcons();
   } catch (error) {
     console.error("Erreur parrainage :", error);
-
-    showPageMessage(
-      "Impossible de charger le parrainage. Vérifie la table referrals et la colonne referral_code."
-    );
+    showPageMessage("Impossible de charger le parrainage : " + (error.message || "erreur inconnue"));
   }
 }
 
 /* =====================================================
-   ADMIN — DEMANDES DE RETRAIT
+   PROFIL
+   ===================================================== */
+
+async function showProfile() {
+  showPageMessage("Chargement de ton profil...");
+
+  try {
+    const profile = await loadProfile();
+
+    pagecontent.innerHTML = `
+      <h2>Mon profil</h2>
+
+      <div class="quick-item">
+        <strong>Adresse e-mail</strong>
+        <span>${escapeHTML(currentUser.email)}</span>
+      </div>
+
+      <div class="quick-item" style="margin-top:12px">
+        <strong>Nom complet</strong>
+        <span>${escapeHTML(profile?.full_name || "Non renseigné")}</span>
+      </div>
+
+      <div class="quick-item" style="margin-top:12px">
+        <strong>Points</strong>
+        <span>${escapeHTML(profile?.points_balance ?? 0)}</span>
+      </div>
+
+      <p style="margin-top:20px">
+        Ton compte PICOTEARN est personnel.
+        Ne partage jamais ton mot de passe.
+      </p>
+    `;
+
+  } catch (error) {
+    console.error("Erreur profil :", error);
+    showPageMessage("Impossible de charger ton profil.");
+  }
+}
+
+/* =====================================================
+   ADMINISTRATEUR — RETRAITS
    ===================================================== */
 
 async function showAdminWithdrawals() {
@@ -1076,42 +1096,26 @@ async function showAdminWithdrawals() {
     `;
 
     if (!data || data.length === 0) {
-      html += "<p>Aucune demande de retrait.</p>";
+      html += "<p>Aucune demande.</p>";
     } else {
       data.forEach(function (item) {
         html += `
           <div class="quick-item" style="margin-top:12px">
-            <p><strong>Utilisateur :</strong>
-              ${escapeHTML(item.user_id)}
-            </p>
-
-            <p><strong>Montant :</strong>
-              ${escapeHTML(formatUSDT(item.amount_usdt))}
-            </p>
-
-            <p><strong>Adresse :</strong>
-              ${escapeHTML(item.wallet_address || "")}
-            </p>
-
-            <p><strong>Réseau :</strong>
-              ${escapeHTML(item.network || "")}
-            </p>
-
-            <p><strong>Statut :</strong>
-              ${escapeHTML(item.status || "En attente")}
-            </p>
+            <strong>${escapeHTML(item.amount_usdt)} USDT</strong>
+            <p>Utilisateur : ${escapeHTML(item.user_id)}</p>
+            <p>Adresse : ${escapeHTML(item.wallet_address || "")}</p>
+            <p>Réseau : ${escapeHTML(item.network || "")}</p>
+            <p>Statut : ${escapeHTML(item.status || "")}</p>
 
             <select id="status-${escapeHTML(item.id)}">
               <option value="pending">En attente</option>
               <option value="approved">Approuvé</option>
               <option value="rejected">Refusé</option>
-              <option value="paid">Payé</option>
             </select>
 
             <button type="button"
-              data-withdrawal-id="${escapeHTML(item.id)}"
-              class="saveWithdrawalStatus">
-              Enregistrer le statut
+              data-save-withdrawal="${escapeHTML(item.id)}">
+              Enregistrer
             </button>
           </div>
         `;
@@ -1120,10 +1124,10 @@ async function showAdminWithdrawals() {
 
     pagecontent.innerHTML = html;
 
-    document.querySelectorAll(".saveWithdrawalStatus")
+    document.querySelectorAll("[data-save-withdrawal]")
       .forEach(function (button) {
         button.addEventListener("click", function () {
-          saveAdminWithdrawal(this.dataset.withdrawalId);
+          saveAdminWithdrawal(button.dataset.saveWithdrawal);
         });
       });
 
@@ -1137,84 +1141,83 @@ async function saveAdminWithdrawal(id) {
   if (!isAdmin()) return;
 
   const select = document.getElementById("status-" + id);
+
   if (!select) return;
 
-  const status = select.value;
+  const { error } = await client
+    .from("withdrawal_requests")
+    .update({ status: select.value })
+    .eq("id", id);
 
-  try {
-    const { error } = await client
-      .from("withdrawal_requests")
-      .update({ status: status })
-      .eq("id", id);
-
-    if (error) throw error;
-
-    alert("Statut mis à jour.");
-    await showAdminWithdrawals();
-
-  } catch (error) {
-    console.error("Erreur mise à jour :", error);
+  if (error) {
     alert("Erreur : " + error.message);
+    return;
   }
+
+  alert("Statut mis à jour.");
+  await showAdminWithdrawals();
 }
 
 /* =====================================================
    CONNEXION ET INSCRIPTION
    ===================================================== */
 
-async function auth(action) {
+async function auth(mode) {
   if (!requireClient() || busy) return;
 
-  const email = emailInput?.value.trim();
-  const password = passwordInput?.value;
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
 
   if (!email || !password) {
     showMessage("Entre ton adresse e-mail et ton mot de passe.", true);
     return;
   }
 
-  if (password.length < 6) {
-    showMessage("Le mot de passe doit contenir au moins 6 caractères.", true);
-    return;
-  }
-
   busy = true;
-  showMessage("Connexion en cours...");
+
+  const loginButton = document.getElementById("login");
+  const signupButton = document.getElementById("signup");
+
+  if (loginButton) loginButton.disabled = true;
+  if (signupButton) signupButton.disabled = true;
+
+  showMessage(
+    mode === "login"
+      ? "Connexion en cours..."
+      : "Création du compte en cours..."
+  );
 
   try {
-    if (action === "signup") {
-      const referralCode =
-        new URLSearchParams(window.location.search).get("ref");
+    let result;
 
-      const { data, error } = await client.auth.signUp({
-        email: email,
-        password: password,
-        options: {
-          data: {
-            referral_code: referralCode || null
-          }
-        }
-      });
-
-      if (error) throw error;
-
-      if (data.session) {
-        await showDashboard(data.session.user);
-      } else {
-        showMessage(
-          "Inscription réussie. Vérifie ta boîte e-mail pour confirmer ton compte."
-        );
-      }
-
-    } else {
-      const { data, error } = await client.auth.signInWithPassword({
+    if (mode === "login") {
+      result = await client.auth.signInWithPassword({
         email: email,
         password: password
       });
+    } else {
+      const params = new URLSearchParams(window.location.search);
+      const referralCode = (params.get("ref") || "").trim().toLowerCase();
+      const signUpOptions = referralCode
+        ? { data: { referral_code: referralCode } }
+        : {};
 
-      if (error) throw error;
+      result = await client.auth.signUp({
+        email: email,
+        password: password,
+        options: signUpOptions
+      });
+    }
 
-      await showDashboard(data.user);
+    if (result.error) throw result.error;
+
+    if (mode === "signup" && !result.data.session) {
+      showMessage(
+        "Compte créé. Vérifie ta boîte e-mail pour confirmer ton inscription."
+      );
+    } else if (result.data.user) {
+      showMessage("Connexion réussie.");
+      await showDashboard(result.data.user);
     }
 
   } catch (error) {
@@ -1223,6 +1226,9 @@ async function auth(action) {
 
   } finally {
     busy = false;
+
+    if (loginButton) loginButton.disabled = false;
+    if (signupButton) signupButton.disabled = false;
   }
 }
 
@@ -1237,7 +1243,7 @@ async function logout() {
 
   if (error) {
     console.error("Erreur déconnexion :", error);
-    alert("Impossible de se déconnecter.");
+    alert("Impossible de se déconnecter : " + error.message);
     return;
   }
 
@@ -1245,49 +1251,66 @@ async function logout() {
 }
 
 /* =====================================================
-   INITIALISATION DE L'APPLICATION
+   ÉVÉNEMENTS
+   ===================================================== */
+
+document.getElementById("login")
+  ?.addEventListener("click", function () {
+    auth("login");
+  });
+
+document.getElementById("signup")
+  ?.addEventListener("click", function () {
+    auth("signup");
+  });
+
+document.getElementById("logout")
+  ?.addEventListener("click", logout);
+
+document.querySelectorAll("[data-page]")
+  .forEach(function (button) {
+    button.addEventListener("click", function () {
+      displayPage(button.dataset.page);
+    });
+  });
+
+/* =====================================================
+   SESSION EXISTANTE
    ===================================================== */
 
 async function initializeApp() {
   if (!requireClient()) return;
 
-  const { data, error } = await client.auth.getSession();
+  try {
+    const { data, error } = await client.auth.getSession();
 
-  if (error) {
+    if (error) throw error;
+
+    if (data.session && data.session.user) {
+      await showDashboard(data.session.user);
+    } else {
+      showLogin();
+    }
+
+  } catch (error) {
     console.error("Erreur session :", error);
     showLogin();
-    return;
+    showMessage("Impossible de vérifier la session : " + error.message, true);
   }
+}
 
-  if (data.session?.user) {
-    await showDashboard(data.session.user);
-  } else {
-    showLogin();
-  }
-
+if (client) {
   client.auth.onAuthStateChange(function (event, session) {
     if (event === "SIGNED_OUT") {
       showLogin();
+    } else if (event === "SIGNED_IN" && session?.user) {
+      showDashboard(session.user);
     }
   });
-}
 
-/* =====================================================
-   ÉVÉNEMENTS DE NAVIGATION
-   ===================================================== */
-
-document.querySelectorAll("[data-page]").forEach(function (button) {
-  button.addEventListener("click", function () {
-    displayPage(this.dataset.page);
-  });
-});
-
-/* =====================================================
-   DÉMARRAGE
-   ===================================================== */
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initializeApp);
-} else {
   initializeApp();
 }
+
+  </script>
+</body>
+</html>
