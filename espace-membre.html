@@ -194,9 +194,10 @@ async function showDashboard(user) {
   if (dashboard) dashboard.classList.remove("hidden");
   if (memberemail) memberemail.textContent = user.email || "";
 
+  updateAdminMenu();
+
   await displayPage("home");
 }
-
 /* =====================================================
    SOLDE CONFIRMÉ
    ===================================================== */
