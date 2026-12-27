@@ -1,4 +1,7 @@
-<!doctype html>
+/* =====================================================
+   PICOTEARN — ESPACE MEMBRE
+   Version premium — Tableau de bord
+   ===================================================== */
 <html lang="fr">
 <head>
 <meta charset="utf-8">
@@ -7,16 +10,17 @@
 <style>
 body{font-family:Arial,sans-serif;background:#071426;color:#edf5ff;margin:0;padding:22px}
 main{max-width:1100px;margin:auto}h1{color:#43c7ff}p{line-height:1.5;color:#c1d1e2}
-textarea{width:100%;height:70vh;box-sizing:border-box;background:#0c1d32;color:#d9f3ff;border:1px solid #31506d;border-radius:10px;padding:16px;font:13px/1.5 Consolas,monospace;white-space:pre;}
+textarea{width:100%;height:70vh;box-sizing:border-box;background:#0c1d32;color:#d9f3ff;border:1px solid #31506d;border-radius:10px;padding:16px;font:13px/1.5 Consolas,monospace;white-space:pre}
 button{background:#12a879;color:white;border:0;border-radius:8px;padding:12px 18px;font-weight:bold;cursor:pointer;margin:10px 0}
 .note{background:#142943;padding:14px;border-radius:9px;margin:15px 0}
 </style>
 </head>
 <body><main>
 <h1>PICOTEARN — Code missions.js</h1>
-<div class="note"><strong>Important :</strong> Ce contenu est du JavaScript. Copie-le et colle-le dans le fichier <code>missions.js</code> de GitHub. Ne remplace pas <code>espace-membre.html</code> par ce document.</div>
-<p>Clique sur « Copier tout le code », puis ouvre le fichier missions.js dans GitHub et remplace son ancien contenu.</p>
+<div class="note"><strong>Important :</strong> Copie ce JavaScript dans le fichier <code>missions.js</code> de GitHub. Ne remplace pas <code>espace-membre.html</code>.</div>
+<p>Clique sur « Copier tout le code », puis ouvre <code>missions.js</code> dans GitHub et remplace son ancien contenu.</p>
 <button type="button" id="copy">Copier tout le code</button>
+<span id="status" aria-live="polite"></span>
 <textarea id="code" spellcheck="false">
 /* =====================================================
    PICOTEARN — ESPACE MEMBRE
@@ -1260,12 +1264,17 @@ if (client) {
   initializeApp();
 }
 </textarea>
-<p id="status" aria-live="polite"></p>
 <script>
-document.getElementById('copy').addEventListener('click',async()=>{
+document.getElementById('copy').addEventListener('click', async function(){
  const area=document.getElementById('code');
- try{await navigator.clipboard.writeText(area.value);document.getElementById('status').textContent='Code copié. Tu peux le coller dans missions.js.';}
- catch(e){area.focus();area.select();document.execCommand('copy');document.getElementById('status').textContent='Sélection effectuée. Utilise Ctrl+C si nécessaire.';}
+ try {
+   await navigator.clipboard.writeText(area.value);
+   document.getElementById('status').textContent=' Code copié !';
+ } catch(e) {
+   area.focus(); area.select();
+   const ok=document.execCommand('copy');
+   document.getElementById('status').textContent=ok?' Code copié !':' Sélectionne le code puis fais Ctrl+C.';
+ }
 });
 </script>
 </main></body></html>
