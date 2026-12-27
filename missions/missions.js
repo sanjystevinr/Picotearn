@@ -154,6 +154,7 @@ async function showDashboard(user) {
   if (memberemail) memberemail.textContent = user.email || "";
 
   await displayPage("home");
+  await updateConfirmedBalance();
 }
 
 /* SOLDE */
