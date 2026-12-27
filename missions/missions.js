@@ -1,22 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PICOTEARN — Code missions.js</title>
+<style>
+body{font-family:Arial,sans-serif;background:#071426;color:#edf5ff;margin:0;padding:22px}
+main{max-width:1100px;margin:auto}h1{color:#43c7ff}p{line-height:1.5;color:#c1d1e2}
+textarea{width:100%;height:70vh;box-sizing:border-box;background:#0c1d32;color:#d9f3ff;border:1px solid #31506d;border-radius:10px;padding:16px;font:13px/1.5 Consolas,monospace;white-space:pre;}
+button{background:#12a879;color:white;border:0;border-radius:8px;padding:12px 18px;font-weight:bold;cursor:pointer;margin:10px 0}
+.note{background:#142943;padding:14px;border-radius:9px;margin:15px 0}
+</style>
+</head>
+<body><main>
+<h1>PICOTEARN — Code missions.js</h1>
+<div class="note"><strong>Important :</strong> Ce contenu est du JavaScript. Copie-le et colle-le dans le fichier <code>missions.js</code> de GitHub. Ne remplace pas <code>espace-membre.html</code> par ce document.</div>
+<p>Clique sur « Copier tout le code », puis ouvre le fichier missions.js dans GitHub et remplace son ancien contenu.</p>
+<button type="button" id="copy">Copier tout le code</button>
+<textarea id="code" spellcheck="false">
 /* =====================================================
    PICOTEARN — ESPACE MEMBRE
    Version premium — Tableau de bord
    ===================================================== */
 
-const SUPABASE_URL = "https://rmhzkdnoxqnmfqridjhv.supabase.co";
+const SUPABASE_URL = &quot;https://rmhzkdnoxqnmfqridjhv.supabase.co&quot;;
 
 const SUPABASE_PUBLISHABLE_KEY =
-  "sb_publishable_taxagg_7BOYazYoKezutUw_QexhPd3F";
+  &quot;sb_publishable_taxagg_7BOYazYoKezutUw_QexhPd3F&quot;;
 
 // Éléments HTML
-const msg = document.getElementById("authmsg");
-const authview = document.getElementById("authview");
-const dashboard = document.getElementById("dashboard");
-const memberemail = document.getElementById("memberemail");
-const pagecontent = document.getElementById("pagecontent");
+const msg = document.getElementById(&quot;authmsg&quot;);
+const authview = document.getElementById(&quot;authview&quot;);
+const dashboard = document.getElementById(&quot;dashboard&quot;);
+const memberemail = document.getElementById(&quot;memberemail&quot;);
+const pagecontent = document.getElementById(&quot;pagecontent&quot;);
 
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
+const emailInput = document.getElementById(&quot;email&quot;);
+const passwordInput = document.getElementById(&quot;password&quot;);
 
 let client = null;
 let currentUser = null;
@@ -28,7 +48,7 @@ let busy = false;
    ===================================================== */
 
 if (!window.supabase) {
-  showMessage("Erreur : Supabase ne se charge pas. Vérifie ta connexion Internet.", true);
+  showMessage(&quot;Erreur : Supabase ne se charge pas. Vérifie ta connexion Internet.&quot;, true);
 } else {
   client = window.supabase.createClient(
     SUPABASE_URL,
@@ -50,20 +70,20 @@ if (!window.supabase) {
 function formatUSDT(value) {
   const number = Number(value || 0);
 
-  return number.toLocaleString("en-US", {
+  return number.toLocaleString(&quot;en-US&quot;, {
     minimumFractionDigits: 6,
     maximumFractionDigits: 6
-  }) + " USDT";
+  }) + &quot; USDT&quot;;
 }
 
 function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, function (character) {
+  return String(value ?? &quot;&quot;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g, function (character) {
     return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
+      &quot;&amp;&quot;: &quot;&amp;amp;&quot;,
+      &quot;&lt;&quot;: &quot;&amp;lt;&quot;,
+      &quot;&gt;&quot;: &quot;&amp;gt;&quot;,
+      &#x27;&quot;&#x27;: &quot;&amp;quot;&quot;,
+      &quot;&#x27;&quot;: &quot;&amp;#039;&quot;
     }[character];
   });
 }
@@ -72,19 +92,19 @@ function showMessage(message, isError = false) {
   if (!msg) return;
 
   msg.textContent = message;
-  msg.style.color = isError ? "#ff8585" : "#45d5ff";
+  msg.style.color = isError ? &quot;#ff8585&quot; : &quot;#45d5ff&quot;;
 }
 
 function showPageMessage(message) {
   if (pagecontent) {
     pagecontent.innerHTML =
-      `<p>${escapeHTML(message)}</p>`;
+      `&lt;p&gt;${escapeHTML(message)}&lt;/p&gt;`;
   }
 }
 
 function requireClient() {
   if (!client) {
-    showMessage("Supabase n'est pas disponible.", true);
+    showMessage(&quot;Supabase n&#x27;est pas disponible.&quot;, true);
     return false;
   }
 
@@ -98,11 +118,11 @@ function requireClient() {
 function showLogin() {
   currentUser = null;
 
-  if (authview) authview.classList.remove("hidden");
-  if (dashboard) dashboard.classList.add("hidden");
-  if (memberemail) memberemail.textContent = "";
+  if (authview) authview.classList.remove(&quot;hidden&quot;);
+  if (dashboard) dashboard.classList.add(&quot;hidden&quot;);
+  if (memberemail) memberemail.textContent = &quot;&quot;;
 
-  showMessage("");
+  showMessage(&quot;&quot;);
 }
 
 async function showDashboard(user) {
@@ -110,11 +130,11 @@ async function showDashboard(user) {
 
   currentUser = user;
 
-  if (authview) authview.classList.add("hidden");
-  if (dashboard) dashboard.classList.remove("hidden");
-  if (memberemail) memberemail.textContent = user.email || "";
+  if (authview) authview.classList.add(&quot;hidden&quot;);
+  if (dashboard) dashboard.classList.remove(&quot;hidden&quot;);
+  if (memberemail) memberemail.textContent = user.email || &quot;&quot;;
 
-  await displayPage("home");
+  await displayPage(&quot;home&quot;);
 }
 
 /* =====================================================
@@ -125,16 +145,16 @@ async function loadBalance() {
   if (!currentUser) return 0;
 
   const balanceElement =
-    document.getElementById("confirmedBalance");
+    document.getElementById(&quot;confirmedBalance&quot;);
 
   const messageElement =
-    document.getElementById("confirmedMessage");
+    document.getElementById(&quot;confirmedMessage&quot;);
 
   try {
     const { data, error } = await client
-      .from("ledger")
-      .select("amount_usdt")
-      .eq("user_id", currentUser.id);
+      .from(&quot;ledger&quot;)
+      .select(&quot;amount_usdt&quot;)
+      .eq(&quot;user_id&quot;, currentUser.id);
 
     if (error) throw error;
 
@@ -147,16 +167,16 @@ async function loadBalance() {
     }
 
     if (messageElement) {
-      messageElement.textContent = "Tes gains confirmés";
+      messageElement.textContent = &quot;Tes gains confirmés&quot;;
     }
 
     return total;
 
   } catch (error) {
-    console.error("Erreur solde :", error);
+    console.error(&quot;Erreur solde :&quot;, error);
 
     if (messageElement) {
-      messageElement.textContent = "Impossible de charger le solde.";
+      messageElement.textContent = &quot;Impossible de charger le solde.&quot;;
     }
 
     return 0;
@@ -171,13 +191,13 @@ async function loadProfile() {
   if (!currentUser) return null;
 
   const { data, error } = await client
-    .from("profiles")
-    .select("full_name, points_balance")
-    .eq("id", currentUser.id)
+    .from(&quot;profiles&quot;)
+    .select(&quot;full_name, points_balance&quot;)
+    .eq(&quot;id&quot;, currentUser.id)
     .maybeSingle();
 
   if (error) {
-    console.error("Erreur profil :", error);
+    console.error(&quot;Erreur profil :&quot;, error);
     return null;
   }
 
@@ -190,8 +210,8 @@ async function loadProfile() {
 
 function isAdmin() {
   return Boolean(
-    currentUser &&
-    currentUser.app_metadata &&
+    currentUser &amp;&amp;
+    currentUser.app_metadata &amp;&amp;
     currentUser.app_metadata.picotearn_admin === true
   );
 }
@@ -203,31 +223,31 @@ function isAdmin() {
 async function displayPage(page) {
   if (!currentUser || !pagecontent) return;
 
-  document.querySelectorAll("[data-page]").forEach(function (button) {
+  document.querySelectorAll(&quot;[data-page]&quot;).forEach(function (button) {
     button.classList.toggle(
-      "active",
+      &quot;active&quot;,
       button.dataset.page === page
     );
   });
 
-  if (page === "home") {
+  if (page === &quot;home&quot;) {
     await showHome();
-  } else if (page === "missions") {
+  } else if (page === &quot;missions&quot;) {
     await showMissions();
-  } else if (page === "submissions") {
+  } else if (page === &quot;submissions&quot;) {
     await showSubmissions();
-  } else if (page === "rewards") {
+  } else if (page === &quot;rewards&quot;) {
     await showRewards();
-  } else if (page === "withdrawals") {
+  } else if (page === &quot;withdrawals&quot;) {
     await showWithdrawals();
-  } else if (page === "profile") {
+  } else if (page === &quot;profile&quot;) {
     await showProfile();
-  } else if (page === "referrals") {
+  } else if (page === &quot;referrals&quot;) {
     await showReferrals();
-  } else if (page === "admin-withdrawals" && isAdmin()) {
+  } else if (page === &quot;admin-withdrawals&quot; &amp;&amp; isAdmin()) {
     await showAdminWithdrawals();
   } else {
-    showPageMessage("Cette page n'est pas disponible.");
+    showPageMessage(&quot;Cette page n&#x27;est pas disponible.&quot;);
   }
 }
 
@@ -236,196 +256,196 @@ async function displayPage(page) {
    ===================================================== */
 
 async function showHome() {
-  showPageMessage("Chargement de ton tableau de bord...");
+  showPageMessage(&quot;Chargement de ton tableau de bord...&quot;);
 
   const balance = await loadBalance();
-  const email = currentUser.email || "Membre PICOTEARN";
+  const email = currentUser.email || &quot;Membre PICOTEARN&quot;;
 
   pagecontent.innerHTML = `
-    <section style="width:100%;">
+    &lt;section style=&quot;width:100%;&quot;&gt;
 
-      <div style="
+      &lt;div style=&quot;
         padding:28px;
         margin-bottom:24px;
         border:1px solid rgba(69,170,255,.22);
         border-radius:20px;
         background:linear-gradient(120deg,#102b49,#0b192c);
         box-shadow:0 12px 35px rgba(0,0,0,.18);
-      ">
+      &quot;&gt;
 
-        <div style="
+        &lt;div style=&quot;
           color:#45c8ff;
           font-size:13px;
           font-weight:700;
           letter-spacing:1.5px;
           margin-bottom:12px;
-        ">
-          <i data-lucide="sparkles"
-             style="width:16px;height:16px;vertical-align:middle;"></i>
+        &quot;&gt;
+          &lt;i data-lucide=&quot;sparkles&quot;
+             style=&quot;width:16px;height:16px;vertical-align:middle;&quot;&gt;&lt;/i&gt;
           ESPACE MEMBRE
-        </div>
+        &lt;/div&gt;
 
-        <h2 style="
+        &lt;h2 style=&quot;
           font-size:28px;
           margin:0 0 12px;
           color:#fff;
-        ">
+        &quot;&gt;
           Bienvenue sur PICOTEARN !
-        </h2>
+        &lt;/h2&gt;
 
-        <p style="color:#a9bed3;margin:0;font-size:15px;">
+        &lt;p style=&quot;color:#a9bed3;margin:0;font-size:15px;&quot;&gt;
           Bonjour
-          <strong style="color:#fff;">${escapeHTML(email)}</strong>,
+          &lt;strong style=&quot;color:#fff;&quot;&gt;${escapeHTML(email)}&lt;/strong&gt;,
           heureux de te retrouver.
-        </p>
+        &lt;/p&gt;
 
-      </div>
+      &lt;/div&gt;
 
-      <div style="
+      &lt;div style=&quot;
         display:grid;
         grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
         gap:16px;
         margin-bottom:28px;
-      ">
+      &quot;&gt;
 
-        <div style="
+        &lt;div style=&quot;
           padding:24px;
           border-radius:18px;
           background:linear-gradient(135deg,#123b59,#10263e);
           border:1px solid rgba(69,213,255,.3);
-        ">
+        &quot;&gt;
 
-          <div style="
+          &lt;div style=&quot;
             display:flex;
             align-items:center;
             gap:10px;
             color:#a9c6dc;
             font-size:14px;
             margin-bottom:18px;
-          ">
-            <i data-lucide="wallet" style="color:#45d5ff;"></i>
+          &quot;&gt;
+            &lt;i data-lucide=&quot;wallet&quot; style=&quot;color:#45d5ff;&quot;&gt;&lt;/i&gt;
             Solde confirmé
-          </div>
+          &lt;/div&gt;
 
-          <div style="
+          &lt;div style=&quot;
             font-size:25px;
             font-weight:800;
             color:#fff;
             overflow-wrap:anywhere;
-          ">
+          &quot;&gt;
             ${escapeHTML(formatUSDT(balance))}
-          </div>
+          &lt;/div&gt;
 
-          <p style="
+          &lt;p style=&quot;
             font-size:12px;
             color:#8eabc2;
             margin:12px 0 0;
-          ">
+          &quot;&gt;
             Tes gains confirmés
-          </p>
+          &lt;/p&gt;
 
-        </div>
+        &lt;/div&gt;
 
-        <div style="
+        &lt;div style=&quot;
           padding:24px;
           border-radius:18px;
           background:#102238;
           border:1px solid rgba(69,170,255,.18);
-        ">
+        &quot;&gt;
 
-          <div style="
+          &lt;div style=&quot;
             display:flex;
             align-items:center;
             gap:10px;
             color:#a9c6dc;
             font-size:14px;
             margin-bottom:18px;
-          ">
-            <i data-lucide="arrow-down-to-line" style="color:#45d5ff;"></i>
+          &quot;&gt;
+            &lt;i data-lucide=&quot;arrow-down-to-line&quot; style=&quot;color:#45d5ff;&quot;&gt;&lt;/i&gt;
             Retrait minimum
-          </div>
+          &lt;/div&gt;
 
-          <div style="
+          &lt;div style=&quot;
             font-size:25px;
             font-weight:800;
             color:#fff;
-          ">
+          &quot;&gt;
             10 USDT
-          </div>
+          &lt;/div&gt;
 
-          <p style="
+          &lt;p style=&quot;
             font-size:12px;
             color:#8eabc2;
             margin:12px 0 0;
-          ">
+          &quot;&gt;
             Seuil minimum de retrait
-          </p>
+          &lt;/p&gt;
 
-        </div>
+        &lt;/div&gt;
 
-        <div style="
+        &lt;div style=&quot;
           padding:24px;
           border-radius:18px;
           background:#102238;
           border:1px solid rgba(69,170,255,.18);
-        ">
+        &quot;&gt;
 
-          <div style="
+          &lt;div style=&quot;
             display:flex;
             align-items:center;
             gap:10px;
             color:#a9c6dc;
             font-size:14px;
             margin-bottom:18px;
-          ">
-            <i data-lucide="shield-check" style="color:#36d69a;"></i>
+          &quot;&gt;
+            &lt;i data-lucide=&quot;shield-check&quot; style=&quot;color:#36d69a;&quot;&gt;&lt;/i&gt;
             État du compte
-          </div>
+          &lt;/div&gt;
 
-          <div style="
+          &lt;div style=&quot;
             font-size:25px;
             font-weight:800;
             color:#36d69a;
-          ">
+          &quot;&gt;
             Connecté
-          </div>
+          &lt;/div&gt;
 
-          <p style="
+          &lt;p style=&quot;
             font-size:12px;
             color:#8eabc2;
             margin:12px 0 0;
-          ">
+          &quot;&gt;
             Session active
-          </p>
+          &lt;/p&gt;
 
-        </div>
+        &lt;/div&gt;
 
-      </div>
+      &lt;/div&gt;
 
-      <div style="margin-bottom:18px;">
+      &lt;div style=&quot;margin-bottom:18px;&quot;&gt;
 
-        <h3 style="
+        &lt;h3 style=&quot;
           font-size:21px;
           color:#fff;
           margin-bottom:8px;
-        ">
+        &quot;&gt;
           Que souhaites-tu faire ?
-        </h3>
+        &lt;/h3&gt;
 
-        <p style="color:#9aafc4;font-size:14px;">
+        &lt;p style=&quot;color:#9aafc4;font-size:14px;&quot;&gt;
           Continue ton expérience et découvre les opportunités PICOTEARN.
-        </p>
+        &lt;/p&gt;
 
-      </div>
+      &lt;/div&gt;
 
-      <div style="
+      &lt;div style=&quot;
         display:flex;
         gap:14px;
         flex-wrap:wrap;
-      ">
+      &quot;&gt;
 
-        <button type="button" id="homeMissions"
-          style="
+        &lt;button type=&quot;button&quot; id=&quot;homeMissions&quot;
+          style=&quot;
             display:flex;
             align-items:center;
             justify-content:center;
@@ -437,13 +457,13 @@ async function showHome() {
             color:white;
             font-weight:700;
             cursor:pointer;
-          ">
-          <i data-lucide="rocket"></i>
+          &quot;&gt;
+          &lt;i data-lucide=&quot;rocket&quot;&gt;&lt;/i&gt;
           Découvrir les missions
-        </button>
+        &lt;/button&gt;
 
-        <button type="button" id="homeWithdraw"
-          style="
+        &lt;button type=&quot;button&quot; id=&quot;homeWithdraw&quot;
+          style=&quot;
             display:flex;
             align-items:center;
             justify-content:center;
@@ -455,28 +475,28 @@ async function showHome() {
             color:#fff;
             font-weight:700;
             cursor:pointer;
-          ">
-          <i data-lucide="wallet-cards"></i>
+          &quot;&gt;
+          &lt;i data-lucide=&quot;wallet-cards&quot;&gt;&lt;/i&gt;
           Demander un retrait
-        </button>
+        &lt;/button&gt;
 
-      </div>
+      &lt;/div&gt;
 
-    </section>
+    &lt;/section&gt;
   `;
 
   if (window.lucide) {
     window.lucide.createIcons();
   }
 
-  document.getElementById("homeMissions")
-    ?.addEventListener("click", function () {
-      displayPage("missions");
+  document.getElementById(&quot;homeMissions&quot;)
+    ?.addEventListener(&quot;click&quot;, function () {
+      displayPage(&quot;missions&quot;);
     });
 
-  document.getElementById("homeWithdraw")
-    ?.addEventListener("click", function () {
-      displayPage("withdrawals");
+  document.getElementById(&quot;homeWithdraw&quot;)
+    ?.addEventListener(&quot;click&quot;, function () {
+      displayPage(&quot;withdrawals&quot;);
     });
 }
 
@@ -485,71 +505,71 @@ async function showHome() {
    ===================================================== */
 
 async function showMissions() {
-  showPageMessage("Chargement des missions...");
+  showPageMessage(&quot;Chargement des missions...&quot;);
 
   try {
     const { data, error } = await client
-      .from("missions")
-      .select("id, title, description, category, reward_usdt, estimated_minutes, is_active")
-      .eq("is_active", true)
-      .order("created_at", { ascending: false });
+      .from(&quot;missions&quot;)
+      .select(&quot;id, title, description, category, reward_usdt, estimated_minutes, is_active&quot;)
+      .eq(&quot;is_active&quot;, true)
+      .order(&quot;created_at&quot;, { ascending: false });
 
     if (error) throw error;
 
     let html = `
-      <h2>Missions disponibles</h2>
-      <p>Découvre les missions proposées sur PICOTEARN.</p>
+      &lt;h2&gt;Missions disponibles&lt;/h2&gt;
+      &lt;p&gt;Découvre les missions proposées sur PICOTEARN.&lt;/p&gt;
     `;
 
     if (!data || data.length === 0) {
       html += `
-        <p>Aucune mission n'est disponible pour le moment.</p>
+        &lt;p&gt;Aucune mission n&#x27;est disponible pour le moment.&lt;/p&gt;
       `;
     } else {
       data.forEach(function (mission) {
         html += `
-          <div class="quick-item" style="margin-top:12px">
-            <strong>${escapeHTML(mission.title)}</strong>
+          &lt;div class=&quot;quick-item&quot; style=&quot;margin-top:12px&quot;&gt;
+            &lt;strong&gt;${escapeHTML(mission.title)}&lt;/strong&gt;
 
-            <p>${escapeHTML(mission.description || "")}</p>
+            &lt;p&gt;${escapeHTML(mission.description || &quot;&quot;)}&lt;/p&gt;
 
-            <span>
-              Catégorie : ${escapeHTML(mission.category || "Générale")}
-            </span>
+            &lt;span&gt;
+              Catégorie : ${escapeHTML(mission.category || &quot;Générale&quot;)}
+            &lt;/span&gt;
 
-            <p>
+            &lt;p&gt;
               Récompense :
-              <strong>${escapeHTML(formatUSDT(mission.reward_usdt))}</strong>
-            </p>
+              &lt;strong&gt;${escapeHTML(formatUSDT(mission.reward_usdt))}&lt;/strong&gt;
+            &lt;/p&gt;
 
-            <p>
+            &lt;p&gt;
               Durée estimée :
               ${escapeHTML(mission.estimated_minutes || 0)} minutes
-            </p>
-          </div>
+            &lt;/p&gt;
+          &lt;/div&gt;
         `;
       });
     }
 
     html += `
-      <div class="notice">
+      &lt;div class=&quot;notice&quot;&gt;
         Les missions partenaires sont soumises aux règles de validation
         de chaque plateforme.
-      </div>
+      &lt;/div&gt;
 
-      <button type="button" id="openPartnerOffers" style="margin-top:18px">
+      &lt;button type=&quot;button&quot; id=&quot;openPartnerOffers&quot; style=&quot;margin-top:18px&quot;&gt;
         Ouvrir les missions partenaires
-      </button>
+      &lt;/button&gt;
     `;
 
     pagecontent.innerHTML = html;
 
-    document.getElementById("openPartnerOffers")
-      ?.addEventListener("click", openOfferwall);
+    document.getElementById(&quot;openPartnerOffers&quot;)
+      ?.addEventListener(&quot;click&quot;, openOfferwall);
 
   } catch (error) {
-    console.error("Erreur missions :", error);
-    showPageMessage("Impossible de charger les missions. Vérifie la configuration Supabase.");
+    console.error(&quot;Erreur missions :&quot;, error);
+    showPageMessage(&quot;Impossible de charger les missions. Vérifie la configuration Supabase.&quot;);
   }
 }
 
@@ -562,16 +582,16 @@ async function openOfferwall() {
 
   openingOfferwall = true;
 
-  const button = document.getElementById("openPartnerOffers");
+  const button = document.getElementById(&quot;openPartnerOffers&quot;);
 
   if (button) {
     button.disabled = true;
-    button.textContent = "Ouverture...";
+    button.textContent = &quot;Ouverture...&quot;;
   }
 
   try {
     const { data, error } = await client.functions.invoke(
-      "offerwall-user-signature",
+      &quot;offerwall-user-signature&quot;,
       {
         body: {}
       }
@@ -585,27 +605,27 @@ async function openOfferwall() {
       data?.link;
 
     if (!offerUrl) {
-      throw new Error("Le lien de la plateforme partenaire est absent de la réponse.");
+      throw new Error(&quot;Le lien de la plateforme partenaire est absent de la réponse.&quot;);
     }
 
     const safeUrl = new URL(offerUrl);
 
-    if (safeUrl.protocol !== "https:") {
-      throw new Error("Le lien partenaire n'est pas sécurisé.");
+    if (safeUrl.protocol !== &quot;https:&quot;) {
+      throw new Error(&quot;Le lien partenaire n&#x27;est pas sécurisé.&quot;);
     }
 
-    window.open(safeUrl.href, "_blank", "noopener,noreferrer");
+    window.open(safeUrl.href, &quot;_blank&quot;, &quot;noopener,noreferrer&quot;);
 
   } catch (error) {
-    console.error("Erreur plateforme partenaire :", error);
-    alert("Impossible d'ouvrir les missions partenaires : " + error.message);
+    console.error(&quot;Erreur plateforme partenaire :&quot;, error);
+    alert(&quot;Impossible d&#x27;ouvrir les missions partenaires : &quot; + error.message);
 
   } finally {
     openingOfferwall = false;
 
     if (button) {
       button.disabled = false;
-      button.textContent = "Ouvrir les missions partenaires";
+      button.textContent = &quot;Ouvrir les missions partenaires&quot;;
     }
   }
 }
@@ -615,58 +635,58 @@ async function openOfferwall() {
    ===================================================== */
 
 async function showSubmissions() {
-  showPageMessage("Chargement de tes preuves...");
+  showPageMessage(&quot;Chargement de tes preuves...&quot;);
 
   try {
     const { data, error } = await client
-      .from("submissions")
-      .select("id, mission_id, proof_text, status, admin_note, created_at")
-      .eq("user_id", currentUser.id)
-      .order("created_at", { ascending: false });
+      .from(&quot;submissions&quot;)
+      .select(&quot;id, mission_id, proof_text, status, admin_note, created_at&quot;)
+      .eq(&quot;user_id&quot;, currentUser.id)
+      .order(&quot;created_at&quot;, { ascending: false });
 
     if (error) throw error;
 
     let html = `
-      <h2>Mes preuves</h2>
-      <p>Consulte le statut de tes participations.</p>
+      &lt;h2&gt;Mes preuves&lt;/h2&gt;
+      &lt;p&gt;Consulte le statut de tes participations.&lt;/p&gt;
     `;
 
     if (!data || data.length === 0) {
-      html += "<p>Tu n'as pas encore envoyé de preuve.</p>";
+      html += &quot;&lt;p&gt;Tu n&#x27;as pas encore envoyé de preuve.&lt;/p&gt;&quot;;
     } else {
       html += `
-        <div style="overflow-x:auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Preuve</th>
-                <th>Statut</th>
-                <th>Note</th>
-              </tr>
-            </thead>
-            <tbody>
+        &lt;div style=&quot;overflow-x:auto&quot;&gt;
+          &lt;table&gt;
+            &lt;thead&gt;
+              &lt;tr&gt;
+                &lt;th&gt;Date&lt;/th&gt;
+                &lt;th&gt;Preuve&lt;/th&gt;
+                &lt;th&gt;Statut&lt;/th&gt;
+                &lt;th&gt;Note&lt;/th&gt;
+              &lt;/tr&gt;
+            &lt;/thead&gt;
+            &lt;tbody&gt;
       `;
 
       data.forEach(function (item) {
         html += `
-          <tr>
-            <td>${escapeHTML(new Date(item.created_at).toLocaleDateString("fr-FR"))}</td>
-            <td>${escapeHTML(item.proof_text || "")}</td>
-            <td>${escapeHTML(item.status || "En attente")}</td>
-            <td>${escapeHTML(item.admin_note || "")}</td>
-          </tr>
+          &lt;tr&gt;
+            &lt;td&gt;${escapeHTML(new Date(item.created_at).toLocaleDateString(&quot;fr-FR&quot;))}&lt;/td&gt;
+            &lt;td&gt;${escapeHTML(item.proof_text || &quot;&quot;)}&lt;/td&gt;
+            &lt;td&gt;${escapeHTML(item.status || &quot;En attente&quot;)}&lt;/td&gt;
+            &lt;td&gt;${escapeHTML(item.admin_note || &quot;&quot;)}&lt;/td&gt;
+          &lt;/tr&gt;
         `;
       });
 
-      html += "</tbody></table></div>";
+      html += &quot;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&quot;;
     }
 
     pagecontent.innerHTML = html;
 
   } catch (error) {
-    console.error("Erreur preuves :", error);
-    showPageMessage("Impossible de charger tes preuves.");
+    console.error(&quot;Erreur preuves :&quot;, error);
+    showPageMessage(&quot;Impossible de charger tes preuves.&quot;);
   }
 }
 
@@ -675,13 +695,13 @@ async function showSubmissions() {
    ===================================================== */
 
 async function showRewards() {
-  showPageMessage("Chargement de tes récompenses...");
+  showPageMessage(&quot;Chargement de tes récompenses...&quot;);
 
   try {
     const { data, error } = await client
-      .from("ledger")
-      .select("amount_usdt")
-      .eq("user_id", currentUser.id);
+      .from(&quot;ledger&quot;)
+      .select(&quot;amount_usdt&quot;)
+      .eq(&quot;user_id&quot;, currentUser.id);
 
     if (error) throw error;
 
@@ -690,21 +710,21 @@ async function showRewards() {
     }, 0);
 
     pagecontent.innerHTML = `
-      <h2>Mes récompenses</h2>
+      &lt;h2&gt;Mes récompenses&lt;/h2&gt;
 
-      <div class="quick-item">
-        <strong>Total des gains confirmés</strong>
-        <span>${escapeHTML(formatUSDT(total))}</span>
-      </div>
+      &lt;div class=&quot;quick-item&quot;&gt;
+        &lt;strong&gt;Total des gains confirmés&lt;/strong&gt;
+        &lt;span&gt;${escapeHTML(formatUSDT(total))}&lt;/span&gt;
+      &lt;/div&gt;
 
-      <p style="margin-top:18px">
+      &lt;p style=&quot;margin-top:18px&quot;&gt;
         Les récompenses sont ajoutées après validation des missions.
-      </p>
+      &lt;/p&gt;
     `;
 
   } catch (error) {
-    console.error("Erreur récompenses :", error);
-    showPageMessage("Impossible de charger tes récompenses.");
+    console.error(&quot;Erreur récompenses :&quot;, error);
+    showPageMessage(&quot;Impossible de charger tes récompenses.&quot;);
   }
 }
 
@@ -714,10 +734,10 @@ async function showRewards() {
 
 async function loadWithdrawals() {
   const { data, error } = await client
-    .from("withdrawal_requests")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .order("created_at", { ascending: false });
+    .from(&quot;withdrawal_requests&quot;)
+    .select(&quot;*&quot;)
+    .eq(&quot;user_id&quot;, currentUser.id)
+    .order(&quot;created_at&quot;, { ascending: false });
 
   if (error) throw error;
 
@@ -725,91 +745,91 @@ async function loadWithdrawals() {
 }
 
 async function showWithdrawals() {
-  showPageMessage("Chargement de tes retraits...");
+  showPageMessage(&quot;Chargement de tes retraits...&quot;);
 
   try {
     const balance = await loadBalance();
     const withdrawals = await loadWithdrawals();
 
     let html = `
-      <h2>Mes retraits</h2>
+      &lt;h2&gt;Mes retraits&lt;/h2&gt;
 
-      <div class="quick-item">
-        <strong>Solde confirmé</strong>
-        <span>${escapeHTML(formatUSDT(balance))}</span>
-      </div>
+      &lt;div class=&quot;quick-item&quot;&gt;
+        &lt;strong&gt;Solde confirmé&lt;/strong&gt;
+        &lt;span&gt;${escapeHTML(formatUSDT(balance))}&lt;/span&gt;
+      &lt;/div&gt;
 
-      <h3 style="margin-top:24px">Nouvelle demande</h3>
+      &lt;h3 style=&quot;margin-top:24px&quot;&gt;Nouvelle demande&lt;/h3&gt;
 
-      <p>Montant minimum : 10 USDT</p>
+      &lt;p&gt;Montant minimum : 10 USDT&lt;/p&gt;
 
-      <form id="withdrawForm">
-        <p>
-          <label for="withdrawAmount">Montant en USDT</label><br>
-          <input id="withdrawAmount" type="number"
-            min="10" step="0.000001" required>
-        </p>
+      &lt;form id=&quot;withdrawForm&quot;&gt;
+        &lt;p&gt;
+          &lt;label for=&quot;withdrawAmount&quot;&gt;Montant en USDT&lt;/label&gt;&lt;br&gt;
+          &lt;input id=&quot;withdrawAmount&quot; type=&quot;number&quot;
+            min=&quot;10&quot; step=&quot;0.000001&quot; required&gt;
+        &lt;/p&gt;
 
-        <p>
-          <label for="walletAddress">Adresse Binance</label><br>
-          <input id="walletAddress" type="text"
-            placeholder="Ton adresse de réception" required>
-        </p>
+        &lt;p&gt;
+          &lt;label for=&quot;walletAddress&quot;&gt;Adresse Binance&lt;/label&gt;&lt;br&gt;
+          &lt;input id=&quot;walletAddress&quot; type=&quot;text&quot;
+            placeholder=&quot;Ton adresse de réception&quot; required&gt;
+        &lt;/p&gt;
 
-        <p>
-          <label for="withdrawNetwork">Réseau</label><br>
-          <select id="withdrawNetwork" required>
-            <option value="">Choisir un réseau</option>
-            <option value="TRC20">TRC20</option>
-            <option value="BEP20">BEP20</option>
-            <option value="ERC20">ERC20</option>
-          </select>
-        </p>
+        &lt;p&gt;
+          &lt;label for=&quot;withdrawNetwork&quot;&gt;Réseau&lt;/label&gt;&lt;br&gt;
+          &lt;select id=&quot;withdrawNetwork&quot; required&gt;
+            &lt;option value=&quot;&quot;&gt;Choisir un réseau&lt;/option&gt;
+            &lt;option value=&quot;TRC20&quot;&gt;TRC20&lt;/option&gt;
+            &lt;option value=&quot;BEP20&quot;&gt;BEP20&lt;/option&gt;
+            &lt;option value=&quot;ERC20&quot;&gt;ERC20&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/p&gt;
 
-        <button type="submit">Envoyer ma demande</button>
-        <p id="withdrawMessage"></p>
-      </form>
+        &lt;button type=&quot;submit&quot;&gt;Envoyer ma demande&lt;/button&gt;
+        &lt;p id=&quot;withdrawMessage&quot;&gt;&lt;/p&gt;
+      &lt;/form&gt;
 
-      <h3 style="margin-top:30px">Historique des retraits</h3>
+      &lt;h3 style=&quot;margin-top:30px&quot;&gt;Historique des retraits&lt;/h3&gt;
     `;
 
     if (withdrawals.length === 0) {
-      html += "<p>Aucune demande de retrait pour le moment.</p>";
+      html += &quot;&lt;p&gt;Aucune demande de retrait pour le moment.&lt;/p&gt;&quot;;
     } else {
       html += `
-        <div style="overflow-x:auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Montant</th>
-                <th>Statut</th>
-              </tr>
-            </thead>
-            <tbody>
+        &lt;div style=&quot;overflow-x:auto&quot;&gt;
+          &lt;table&gt;
+            &lt;thead&gt;
+              &lt;tr&gt;
+                &lt;th&gt;Date&lt;/th&gt;
+                &lt;th&gt;Montant&lt;/th&gt;
+                &lt;th&gt;Statut&lt;/th&gt;
+              &lt;/tr&gt;
+            &lt;/thead&gt;
+            &lt;tbody&gt;
       `;
 
       withdrawals.forEach(function (item) {
         html += `
-          <tr>
-            <td>${escapeHTML(new Date(item.created_at).toLocaleDateString("fr-FR"))}</td>
-            <td>${escapeHTML(formatUSDT(item.amount_usdt))}</td>
-            <td>${escapeHTML(item.status || "En attente")}</td>
-          </tr>
+          &lt;tr&gt;
+            &lt;td&gt;${escapeHTML(new Date(item.created_at).toLocaleDateString(&quot;fr-FR&quot;))}&lt;/td&gt;
+            &lt;td&gt;${escapeHTML(formatUSDT(item.amount_usdt))}&lt;/td&gt;
+            &lt;td&gt;${escapeHTML(item.status || &quot;En attente&quot;)}&lt;/td&gt;
+          &lt;/tr&gt;
         `;
       });
 
-      html += "</tbody></table></div>";
+      html += &quot;&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;&quot;;
     }
 
     pagecontent.innerHTML = html;
 
-    document.getElementById("withdrawForm")
-      ?.addEventListener("submit", submitWithdrawal);
+    document.getElementById(&quot;withdrawForm&quot;)
+      ?.addEventListener(&quot;submit&quot;, submitWithdrawal);
 
   } catch (error) {
-    console.error("Erreur retraits :", error);
-    showPageMessage("Impossible de charger tes retraits.");
+    console.error(&quot;Erreur retraits :&quot;, error);
+    showPageMessage(&quot;Impossible de charger tes retraits.&quot;);
   }
 }
 
@@ -817,29 +837,29 @@ async function submitWithdrawal(event) {
   event.preventDefault();
 
   const amount = Number(
-    document.getElementById("withdrawAmount").value
+    document.getElementById(&quot;withdrawAmount&quot;).value
   );
 
-  const wallet = document.getElementById("walletAddress").value.trim();
-  const network = document.getElementById("withdrawNetwork").value;
-  const message = document.getElementById("withdrawMessage");
+  const wallet = document.getElementById(&quot;walletAddress&quot;).value.trim();
+  const network = document.getElementById(&quot;withdrawNetwork&quot;).value;
+  const message = document.getElementById(&quot;withdrawMessage&quot;);
 
-  if (!Number.isFinite(amount) || amount < 10) {
-    message.textContent = "Le montant minimum est de 10 USDT.";
+  if (!Number.isFinite(amount) || amount &lt; 10) {
+    message.textContent = &quot;Le montant minimum est de 10 USDT.&quot;;
     return;
   }
 
   if (!wallet || !network) {
-    message.textContent = "Remplis tous les champs.";
+    message.textContent = &quot;Remplis tous les champs.&quot;;
     return;
   }
 
-  const button = event.target.querySelector("button[type='submit']");
+  const button = event.target.querySelector(&quot;button[type=&#x27;submit&#x27;]&quot;);
   button.disabled = true;
-  button.textContent = "Envoi...";
+  button.textContent = &quot;Envoi...&quot;;
 
   try {
-    const { error } = await client.rpc("request_withdrawal", {
+    const { error } = await client.rpc(&quot;request_withdrawal&quot;, {
       p_amount: amount,
       p_wallet_address: wallet,
       p_network: network
@@ -847,15 +867,15 @@ async function submitWithdrawal(event) {
 
     if (error) throw error;
 
-    message.textContent = "Ta demande a été envoyée.";
+    message.textContent = &quot;Ta demande a été envoyée.&quot;;
     await showWithdrawals();
 
   } catch (error) {
-    console.error("Erreur demande retrait :", error);
-    message.textContent = error.message || "Impossible d'envoyer la demande.";
+    console.error(&quot;Erreur demande retrait :&quot;, error);
+    message.textContent = error.message || &quot;Impossible d&#x27;envoyer la demande.&quot;;
 
     button.disabled = false;
-    button.textContent = "Envoyer ma demande";
+    button.textContent = &quot;Envoyer ma demande&quot;;
   }
 }
 
@@ -864,99 +884,99 @@ async function submitWithdrawal(event) {
    ===================================================== */
 
 async function showReferrals() {
-  showPageMessage("Chargement de ton espace de parrainage...");
+  showPageMessage(&quot;Chargement de ton espace de parrainage...&quot;);
 
   try {
     const { data: profile, error: profileError } = await client
-      .from("profiles")
-      .select("referral_code")
-      .eq("id", currentUser.id)
+      .from(&quot;profiles&quot;)
+      .select(&quot;referral_code&quot;)
+      .eq(&quot;id&quot;, currentUser.id)
       .maybeSingle();
 
     if (profileError) throw profileError;
     if (!profile || !profile.referral_code) {
-      throw new Error("Ton code de parrainage n'est pas encore disponible. Vérifie que la colonne referral_code existe dans profiles.");
+      throw new Error(&quot;Ton code de parrainage n&#x27;est pas encore disponible. Vérifie que la colonne referral_code existe dans profiles.&quot;);
     }
 
     const referralUrl = new URL(window.location.href);
-    referralUrl.search = "";
-    referralUrl.hash = "";
-    referralUrl.searchParams.set("ref", profile.referral_code);
+    referralUrl.search = &quot;&quot;;
+    referralUrl.hash = &quot;&quot;;
+    referralUrl.searchParams.set(&quot;ref&quot;, profile.referral_code);
 
     const { data: referrals, error: referralsError } = await client
-      .from("referrals")
-      .select("id, reward_usdt, reward_paid, created_at")
-      .eq("referrer_id", currentUser.id)
-      .order("created_at", { ascending: false });
+      .from(&quot;referrals&quot;)
+      .select(&quot;id, reward_usdt, reward_paid, created_at&quot;)
+      .eq(&quot;referrer_id&quot;, currentUser.id)
+      .order(&quot;created_at&quot;, { ascending: false });
 
     if (referralsError) throw referralsError;
 
     const rows = referrals || [];
-    const paid = rows.filter(item => item.reward_paid === true);
-    const pending = rows.filter(item => item.reward_paid !== true);
-    const totalPaid = paid.reduce((sum, item) => sum + Number(item.reward_usdt || 0), 0);
+    const paid = rows.filter(item =&gt; item.reward_paid === true);
+    const pending = rows.filter(item =&gt; item.reward_paid !== true);
+    const totalPaid = paid.reduce((sum, item) =&gt; sum + Number(item.reward_usdt || 0), 0);
 
-    let table = "";
+    let table = &quot;&quot;;
     if (rows.length) {
       table = `
-        <div style="overflow-x:auto;margin-top:20px">
-          <table>
-            <thead><tr><th>Date</th><th>Récompense</th><th>Statut</th></tr></thead>
-            <tbody>
-              ${rows.map(item => `
-                <tr>
-                  <td>${escapeHTML(new Date(item.created_at).toLocaleDateString("fr-FR"))}</td>
-                  <td>${escapeHTML(formatUSDT(item.reward_usdt))}</td>
-                  <td>${item.reward_paid === true ? "Payée" : "En attente de validation"}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>`;
+        &lt;div style=&quot;overflow-x:auto;margin-top:20px&quot;&gt;
+          &lt;table&gt;
+            &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Date&lt;/th&gt;&lt;th&gt;Récompense&lt;/th&gt;&lt;th&gt;Statut&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+            &lt;tbody&gt;
+              ${rows.map(item =&gt; `
+                &lt;tr&gt;
+                  &lt;td&gt;${escapeHTML(new Date(item.created_at).toLocaleDateString(&quot;fr-FR&quot;))}&lt;/td&gt;
+                  &lt;td&gt;${escapeHTML(formatUSDT(item.reward_usdt))}&lt;/td&gt;
+                  &lt;td&gt;${item.reward_paid === true ? &quot;Payée&quot; : &quot;En attente de validation&quot;}&lt;/td&gt;
+                &lt;/tr&gt;
+              `).join(&quot;&quot;)}
+            &lt;/tbody&gt;
+          &lt;/table&gt;
+        &lt;/div&gt;`;
     } else {
-      table = "<p>Tu n'as pas encore de filleul enregistré.</p>";
+      table = &quot;&lt;p&gt;Tu n&#x27;as pas encore de filleul enregistré.&lt;/p&gt;&quot;;
     }
 
     pagecontent.innerHTML = `
-      <h2>Parrainer un ami</h2>
-      <p>Partage ton lien personnel. Ton ami doit s'inscrire avec ce lien et réaliser une mission partenaire validée.</p>
-      <div class="quick-item" style="margin-top:18px">
-        <strong>Ta récompense potentielle</strong>
-        <span>0,20 USDT par filleul admissible</span>
-        <p style="font-size:12px;margin-bottom:0">La récompense n'est due qu'après validation de l'activité et confirmation du revenu partenaire. Les clics et les inscriptions seuls ne sont pas rémunérés.</p>
-      </div>
-      <label for="myReferralLink" style="display:block;margin:20px 0 8px">Ton lien de parrainage</label>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <input id="myReferralLink" type="text" readonly value="${escapeHTML(referralUrl.href)}" style="flex:1;min-width:220px">
-        <button type="button" id="copyReferralLink" class="btn primary">Copier le lien</button>
-      </div>
-      <p id="referralMessage" class="muted" aria-live="polite"></p>
-      <div class="stats-grid" style="margin-top:22px">
-        <article class="article"><p class="muted">Filleuls enregistrés</p><h2>${rows.length}</h2></article>
-        <article class="article"><p class="muted">Récompenses en attente</p><h2>${pending.length}</h2></article>
-        <article class="article"><p class="muted">Récompenses payées</p><h2>${escapeHTML(formatUSDT(totalPaid))}</h2></article>
-      </div>
-      <h3>Historique du parrainage</h3>
+      &lt;h2&gt;Parrainer un ami&lt;/h2&gt;
+      &lt;p&gt;Partage ton lien personnel. Ton ami doit s&#x27;inscrire avec ce lien et réaliser une mission partenaire validée.&lt;/p&gt;
+      &lt;div class=&quot;quick-item&quot; style=&quot;margin-top:18px&quot;&gt;
+        &lt;strong&gt;Ta récompense potentielle&lt;/strong&gt;
+        &lt;span&gt;0,20 USDT par filleul admissible&lt;/span&gt;
+        &lt;p style=&quot;font-size:12px;margin-bottom:0&quot;&gt;La récompense n&#x27;est due qu&#x27;après validation de l&#x27;activité et confirmation du revenu partenaire. Les clics et les inscriptions seuls ne sont pas rémunérés.&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;label for=&quot;myReferralLink&quot; style=&quot;display:block;margin:20px 0 8px&quot;&gt;Ton lien de parrainage&lt;/label&gt;
+      &lt;div style=&quot;display:flex;gap:10px;flex-wrap:wrap&quot;&gt;
+        &lt;input id=&quot;myReferralLink&quot; type=&quot;text&quot; readonly value=&quot;${escapeHTML(referralUrl.href)}&quot; style=&quot;flex:1;min-width:220px&quot;&gt;
+        &lt;button type=&quot;button&quot; id=&quot;copyReferralLink&quot; class=&quot;btn primary&quot;&gt;Copier le lien&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;p id=&quot;referralMessage&quot; class=&quot;muted&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
+      &lt;div class=&quot;stats-grid&quot; style=&quot;margin-top:22px&quot;&gt;
+        &lt;article class=&quot;article&quot;&gt;&lt;p class=&quot;muted&quot;&gt;Filleuls enregistrés&lt;/p&gt;&lt;h2&gt;${rows.length}&lt;/h2&gt;&lt;/article&gt;
+        &lt;article class=&quot;article&quot;&gt;&lt;p class=&quot;muted&quot;&gt;Récompenses en attente&lt;/p&gt;&lt;h2&gt;${pending.length}&lt;/h2&gt;&lt;/article&gt;
+        &lt;article class=&quot;article&quot;&gt;&lt;p class=&quot;muted&quot;&gt;Récompenses payées&lt;/p&gt;&lt;h2&gt;${escapeHTML(formatUSDT(totalPaid))}&lt;/h2&gt;&lt;/article&gt;
+      &lt;/div&gt;
+      &lt;h3&gt;Historique du parrainage&lt;/h3&gt;
       ${table}
     `;
 
-    document.getElementById("copyReferralLink")?.addEventListener("click", async function () {
-      const field = document.getElementById("myReferralLink");
-      const status = document.getElementById("referralMessage");
+    document.getElementById(&quot;copyReferralLink&quot;)?.addEventListener(&quot;click&quot;, async function () {
+      const field = document.getElementById(&quot;myReferralLink&quot;);
+      const status = document.getElementById(&quot;referralMessage&quot;);
       try {
         await navigator.clipboard.writeText(field.value);
-        status.textContent = "Lien copié. Tu peux le partager à tes amis.";
+        status.textContent = &quot;Lien copié. Tu peux le partager à tes amis.&quot;;
       } catch (_) {
         field.focus();
         field.select();
-        status.textContent = "Sélectionne le lien puis copie-le avec Ctrl+C.";
+        status.textContent = &quot;Sélectionne le lien puis copie-le avec Ctrl+C.&quot;;
       }
     });
 
     if (window.lucide) window.lucide.createIcons();
   } catch (error) {
-    console.error("Erreur parrainage :", error);
-    showPageMessage("Impossible de charger le parrainage : " + (error.message || "erreur inconnue"));
+    console.error(&quot;Erreur parrainage :&quot;, error);
+    showPageMessage(&quot;Impossible de charger le parrainage : &quot; + (error.message || &quot;erreur inconnue&quot;));
   }
 }
 
@@ -965,38 +985,38 @@ async function showReferrals() {
    ===================================================== */
 
 async function showProfile() {
-  showPageMessage("Chargement de ton profil...");
+  showPageMessage(&quot;Chargement de ton profil...&quot;);
 
   try {
     const profile = await loadProfile();
 
     pagecontent.innerHTML = `
-      <h2>Mon profil</h2>
+      &lt;h2&gt;Mon profil&lt;/h2&gt;
 
-      <div class="quick-item">
-        <strong>Adresse e-mail</strong>
-        <span>${escapeHTML(currentUser.email)}</span>
-      </div>
+      &lt;div class=&quot;quick-item&quot;&gt;
+        &lt;strong&gt;Adresse e-mail&lt;/strong&gt;
+        &lt;span&gt;${escapeHTML(currentUser.email)}&lt;/span&gt;
+      &lt;/div&gt;
 
-      <div class="quick-item" style="margin-top:12px">
-        <strong>Nom complet</strong>
-        <span>${escapeHTML(profile?.full_name || "Non renseigné")}</span>
-      </div>
+      &lt;div class=&quot;quick-item&quot; style=&quot;margin-top:12px&quot;&gt;
+        &lt;strong&gt;Nom complet&lt;/strong&gt;
+        &lt;span&gt;${escapeHTML(profile?.full_name || &quot;Non renseigné&quot;)}&lt;/span&gt;
+      &lt;/div&gt;
 
-      <div class="quick-item" style="margin-top:12px">
-        <strong>Points</strong>
-        <span>${escapeHTML(profile?.points_balance ?? 0)}</span>
-      </div>
+      &lt;div class=&quot;quick-item&quot; style=&quot;margin-top:12px&quot;&gt;
+        &lt;strong&gt;Points&lt;/strong&gt;
+        &lt;span&gt;${escapeHTML(profile?.points_balance ?? 0)}&lt;/span&gt;
+      &lt;/div&gt;
 
-      <p style="margin-top:20px">
+      &lt;p style=&quot;margin-top:20px&quot;&gt;
         Ton compte PICOTEARN est personnel.
         Ne partage jamais ton mot de passe.
-      </p>
+      &lt;/p&gt;
     `;
 
   } catch (error) {
-    console.error("Erreur profil :", error);
-    showPageMessage("Impossible de charger ton profil.");
+    console.error(&quot;Erreur profil :&quot;, error);
+    showPageMessage(&quot;Impossible de charger ton profil.&quot;);
   }
 }
 
@@ -1006,84 +1026,84 @@ async function showProfile() {
 
 async function showAdminWithdrawals() {
   if (!isAdmin()) {
-    showPageMessage("Accès réservé à l'administrateur.");
+    showPageMessage(&quot;Accès réservé à l&#x27;administrateur.&quot;);
     return;
   }
 
-  showPageMessage("Chargement des demandes...");
+  showPageMessage(&quot;Chargement des demandes...&quot;);
 
   try {
     const { data, error } = await client
-      .from("withdrawal_requests")
-      .select("*")
-      .order("created_at", { ascending: false });
+      .from(&quot;withdrawal_requests&quot;)
+      .select(&quot;*&quot;)
+      .order(&quot;created_at&quot;, { ascending: false });
 
     if (error) throw error;
 
     let html = `
-      <h2>Administration des retraits</h2>
+      &lt;h2&gt;Administration des retraits&lt;/h2&gt;
     `;
 
     if (!data || data.length === 0) {
-      html += "<p>Aucune demande.</p>";
+      html += &quot;&lt;p&gt;Aucune demande.&lt;/p&gt;&quot;;
     } else {
       data.forEach(function (item) {
         html += `
-          <div class="quick-item" style="margin-top:12px">
-            <strong>${escapeHTML(item.amount_usdt)} USDT</strong>
-            <p>Utilisateur : ${escapeHTML(item.user_id)}</p>
-            <p>Adresse : ${escapeHTML(item.wallet_address || "")}</p>
-            <p>Réseau : ${escapeHTML(item.network || "")}</p>
-            <p>Statut : ${escapeHTML(item.status || "")}</p>
+          &lt;div class=&quot;quick-item&quot; style=&quot;margin-top:12px&quot;&gt;
+            &lt;strong&gt;${escapeHTML(item.amount_usdt)} USDT&lt;/strong&gt;
+            &lt;p&gt;Utilisateur : ${escapeHTML(item.user_id)}&lt;/p&gt;
+            &lt;p&gt;Adresse : ${escapeHTML(item.wallet_address || &quot;&quot;)}&lt;/p&gt;
+            &lt;p&gt;Réseau : ${escapeHTML(item.network || &quot;&quot;)}&lt;/p&gt;
+            &lt;p&gt;Statut : ${escapeHTML(item.status || &quot;&quot;)}&lt;/p&gt;
 
-            <select id="status-${escapeHTML(item.id)}">
-              <option value="pending">En attente</option>
-              <option value="approved">Approuvé</option>
-              <option value="rejected">Refusé</option>
-            </select>
+            &lt;select id=&quot;status-${escapeHTML(item.id)}&quot;&gt;
+              &lt;option value=&quot;pending&quot;&gt;En attente&lt;/option&gt;
+              &lt;option value=&quot;approved&quot;&gt;Approuvé&lt;/option&gt;
+              &lt;option value=&quot;rejected&quot;&gt;Refusé&lt;/option&gt;
+            &lt;/select&gt;
 
-            <button type="button"
-              data-save-withdrawal="${escapeHTML(item.id)}">
+            &lt;button type=&quot;button&quot;
+              data-save-withdrawal=&quot;${escapeHTML(item.id)}&quot;&gt;
               Enregistrer
-            </button>
-          </div>
+            &lt;/button&gt;
+          &lt;/div&gt;
         `;
       });
     }
 
     pagecontent.innerHTML = html;
 
-    document.querySelectorAll("[data-save-withdrawal]")
+    document.querySelectorAll(&quot;[data-save-withdrawal]&quot;)
       .forEach(function (button) {
-        button.addEventListener("click", function () {
+        button.addEventListener(&quot;click&quot;, function () {
           saveAdminWithdrawal(button.dataset.saveWithdrawal);
         });
       });
 
   } catch (error) {
-    console.error("Erreur administration :", error);
-    showPageMessage("Impossible de charger les demandes.");
+    console.error(&quot;Erreur administration :&quot;, error);
+    showPageMessage(&quot;Impossible de charger les demandes.&quot;);
   }
 }
 
 async function saveAdminWithdrawal(id) {
   if (!isAdmin()) return;
 
-  const select = document.getElementById("status-" + id);
+  const select = document.getElementById(&quot;status-&quot; + id);
 
   if (!select) return;
 
   const { error } = await client
-    .from("withdrawal_requests")
+    .from(&quot;withdrawal_requests&quot;)
     .update({ status: select.value })
-    .eq("id", id);
+    .eq(&quot;id&quot;, id);
 
   if (error) {
-    alert("Erreur : " + error.message);
+    alert(&quot;Erreur : &quot; + error.message);
     return;
   }
 
-  alert("Statut mis à jour.");
+  alert(&quot;Statut mis à jour.&quot;);
   await showAdminWithdrawals();
 }
 
@@ -1098,35 +1118,35 @@ async function auth(mode) {
   const password = passwordInput.value;
 
   if (!email || !password) {
-    showMessage("Entre ton adresse e-mail et ton mot de passe.", true);
+    showMessage(&quot;Entre ton adresse e-mail et ton mot de passe.&quot;, true);
     return;
   }
 
   busy = true;
 
-  const loginButton = document.getElementById("login");
-  const signupButton = document.getElementById("signup");
+  const loginButton = document.getElementById(&quot;login&quot;);
+  const signupButton = document.getElementById(&quot;signup&quot;);
 
   if (loginButton) loginButton.disabled = true;
   if (signupButton) signupButton.disabled = true;
 
   showMessage(
-    mode === "login"
-      ? "Connexion en cours..."
-      : "Création du compte en cours..."
+    mode === &quot;login&quot;
+      ? &quot;Connexion en cours...&quot;
+      : &quot;Création du compte en cours...&quot;
   );
 
   try {
     let result;
 
-    if (mode === "login") {
+    if (mode === &quot;login&quot;) {
       result = await client.auth.signInWithPassword({
         email: email,
         password: password
       });
     } else {
       const params = new URLSearchParams(window.location.search);
-      const referralCode = (params.get("ref") || "").trim().toLowerCase();
+      const referralCode = (params.get(&quot;ref&quot;) || &quot;&quot;).trim().toLowerCase();
       const signUpOptions = referralCode
         ? { data: { referral_code: referralCode } }
         : {};
@@ -1140,18 +1160,18 @@ async function auth(mode) {
 
     if (result.error) throw result.error;
 
-    if (mode === "signup" && !result.data.session) {
+    if (mode === &quot;signup&quot; &amp;&amp; !result.data.session) {
       showMessage(
-        "Compte créé. Vérifie ta boîte e-mail pour confirmer ton inscription."
+        &quot;Compte créé. Vérifie ta boîte e-mail pour confirmer ton inscription.&quot;
       );
     } else if (result.data.user) {
-      showMessage("Connexion réussie.");
+      showMessage(&quot;Connexion réussie.&quot;);
       await showDashboard(result.data.user);
     }
 
   } catch (error) {
-    console.error("Erreur authentification :", error);
-    showMessage(error.message || "Une erreur est survenue.", true);
+    console.error(&quot;Erreur authentification :&quot;, error);
+    showMessage(error.message || &quot;Une erreur est survenue.&quot;, true);
 
   } finally {
     busy = false;
@@ -1171,8 +1191,8 @@ async function logout() {
   const { error } = await client.auth.signOut();
 
   if (error) {
-    console.error("Erreur déconnexion :", error);
-    alert("Impossible de se déconnecter : " + error.message);
+    console.error(&quot;Erreur déconnexion :&quot;, error);
+    alert(&quot;Impossible de se déconnecter : &quot; + error.message);
     return;
   }
 
@@ -1183,22 +1203,22 @@ async function logout() {
    ÉVÉNEMENTS
    ===================================================== */
 
-document.getElementById("login")
-  ?.addEventListener("click", function () {
-    auth("login");
+document.getElementById(&quot;login&quot;)
+  ?.addEventListener(&quot;click&quot;, function () {
+    auth(&quot;login&quot;);
   });
 
-document.getElementById("signup")
-  ?.addEventListener("click", function () {
-    auth("signup");
+document.getElementById(&quot;signup&quot;)
+  ?.addEventListener(&quot;click&quot;, function () {
+    auth(&quot;signup&quot;);
   });
 
-document.getElementById("logout")
-  ?.addEventListener("click", logout);
+document.getElementById(&quot;logout&quot;)
+  ?.addEventListener(&quot;click&quot;, logout);
 
-document.querySelectorAll("[data-page]")
+document.querySelectorAll(&quot;[data-page]&quot;)
   .forEach(function (button) {
-    button.addEventListener("click", function () {
+    button.addEventListener(&quot;click&quot;, function () {
       displayPage(button.dataset.page);
     });
   });
@@ -1215,27 +1235,37 @@ async function initializeApp() {
 
     if (error) throw error;
 
-    if (data.session && data.session.user) {
+    if (data.session &amp;&amp; data.session.user) {
       await showDashboard(data.session.user);
     } else {
       showLogin();
     }
 
   } catch (error) {
-    console.error("Erreur session :", error);
+    console.error(&quot;Erreur session :&quot;, error);
     showLogin();
-    showMessage("Impossible de vérifier la session : " + error.message, true);
+    showMessage(&quot;Impossible de vérifier la session : &quot; + error.message, true);
   }
 }
 
 if (client) {
   client.auth.onAuthStateChange(function (event, session) {
-    if (event === "SIGNED_OUT") {
+    if (event === &quot;SIGNED_OUT&quot;) {
       showLogin();
-    } else if (event === "SIGNED_IN" && session?.user) {
+    } else if (event === &quot;SIGNED_IN&quot; &amp;&amp; session?.user) {
       showDashboard(session.user);
     }
   });
 
   initializeApp();
 }
+</textarea>
+<p id="status" aria-live="polite"></p>
+<script>
+document.getElementById('copy').addEventListener('click',async()=>{
+ const area=document.getElementById('code');
+ try{await navigator.clipboard.writeText(area.value);document.getElementById('status').textContent='Code copié. Tu peux le coller dans missions.js.';}
+ catch(e){area.focus();area.select();document.execCommand('copy');document.getElementById('status').textContent='Sélection effectuée. Utilise Ctrl+C si nécessaire.';}
+});
+</script>
+</main></body></html>
