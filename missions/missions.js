@@ -1,74 +1,3 @@
-<!doctype html>
-<html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PICOTEARN — Espace membre</title>
-  <style>
-    :root{color-scheme:dark;--bg:#06101f;--panel:#102238;--line:rgba(69,170,255,.2);--text:#f4f8ff;--muted:#9aafc4;--blue:#16b8e5;--green:#36d69a}
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
-    .wrap{width:min(1100px,94%);margin:32px auto}
-    .brand{font-size:25px;font-weight:800;color:#45c8ff;margin-bottom:20px}
-    .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
-    .hidden{display:none!important}
-    input,select,button{font:inherit;border-radius:9px;padding:12px;border:1px solid var(--line);background:#0b192c;color:var(--text);max-width:100%}
-    input{width:100%;margin:6px 0 14px}
-    button{cursor:pointer;background:#087fbd;border:0;font-weight:700;margin:5px 5px 5px 0}
-    button.secondary{background:#18334e;border:1px solid var(--line)}
-    button:disabled{opacity:.6;cursor:wait}
-    nav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
-    nav button{background:#142943}
-    h1,h2,h3{line-height:1.25}
-    p{color:var(--muted);line-height:1.55}
-    table{border-collapse:collapse;width:100%;margin-top:12px}
-    th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-    .quick-item,.article{background:#0b192c;border:1px solid var(--line);border-radius:12px;padding:16px;margin:12px 0}
-    .notice{padding:14px;border:1px solid var(--line);border-radius:10px;margin-top:18px;color:var(--muted)}
-    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-    .muted{color:var(--muted)}
-    #authmsg{min-height:22px;color:#45c8ff}
-    @media(max-width:600px){.wrap{width:94%;margin:18px auto}.panel{padding:16px}nav button{flex:1 1 42%}}
-  </style>
-</head>
-<body>
-  <main class="wrap">
-    <div class="brand">PICOTEARN</div>
-
-    <section id="authview" class="panel">
-      <h1>Espace membre</h1>
-      <p>Connecte-toi ou crée ton compte PICOTEARN.</p>
-      <label for="email">Adresse e-mail</label>
-      <input id="email" type="email" autocomplete="email" placeholder="ton@email.com">
-      <label for="password">Mot de passe</label>
-      <input id="password" type="password" autocomplete="current-password" placeholder="Mot de passe">
-      <button id="login" type="button">Se connecter</button>
-      <button id="signup" class="secondary" type="button">Créer un compte</button>
-      <p id="authmsg" aria-live="polite"></p>
-    </section>
-
-    <section id="dashboard" class="hidden">
-      <div class="panel">
-        <div>Connecté : <strong id="memberemail"></strong></div>
-        <nav aria-label="Navigation membre">
-          <button type="button" data-page="home">Accueil</button>
-          <button type="button" data-page="missions">Missions</button>
-          <button type="button" data-page="submissions">Mes preuves</button>
-          <button type="button" data-page="rewards">Récompenses</button>
-          <button type="button" data-page="withdrawals">Retraits</button>
-          <button type="button" data-page="referrals">Parrainage</button>
-          <button type="button" data-page="profile">Profil</button>
-          <button type="button" id="logout" class="secondary">Déconnexion</button>
-        </nav>
-      </div>
-      <section id="pagecontent" class="panel" aria-live="polite"></section>
-    </section>
-  </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script>
-
 /* =====================================================
    PICOTEARN — ESPACE MEMBRE
    Version premium — Tableau de bord
@@ -168,6 +97,7 @@ function requireClient() {
 
 function showLogin() {
   currentUser = null;
+  updateAdminMenu();
 
   if (authview) authview.classList.remove("hidden");
   if (dashboard) dashboard.classList.add("hidden");
@@ -176,10 +106,18 @@ function showLogin() {
   showMessage("");
 }
 
+function updateAdminMenu() {
+  const adminButton = document.getElementById("adminMenuButton");
+  if (adminButton) {
+    adminButton.style.display = isAdmin() ? "inline-flex" : "none";
+  }
+}
+
 async function showDashboard(user) {
   if (!user) return;
 
   currentUser = user;
+  updateAdminMenu();
 
   if (authview) authview.classList.add("hidden");
   if (dashboard) dashboard.classList.remove("hidden");
@@ -301,7 +239,247 @@ async function displayPage(page) {
     showPageMessage("Cette page n'est pas disponible.");
   }
 }
+/* =====================================================
+   PICOTEARN — ESPACE MEMBRE
+   Version premium — Tableau de bord
+   ===================================================== */
 
+const SUPABASE_URL = "https://rmhzkdnoxqnmfqridjhv.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_taxagg_7BOYazYoKezutUw_QexhPd3F";
+
+// Éléments HTML
+const msg = document.getElementById("authmsg");
+const authview = document.getElementById("authview");
+const dashboard = document.getElementById("dashboard");
+const memberemail = document.getElementById("memberemail");
+const pagecontent = document.getElementById("pagecontent");
+
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+
+let client = null;
+let currentUser = null;
+let openingOfferwall = false;
+let busy = false;
+
+/* =====================================================
+   INITIALISATION SUPABASE
+   ===================================================== */
+
+if (!window.supabase) {
+  showMessage("Erreur : Supabase ne se charge pas. Vérifie ta connexion Internet.", true);
+} else {
+  client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY,
+    {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    }
+  );
+}
+
+/* =====================================================
+   OUTILS
+   ===================================================== */
+
+function formatUSDT(value) {
+  const number = Number(value || 0);
+
+  return number.toLocaleString("en-US", {
+    minimumFractionDigits: 6,
+    maximumFractionDigits: 6
+  }) + " USDT";
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, function (character) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    }[character];
+  });
+}
+
+function showMessage(message, isError = false) {
+  if (!msg) return;
+
+  msg.textContent = message;
+  msg.style.color = isError ? "#ff8585" : "#45d5ff";
+}
+
+function showPageMessage(message) {
+  if (pagecontent) {
+    pagecontent.innerHTML =
+      `<p>${escapeHTML(message)}</p>`;
+  }
+}
+
+function requireClient() {
+  if (!client) {
+    showMessage("Supabase n'est pas disponible.", true);
+    return false;
+  }
+
+  return true;
+}
+
+/* =====================================================
+   AFFICHAGE CONNEXION / TABLEAU DE BORD
+   ===================================================== */
+
+function showLogin() {
+  currentUser = null;
+  updateAdminMenu();
+
+  if (authview) authview.classList.remove("hidden");
+  if (dashboard) dashboard.classList.add("hidden");
+  if (memberemail) memberemail.textContent = "";
+
+  showMessage("");
+}
+
+function updateAdminMenu() {
+  const adminButton = document.getElementById("adminMenuButton");
+  if (adminButton) {
+    adminButton.style.display = isAdmin() ? "inline-flex" : "none";
+  }
+}
+
+async function showDashboard(user) {
+  if (!user) return;
+
+  currentUser = user;
+  updateAdminMenu();
+
+  if (authview) authview.classList.add("hidden");
+  if (dashboard) dashboard.classList.remove("hidden");
+  if (memberemail) memberemail.textContent = user.email || "";
+
+  await displayPage("home");
+}
+
+/* =====================================================
+   SOLDE CONFIRMÉ
+   ===================================================== */
+
+async function loadBalance() {
+  if (!currentUser) return 0;
+
+  const balanceElement =
+    document.getElementById("confirmedBalance");
+
+  const messageElement =
+    document.getElementById("confirmedMessage");
+
+  try {
+    const { data, error } = await client
+      .from("ledger")
+      .select("amount_usdt")
+      .eq("user_id", currentUser.id);
+
+    if (error) throw error;
+
+    const total = (data || []).reduce(function (sum, item) {
+      return sum + Number(item.amount_usdt || 0);
+    }, 0);
+
+    if (balanceElement) {
+      balanceElement.textContent = formatUSDT(total);
+    }
+
+    if (messageElement) {
+      messageElement.textContent = "Tes gains confirmés";
+    }
+
+    return total;
+
+  } catch (error) {
+    console.error("Erreur solde :", error);
+
+    if (messageElement) {
+      messageElement.textContent = "Impossible de charger le solde.";
+    }
+
+    return 0;
+  }
+}
+
+/* =====================================================
+   PROFIL
+   ===================================================== */
+
+async function loadProfile() {
+  if (!currentUser) return null;
+
+  const { data, error } = await client
+    .from("profiles")
+    .select("full_name, points_balance")
+    .eq("id", currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Erreur profil :", error);
+    return null;
+  }
+
+  return data;
+}
+
+/* =====================================================
+   VÉRIFICATION ADMINISTRATEUR
+   ===================================================== */
+
+function isAdmin() {
+  return Boolean(
+    currentUser &&
+    currentUser.app_metadata &&
+    currentUser.app_metadata.picotearn_admin === true
+  );
+}
+
+/* =====================================================
+   NAVIGATION
+   ===================================================== */
+
+async function displayPage(page) {
+  if (!currentUser || !pagecontent) return;
+
+  document.querySelectorAll("[data-page]").forEach(function (button) {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === page
+    );
+  });
+
+  if (page === "home") {
+    await showHome();
+  } else if (page === "missions") {
+    await showMissions();
+  } else if (page === "submissions") {
+    await showSubmissions();
+  } else if (page === "rewards") {
+    await showRewards();
+  } else if (page === "withdrawals") {
+    await showWithdrawals();
+  } else if (page === "profile") {
+    await showProfile();
+  } else if (page === "referrals") {
+    await showReferrals();
+  } else if (page === "admin-withdrawals" && isAdmin()) {
+    await showAdminWithdrawals();
+  } else {
+    showPageMessage("Cette page n'est pas disponible.");
+  }
+}
 /* =====================================================
    ACCUEIL — TABLEAU DE BORD PREMIUM
    ===================================================== */
@@ -539,8 +717,7 @@ async function showHome() {
   if (window.lucide) {
     window.lucide.createIcons();
   }
-
-  document.getElementById("homeMissions")
+    document.getElementById("homeMissions")
     ?.addEventListener("click", function () {
       displayPage("missions");
     });
@@ -561,7 +738,7 @@ async function showMissions() {
   try {
     const { data, error } = await client
       .from("missions")
-      .select("id, title, description, category, rewards_usdt, estimated_minutes, is_active")
+      .select("id, title, description, category, reward_usdt, estimated_minutes, is_active")
       .eq("is_active", true)
       .order("created_at", { ascending: false });
 
@@ -590,7 +767,7 @@ async function showMissions() {
 
             <p>
               Récompense :
-              <strong>${escapeHTML(formatUSDT(mission.rewards_usdt))}</strong>
+              <strong>${escapeHTML(formatUSDT(mission.reward_usdt))}</strong>
             </p>
 
             <p>
@@ -780,6 +957,7 @@ async function showRewards() {
 }
 
 /* =====================================================
+/* =====================================================
    RETRAITS
    ===================================================== */
 
@@ -931,112 +1109,11 @@ async function submitWithdrawal(event) {
 }
 
 /* =====================================================
-   PARRAINAGE — LIEN PERSONNEL ET SUIVI
-   ===================================================== */
-
-async function showReferrals() {
-  showPageMessage("Chargement de ton espace de parrainage...");
-
-  try {
-    const { data: profile, error: profileError } = await client
-      .from("profiles")
-      .select("referral_code")
-      .eq("id", currentUser.id)
-      .maybeSingle();
-
-    if (profileError) throw profileError;
-    if (!profile || !profile.referral_code) {
-      throw new Error("Ton code de parrainage n'est pas encore disponible. Vérifie que la colonne referral_code existe dans profiles.");
-    }
-
-    const referralUrl = new URL(window.location.href);
-    referralUrl.search = "";
-    referralUrl.hash = "";
-    referralUrl.searchParams.set("ref", profile.referral_code);
-
-    const { data: referrals, error: referralsError } = await client
-      .from("referrals")
-      .select("id, reward_usdt, reward_paid, created_at")
-      .eq("referrer_id", currentUser.id)
-      .order("created_at", { ascending: false });
-
-    if (referralsError) throw referralsError;
-
-    const rows = referrals || [];
-    const paid = rows.filter(item => item.reward_paid === true);
-    const pending = rows.filter(item => item.reward_paid !== true);
-    const totalPaid = paid.reduce((sum, item) => sum + Number(item.reward_usdt || 0), 0);
-
-    let table = "";
-    if (rows.length) {
-      table = `
-        <div style="overflow-x:auto;margin-top:20px">
-          <table>
-            <thead><tr><th>Date</th><th>Récompense</th><th>Statut</th></tr></thead>
-            <tbody>
-              ${rows.map(item => `
-                <tr>
-                  <td>${escapeHTML(new Date(item.created_at).toLocaleDateString("fr-FR"))}</td>
-                  <td>${escapeHTML(formatUSDT(item.reward_usdt))}</td>
-                  <td>${item.reward_paid === true ? "Payée" : "En attente de validation"}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>`;
-    } else {
-      table = "<p>Tu n'as pas encore de filleul enregistré.</p>";
-    }
-
-    pagecontent.innerHTML = `
-      <h2>Parrainer un ami</h2>
-      <p>Partage ton lien personnel. Ton ami doit s'inscrire avec ce lien et réaliser une mission partenaire validée.</p>
-      <div class="quick-item" style="margin-top:18px">
-        <strong>Ta récompense potentielle</strong>
-        <span>0,20 USDT par filleul admissible</span>
-        <p style="font-size:12px;margin-bottom:0">La récompense n'est due qu'après validation de l'activité et confirmation du revenu partenaire. Les clics et les inscriptions seuls ne sont pas rémunérés.</p>
-      </div>
-      <label for="myReferralLink" style="display:block;margin:20px 0 8px">Ton lien de parrainage</label>
-      <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <input id="myReferralLink" type="text" readonly value="${escapeHTML(referralUrl.href)}" style="flex:1;min-width:220px">
-        <button type="button" id="copyReferralLink" class="btn primary">Copier le lien</button>
-      </div>
-      <p id="referralMessage" class="muted" aria-live="polite"></p>
-      <div class="stats-grid" style="margin-top:22px">
-        <article class="article"><p class="muted">Filleuls enregistrés</p><h2>${rows.length}</h2></article>
-        <article class="article"><p class="muted">Récompenses en attente</p><h2>${pending.length}</h2></article>
-        <article class="article"><p class="muted">Récompenses payées</p><h2>${escapeHTML(formatUSDT(totalPaid))}</h2></article>
-      </div>
-      <h3>Historique du parrainage</h3>
-      ${table}
-    `;
-
-    document.getElementById("copyReferralLink")?.addEventListener("click", async function () {
-      const field = document.getElementById("myReferralLink");
-      const status = document.getElementById("referralMessage");
-      try {
-        await navigator.clipboard.writeText(field.value);
-        status.textContent = "Lien copié. Tu peux le partager à tes amis.";
-      } catch (_) {
-        field.focus();
-        field.select();
-        status.textContent = "Sélectionne le lien puis copie-le avec Ctrl+C.";
-      }
-    });
-
-    if (window.lucide) window.lucide.createIcons();
-  } catch (error) {
-    console.error("Erreur parrainage :", error);
-    showPageMessage("Impossible de charger le parrainage : " + (error.message || "erreur inconnue"));
-  }
-}
-
-/* =====================================================
    PROFIL
    ===================================================== */
 
 async function showProfile() {
-  showPageMessage("Chargement de ton profil...");
+  showPageMessage("Chargement du profil...");
 
   try {
     const profile = await loadProfile();
@@ -1045,24 +1122,15 @@ async function showProfile() {
       <h2>Mon profil</h2>
 
       <div class="quick-item">
-        <strong>Adresse e-mail</strong>
-        <span>${escapeHTML(currentUser.email)}</span>
-      </div>
+        <p><strong>Adresse e-mail</strong></p>
+        <p>${escapeHTML(currentUser.email || "")}</p>
 
-      <div class="quick-item" style="margin-top:12px">
-        <strong>Nom complet</strong>
-        <span>${escapeHTML(profile?.full_name || "Non renseigné")}</span>
-      </div>
+        <p><strong>Nom complet</strong></p>
+        <p>${escapeHTML(profile?.full_name || "Non renseigné")}</p>
 
-      <div class="quick-item" style="margin-top:12px">
-        <strong>Points</strong>
-        <span>${escapeHTML(profile?.points_balance ?? 0)}</span>
+        <p><strong>Points</strong></p>
+        <p>${escapeHTML(profile?.points_balance || 0)}</p>
       </div>
-
-      <p style="margin-top:20px">
-        Ton compte PICOTEARN est personnel.
-        Ne partage jamais ton mot de passe.
-      </p>
     `;
 
   } catch (error) {
@@ -1072,7 +1140,116 @@ async function showProfile() {
 }
 
 /* =====================================================
-   ADMINISTRATEUR — RETRAITS
+   PARRAINAGE — INVITER UN AMI
+   ===================================================== */
+
+async function showReferrals() {
+  showPageMessage("Chargement du parrainage...");
+
+  try {
+    const { data: profile, error: profileError } = await client
+      .from("profiles")
+      .select("referral_code")
+      .eq("id", currentUser.id)
+      .maybeSingle();
+
+    if (profileError) throw profileError;
+
+    const referralCode = profile?.referral_code || "";
+
+    const referralLink = referralCode
+      ? `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(referralCode)}`
+      : "";
+
+    const { data: referrals, error: referralsError } = await client
+      .from("referrals")
+      .select("id, reward_usdt, reward_paid, created_at")
+      .eq("referrer_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (referralsError) {
+      console.warn("Historique parrainage :", referralsError);
+    }
+
+    const list = referrals || [];
+    const paidCount = list.filter(item => item.reward_paid).length;
+    const pendingCount = list.length - paidCount;
+
+    pagecontent.innerHTML = `
+      <h2>Parrainer un ami</h2>
+
+      <p>
+        Invite tes amis à découvrir PICOTEARN.
+      </p>
+
+      <div class="quick-item" style="margin-top:18px">
+        <h3>Ta récompense</h3>
+        <strong style="font-size:25px;color:#36d69a">
+          0,20 USDT
+        </strong>
+
+        <p>
+          La récompense est prévue après inscription de ton ami,
+          réalisation d'au moins une mission partenaire et confirmation
+          de cette mission par la plateforme.
+        </p>
+      </div>
+
+      <div class="quick-item" style="margin-top:18px">
+        <h3>Ton lien personnel</h3>
+
+        ${
+          referralLink
+            ? `
+              <input
+                id="referralLink"
+                type="text"
+                readonly
+                value="${escapeHTML(referralLink)}"
+                style="width:100%;"
+              >
+
+              <button type="button" id="copyReferralLink">
+                Copier mon lien
+              </button>
+            `
+            : `
+              <p>Ton code de parrainage n'est pas encore disponible.</p>
+            `
+        }
+      </div>
+
+      <div class="quick-item" style="margin-top:18px">
+        <h3>Statistiques</h3>
+        <p>Amis parrainés : <strong>${list.length}</strong></p>
+        <p>Récompenses confirmées : <strong>${paidCount}</strong></p>
+        <p>En attente : <strong>${pendingCount}</strong></p>
+      </div>
+    `;
+
+    document.getElementById("copyReferralLink")
+      ?.addEventListener("click", async function () {
+        const input = document.getElementById("referralLink");
+
+        try {
+          await navigator.clipboard.writeText(input.value);
+          alert("Lien de parrainage copié !");
+        } catch (error) {
+          input.select();
+          document.execCommand("copy");
+          alert("Lien de parrainage copié !");
+        }
+      });
+
+  } catch (error) {
+    console.error("Erreur parrainage :", error);
+    showPageMessage("Impossible de charger le parrainage.");
+  }
+}
+
+/* =====================================================
+/* =====================================================
+   ADMIN — DEMANDES DE RETRAIT
    ===================================================== */
 
 async function showAdminWithdrawals() {
@@ -1086,37 +1263,54 @@ async function showAdminWithdrawals() {
   try {
     const { data, error } = await client
       .from("withdrawal_requests")
-      .select("*")
+      .select("id, user_id, amount_usdt, wallet_address, network, status, txid, admin_note, created_at")
       .order("created_at", { ascending: false });
 
     if (error) throw error;
 
-    let html = `
-      <h2>Administration des retraits</h2>
-    `;
+    let html = `<h2>Administration des retraits</h2>`;
 
     if (!data || data.length === 0) {
-      html += "<p>Aucune demande.</p>";
+      html += `<p>Aucune demande de retrait pour le moment.</p>`;
     } else {
       data.forEach(function (item) {
-        html += `
-          <div class="quick-item" style="margin-top:12px">
-            <strong>${escapeHTML(item.amount_usdt)} USDT</strong>
-            <p>Utilisateur : ${escapeHTML(item.user_id)}</p>
-            <p>Adresse : ${escapeHTML(item.wallet_address || "")}</p>
-            <p>Réseau : ${escapeHTML(item.network || "")}</p>
-            <p>Statut : ${escapeHTML(item.status || "")}</p>
+        const currentStatus = item.status || "pending";
+        const isPaid = currentStatus === "paid";
 
-            <select id="status-${escapeHTML(item.id)}">
-              <option value="pending">En attente</option>
-              <option value="approved">Approuvé</option>
-              <option value="rejected">Refusé</option>
+        html += `
+          <div class="quick-item" style="margin-top:14px;padding:18px;">
+            <p><strong>Utilisateur :</strong> ${escapeHTML(item.user_id)}</p>
+            <p><strong>Montant :</strong> ${escapeHTML(formatUSDT(item.amount_usdt))}</p>
+            <p><strong>Adresse :</strong> ${escapeHTML(item.wallet_address || "")}</p>
+            <p><strong>Réseau :</strong> ${escapeHTML(item.network || "")}</p>
+            <p><strong>Date :</strong> ${escapeHTML(item.created_at ? new Date(item.created_at).toLocaleString("fr-FR") : "")}</p>
+            <p><strong>Statut actuel :</strong> ${escapeHTML(currentStatus)}</p>
+            <p><strong>TXID enregistré :</strong> ${escapeHTML(item.txid || "Aucun")}</p>
+
+            <label for="status-${escapeHTML(item.id)}">Nouveau statut</label>
+            <select id="status-${escapeHTML(item.id)}" ${isPaid ? "disabled" : ""}>
+              <option value="pending" ${currentStatus === "pending" ? "selected" : ""}>En attente</option>
+              <option value="approved" ${currentStatus === "approved" ? "selected" : ""}>Approuvé</option>
+              <option value="rejected" ${currentStatus === "rejected" ? "selected" : ""}>Refusé</option>
+              <option value="paid" ${isPaid ? "selected" : ""}>Payé</option>
             </select>
 
-            <button type="button"
-              data-save-withdrawal="${escapeHTML(item.id)}">
-              Enregistrer
-            </button>
+            <p style="margin-top:10px;">
+              <label for="txid-${escapeHTML(item.id)}">TXID de transaction (obligatoire pour « Payé »)</label>
+              <input id="txid-${escapeHTML(item.id)}" type="text"
+                value="${escapeHTML(item.txid || "")}" placeholder="Colle le TXID Binance ici"
+                ${isPaid ? "disabled" : ""} style="width:100%;box-sizing:border-box;">
+            </p>
+
+            <p>
+              <label for="admin-note-${escapeHTML(item.id)}">Note administrateur (facultatif)</label>
+              <textarea id="admin-note-${escapeHTML(item.id)}" rows="2"
+                ${isPaid ? "disabled" : ""} style="width:100%;box-sizing:border-box;">${escapeHTML(item.admin_note || "")}</textarea>
+            </p>
+
+            ${isPaid
+              ? `<p style="color:#36d69a;"><strong>Retrait marqué comme payé. Statut verrouillé.</strong></p>`
+              : `<button type="button" data-withdrawal-id="${escapeHTML(item.id)}" class="saveWithdrawalStatus">Enregistrer</button>`}
           </div>
         `;
       });
@@ -1124,100 +1318,125 @@ async function showAdminWithdrawals() {
 
     pagecontent.innerHTML = html;
 
-    document.querySelectorAll("[data-save-withdrawal]")
-      .forEach(function (button) {
-        button.addEventListener("click", function () {
-          saveAdminWithdrawal(button.dataset.saveWithdrawal);
-        });
+    document.querySelectorAll(".saveWithdrawalStatus").forEach(function (button) {
+      button.addEventListener("click", function () {
+        saveAdminWithdrawal(this.dataset.withdrawalId);
       });
+    });
 
   } catch (error) {
     console.error("Erreur administration :", error);
-    showPageMessage("Impossible de charger les demandes.");
+    showPageMessage("Impossible de charger les demandes. Vérifie les autorisations Supabase.");
   }
 }
 
 async function saveAdminWithdrawal(id) {
-  if (!isAdmin()) return;
-
-  const select = document.getElementById("status-" + id);
-
-  if (!select) return;
-
-  const { error } = await client
-    .from("withdrawal_requests")
-    .update({ status: select.value })
-    .eq("id", id);
-
-  if (error) {
-    alert("Erreur : " + error.message);
+  if (!isAdmin()) {
+    alert("Accès réservé à l'administrateur.");
     return;
   }
 
-  alert("Statut mis à jour.");
-  await showAdminWithdrawals();
+  const select = document.getElementById("status-" + id);
+  const txidInput = document.getElementById("txid-" + id);
+  const noteInput = document.getElementById("admin-note-" + id);
+
+  if (!select || !txidInput) return;
+
+  const status = select.value;
+  const txid = txidInput.value.trim();
+  const adminNote = noteInput ? noteInput.value.trim() : "";
+
+  if (status === "paid" && txid.length < 8) {
+    alert("Ajoute le TXID réel de la transaction avant de marquer le retrait comme payé.");
+    txidInput.focus();
+    return;
+  }
+
+  if (
+    status === "paid" &&
+    !confirm("Confirmer que le transfert USDT a réellement été envoyé et que ce TXID correspond à ce paiement ?")
+  ) {
+    return;
+  }
+
+  try {
+    const { error } = await client
+      .from("withdrawal_requests")
+      .update({
+        status: status,
+        txid: txid || null,
+        admin_note: adminNote || null,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", id);
+
+    if (error) throw error;
+
+    alert("Demande mise à jour.");
+    await showAdminWithdrawals();
+
+  } catch (error) {
+    console.error("Erreur mise à jour retrait :", error);
+    alert("Erreur : " + (error.message || "mise à jour impossible"));
+  }
 }
 
 /* =====================================================
    CONNEXION ET INSCRIPTION
    ===================================================== */
-
-async function auth(mode) {
+async function auth(action) {
   if (!requireClient() || busy) return;
 
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
+  const email = emailInput?.value.trim();
+  const password = passwordInput?.value;
 
   if (!email || !password) {
     showMessage("Entre ton adresse e-mail et ton mot de passe.", true);
     return;
   }
 
+  if (password.length < 6) {
+    showMessage("Le mot de passe doit contenir au moins 6 caractères.", true);
+    return;
+  }
+
   busy = true;
-
-  const loginButton = document.getElementById("login");
-  const signupButton = document.getElementById("signup");
-
-  if (loginButton) loginButton.disabled = true;
-  if (signupButton) signupButton.disabled = true;
-
-  showMessage(
-    mode === "login"
-      ? "Connexion en cours..."
-      : "Création du compte en cours..."
-  );
+  showMessage("Connexion en cours...");
 
   try {
-    let result;
+    if (action === "signup") {
+      const referralCode =
+        new URLSearchParams(window.location.search).get("ref");
 
-    if (mode === "login") {
-      result = await client.auth.signInWithPassword({
+      const { data, error } = await client.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          data: {
+            referral_code: referralCode || null
+          }
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        await showDashboard(data.session.user);
+      } else {
+        showMessage(
+          "Inscription réussie. Vérifie ta boîte e-mail pour confirmer ton compte."
+        );
+      }
+
+    } else {
+      const { data, error } = await client.auth.signInWithPassword({
         email: email,
         password: password
       });
-    } else {
-      const params = new URLSearchParams(window.location.search);
-      const referralCode = (params.get("ref") || "").trim().toLowerCase();
-      const signUpOptions = referralCode
-        ? { data: { referral_code: referralCode } }
-        : {};
 
-      result = await client.auth.signUp({
-        email: email,
-        password: password,
-        options: signUpOptions
-      });
-    }
+      if (error) throw error;
 
-    if (result.error) throw result.error;
-
-    if (mode === "signup" && !result.data.session) {
-      showMessage(
-        "Compte créé. Vérifie ta boîte e-mail pour confirmer ton inscription."
-      );
-    } else if (result.data.user) {
-      showMessage("Connexion réussie.");
-      await showDashboard(result.data.user);
+      await showDashboard(data.user);
     }
 
   } catch (error) {
@@ -1226,9 +1445,6 @@ async function auth(mode) {
 
   } finally {
     busy = false;
-
-    if (loginButton) loginButton.disabled = false;
-    if (signupButton) signupButton.disabled = false;
   }
 }
 
@@ -1243,7 +1459,7 @@ async function logout() {
 
   if (error) {
     console.error("Erreur déconnexion :", error);
-    alert("Impossible de se déconnecter : " + error.message);
+    alert("Impossible de se déconnecter.");
     return;
   }
 
@@ -1251,66 +1467,59 @@ async function logout() {
 }
 
 /* =====================================================
-   ÉVÉNEMENTS
-   ===================================================== */
-
-document.getElementById("login")
-  ?.addEventListener("click", function () {
-    auth("login");
-  });
-
-document.getElementById("signup")
-  ?.addEventListener("click", function () {
-    auth("signup");
-  });
-
-document.getElementById("logout")
-  ?.addEventListener("click", logout);
-
-document.querySelectorAll("[data-page]")
-  .forEach(function (button) {
-    button.addEventListener("click", function () {
-      displayPage(button.dataset.page);
-    });
-  });
-
-/* =====================================================
-   SESSION EXISTANTE
+   INITIALISATION DE L'APPLICATION
    ===================================================== */
 
 async function initializeApp() {
   if (!requireClient()) return;
 
-  try {
-    const { data, error } = await client.auth.getSession();
+  const { data, error } = await client.auth.getSession();
 
-    if (error) throw error;
-
-    if (data.session && data.session.user) {
-      await showDashboard(data.session.user);
-    } else {
-      showLogin();
-    }
-
-  } catch (error) {
+  if (error) {
     console.error("Erreur session :", error);
     showLogin();
-    showMessage("Impossible de vérifier la session : " + error.message, true);
+    return;
   }
-}
 
-if (client) {
+  if (data.session?.user) {
+    await showDashboard(data.session.user);
+  } else {
+    showLogin();
+  }
+
   client.auth.onAuthStateChange(function (event, session) {
     if (event === "SIGNED_OUT") {
       showLogin();
-    } else if (event === "SIGNED_IN" && session?.user) {
-      showDashboard(session.user);
     }
   });
-
-  initializeApp();
 }
 
-  </script>
-</body>
-</html>
+/* =====================================================
+   ÉVÉNEMENTS DE NAVIGATION
+   ===================================================== */
+
+document.querySelectorAll("[data-page]").forEach(function (button) {
+  button.addEventListener("click", function () {
+    displayPage(this.dataset.page);
+  });
+});
+
+document.getElementById("login")?.addEventListener("click", function () {
+  auth("login");
+});
+
+document.getElementById("signup")?.addEventListener("click", function () {
+  auth("signup");
+});
+
+document.getElementById("logout")?.addEventListener("click", logout);
+
+/* =====================================================
+   DÉMARRAGE
+   ===================================================== */
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeApp);
+} else {
+  initializeApp();
+}
