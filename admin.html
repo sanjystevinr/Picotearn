@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PICOTEARN — Administration</title>
+<style>
+body {
+  margin: 0;
+  padding: 25px;
+  background: #071426;
+  color: #edf5ff;
+  font-family: Arial, sans-serif;
+}
+.container {
+  max-width: 1000px;
+  margin: auto;
+}
+h1 { color: #35d49a; }
+.panel {
+  background: #10233b;
+  padding: 20px;
+  border-radius: 14px;
+  margin-top: 20px;
+}
+input, button {
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #29415f;
+  margin: 5px 0;
+}
+input { background: #071426; color: white; }
+button {
+  background: #16b981;
+  color: #071426;
+  font-weight: bold;
+  cursor: pointer;
+}
+.error { color: #ff7777; }
+.success { color: #35d49a; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+td, th {
+  padding: 10px;
+  border-bottom: 1px solid #29415f;
+  text-align: left;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>PICOTEARN — Administration</h1>
+  <div class="panel">
+    <h2>Connexion administrateur</h2>
+    <input id="email" type="email" placeholder="Email administrateur">
+    <br>
+    <input id="password" type="password" placeholder="Mot de passe">
+    <br>
+    <button id="login">Se connecter</button>
+    <p id="message"></p>
+  </div>
+  <div class="panel" id="dashboard" hidden>
+    <h2>Demandes de retrait</h2>
+    <button id="refresh">Actualiser</button>
+    <div id="withdrawals">Chargement...</div>
+    <button id="logout">Déconnexion</button>
+  </div>
+</div>
+</body>
+</html>
