@@ -575,3 +575,27 @@ async function updateConfirmedBalance() {
     }
   }
 }
+/* MISE À JOUR DU SOLDE CONFIRMÉ */
+
+async function updateConfirmedBalance() {
+  const balanceElement = document.getElementById("confirmedBalance");
+  const messageElement = document.getElementById("confirmedMessage");
+
+  if (!balanceElement || !currentUser || !client) return;
+
+  try {
+    const balance = await loadBalance();
+
+    balanceElement.textContent = formatUSDT(balance);
+
+    if (messageElement) {
+      messageElement.textContent = "Votre solde confirmé est à jour.";
+    }
+  } catch (error) {
+    console.error("Erreur affichage solde :", error);
+    balanceElement.textContent = "Indisponible";
+    if (messageElement) {
+      messageElement.textContent = "Erreur de récupération du solde.";
+    }
+  }
+}
