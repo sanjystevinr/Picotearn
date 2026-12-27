@@ -269,6 +269,7 @@ async function showHome() {
 
 /* MISSIONS */
 
+
 async function showMissions() {
   showPageMessage("Chargement des missions...");
 
@@ -281,7 +282,22 @@ async function showMissions() {
 
     if (error) throw error;
 
-    let html = "<h2>Missions disponibles</h2>";
+    let html = `
+      <h2>Missions disponibles</h2>
+
+      <div class="quick-item">
+        <h3>🌐 Offres partenaires</h3>
+        <p>Découvrez les offres et enquêtes proposées par nos partenaires.</p>
+        <button type="button" id="openPartnerOffers">
+          Découvrir les offres partenaires
+        </button>
+        <p id="offerwallMessage"></p>
+      </div>
+
+      <div id="offerwallContainer"></div>
+
+      <h2>Autres missions</h2>
+    `;
 
     if (!data || data.length === 0) {
       html += "<p>Aucune mission disponible pour le moment.</p>";
@@ -302,11 +318,58 @@ async function showMissions() {
 
     pagecontent.innerHTML = html;
 
+    document.getElementById("openPartnerOffers")
+      ?.addEventListener("click", async () => {
+        const button = document.getElementById("openPartnerOffers");
+        const message = document.getElementById("offerwallMessage");
+        const container = document.getElementById("offerwallContainer");
+
+        button.disabled = true;
+        button.textContent = "Chargement des offres...";
+        message.textContent = "Connexion sécurisée à Offerwall.me...";
+
+        try {
+          const { data, error } = await client.functions.invoke(
+            "offerwall-user-signature",
+            { body: {} }
+          );
+
+          if (error) throw error;
+          if (!data || !data.url) {
+            throw new Error(data?.error || "Lien Offerwall indisponible.");
+          }
+
+          const iframe = document.createElement("iframe");
+          iframe.src = data.url;
+          iframe.title = "Offres partenaires PICOTEARN";
+          iframe.style.width = "100%";
+          iframe.style.height = "800px";
+          iframe.style.border = "0";
+          iframe.style.borderRadius = "12px";
+          iframe.setAttribute("allow", "clipboard-read; clipboard-write");
+
+          container.replaceChildren(iframe);
+          message.textContent = "Offres partenaires chargées.";
+
+        } catch (error) {
+          console.error("Erreur Offerwall :", error);
+          message.textContent =
+            "Impossible de charger les offres : " +
+            (error.message || "Erreur serveur");
+        } finally {
+          button.disabled = false;
+          button.textContent = "Ouvrir les offres partenaires";
+        }
+      });
+
   } catch (error) {
     console.error("Erreur missions :", error);
-    showPageMessage("Impossible de charger les missions : " + error.message);
+    showPageMessage(
+      "Impossible de charger les missions : " + error.message
+    );
   }
 }
+
 
 /* RÉCOMPENSES */
 
