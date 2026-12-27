@@ -208,18 +208,56 @@ async function showHome() {
   const balance = await loadBalance();
 
   pagecontent.innerHTML = `
-    <h2>Bienvenue sur PICOTEARN !</h2>
-    <p>Bonjour ${escapeHTML(currentUser.email)}</p>
-    <div class="quick-item">
-      <strong>Solde confirmé</strong>
-      <h2>${escapeHTML(formatUSDT(balance))}</h2>
-    </div>
-    <div class="quick-item">
-      <strong>Retrait minimum</strong>
-      <h2>10 USDT</h2>
-    </div>
-    <button type="button" id="homeMissions">Découvrir les missions</button>
-    <button type="button" id="homeWithdraw">Demander un retrait</button>
+    <section class="pt-dashboard">
+
+      <div class="pt-welcome">
+        <span class="pt-eyebrow">✦ ESPACE MEMBRE</span>
+        <h2>Bienvenue sur PICOTEARN ! 👋</h2>
+        <p>Bonjour ${escapeHTML(currentUser.email)}</p>
+      </div>
+
+      <div class="pt-balance">
+        <div class="pt-card-label">
+          <span>💰</span>
+          <span>SOLDE CONFIRMÉ</span>
+        </div>
+        <h1>${escapeHTML(formatUSDT(balance))}</h1>
+        <p>Votre solde disponible</p>
+        <span class="pt-status">✓ Solde actualisé</span>
+      </div>
+
+      <div class="pt-stats">
+        <div class="pt-stat-card">
+          <span>🎯</span>
+          <p>Retrait minimum</p>
+          <h3>10 USDT</h3>
+        </div>
+
+        <div class="pt-stat-card">
+          <span>🚀</span>
+          <p>Votre espace</p>
+          <h3>Missions</h3>
+        </div>
+      </div>
+
+      <div class="pt-action-card">
+        <h3>Prêt à gagner des récompenses ?</h3>
+        <p>Découvrez les missions disponibles et augmentez votre solde.</p>
+
+        <button type="button" id="homeMissions" class="pt-btn-primary">
+          🎯 Découvrir les missions
+        </button>
+
+        <button type="button" id="homeWithdraw" class="pt-btn-secondary">
+          💳 Demander un retrait
+        </button>
+      </div>
+
+      <div class="pt-footer">
+        PICOTEARN · Votre espace de récompenses
+      </div>
+
+    </section>
   `;
 
   document.getElementById("homeMissions")
