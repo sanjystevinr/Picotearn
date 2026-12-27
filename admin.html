@@ -9,12 +9,15 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:25px;background:#071426;color:#edf5ff;font-family:Arial,sans-serif}
-.container{max-width:1100px;margin:auto}
+.container{max-width:1200px;margin:auto}
 h1{color:#35d49a}
 .panel{background:#10233b;padding:22px;border-radius:14px;margin-top:20px}
 input,button{padding:12px;border-radius:8px;border:1px solid #29415f;margin:6px 0}
 input{display:block;width:100%;background:#071426;color:white}
 button{background:#16b981;color:#071426;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.reject{background:#ef6464}
+.pay{background:#55a8ff}
 table{width:100%;border-collapse:collapse;margin-top:15px}
 th,td{padding:11px;border-bottom:1px solid #29415f;text-align:left}
 .table-wrap{overflow-x:auto}
@@ -53,6 +56,7 @@ th,td{padding:11px;border-bottom:1px solid #29415f;text-align:left}
 <th>Adresse</th>
 <th>Statut</th>
 <th>TXID</th>
+<th>Actions</th>
 </tr>
 </thead>
 <tbody id="withdrawals"></tbody>
@@ -110,6 +114,40 @@ async function checkAdmin() {
   return true;
 }
 
+async function updateWithdrawal(id, status, note = null, txid = null) {
+  const { error } = await client.rpc("admin_update_withdrawal", {
+    p_withdrawal_id: id,
+    p_new_status: status,
+    p_admin_note: note,
+    p_txid: txid
+  });
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  alert("Demande mise à jour avec succès.");
+  await loadWithdrawals();
+}
+
+function addActionButton(cell, label, className, callback) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  if (className) button.className = className;
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      await callback();
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  cell.appendChild(button);
+}
+
 async function loadWithdrawals() {
   listMessage.textContent = "Chargement des demandes...";
   withdrawals.replaceChildren();
@@ -120,8 +158,7 @@ async function loadWithdrawals() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    listMessage.textContent =
-      "Erreur de chargement : " + error.message;
+    listMessage.textContent = "Erreur : " + error.message;
     return;
   }
 
@@ -153,6 +190,41 @@ async function loadWithdrawals() {
       tr.appendChild(td);
     }
 
+    const actionCell = document.createElement("td");
+
+    if (item.status === "pending") {
+      addActionButton(actionCell, "Approuver", "", async () => {
+        if (!confirm("Approuver cette demande de retrait ?")) return;
+        const note = prompt("Note administrative (facultatif) :");
+        if (note === null) return;
+        await updateWithdrawal(item.id, "approved", note);
+      });
+
+      addActionButton(actionCell, "Refuser", "reject", async () => {
+        if (!confirm("Refuser définitivement cette demande ?")) return;
+        const note = prompt("Motif du refus :");
+        if (note === null) return;
+        await updateWithdrawal(item.id, "rejected", note);
+      });
+    } else if (item.status === "approved") {
+      addActionButton(actionCell, "Marquer payé", "pay", async () => {
+        const txid = prompt("Entre le TXID du paiement réellement effectué :");
+        if (txid === null) return;
+
+        if (!txid.trim()) {
+          alert("Le TXID est obligatoire.");
+          return;
+        }
+
+        if (!confirm("Confirmer que le transfert USDT a réellement été effectué ?")) return;
+
+        await updateWithdrawal(item.id, "paid", null, txid.trim());
+      });
+    } else {
+      actionCell.textContent = "Aucune action disponible";
+    }
+
+    tr.appendChild(actionCell);
     withdrawals.appendChild(tr);
   }
 }
