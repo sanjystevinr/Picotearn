@@ -5,70 +5,199 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PICOTEARN — Administration</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body {
-  margin: 0;
-  padding: 25px;
-  background: #071426;
-  color: #edf5ff;
-  font-family: Arial, sans-serif;
-}
-.container {
-  max-width: 1000px;
-  margin: auto;
-}
-h1 { color: #35d49a; }
-.panel {
-  background: #10233b;
-  padding: 20px;
-  border-radius: 14px;
-  margin-top: 20px;
-}
-input, button {
-  padding: 12px;
-  border-radius: 8px;
-  border: 1px solid #29415f;
-  margin: 5px 0;
-}
-input { background: #071426; color: white; }
-button {
-  background: #16b981;
-  color: #071426;
-  font-weight: bold;
-  cursor: pointer;
-}
-.error { color: #ff7777; }
-.success { color: #35d49a; }
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 15px;
-}
-td, th {
-  padding: 10px;
-  border-bottom: 1px solid #29415f;
-  text-align: left;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:25px;background:#071426;color:#edf5ff;font-family:Arial,sans-serif}
+.container{max-width:1100px;margin:auto}
+h1{color:#35d49a}
+.panel{background:#10233b;padding:22px;border-radius:14px;margin-top:20px}
+input,button{padding:12px;border-radius:8px;border:1px solid #29415f;margin:6px 0}
+input{display:block;width:100%;background:#071426;color:white}
+button{background:#16b981;color:#071426;font-weight:bold;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:15px}
+th,td{padding:11px;border-bottom:1px solid #29415f;text-align:left}
+.table-wrap{overflow-x:auto}
+.error{color:#ff7777}
+.success{color:#35d49a}
+.muted{color:#9eb1c9}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>PICOTEARN — Administration</h1>
-  <div class="panel">
-    <h2>Connexion administrateur</h2>
-    <input id="email" type="email" placeholder="Email administrateur">
-    <br>
-    <input id="password" type="password" placeholder="Mot de passe">
-    <br>
-    <button id="login">Se connecter</button>
-    <p id="message"></p>
-  </div>
-  <div class="panel" id="dashboard" hidden>
-    <h2>Demandes de retrait</h2>
-    <button id="refresh">Actualiser</button>
-    <div id="withdrawals">Chargement...</div>
-    <button id="logout">Déconnexion</button>
-  </div>
+<h1>PICOTEARN — Administration</h1>
+
+<div class="panel" id="loginPanel">
+<h2>Connexion administrateur</h2>
+<input id="email" type="email" placeholder="Email administrateur">
+<input id="password" type="password" placeholder="Mot de passe">
+<button id="login">Se connecter</button>
+<p id="message" aria-live="polite"></p>
 </div>
+
+<div class="panel" id="dashboard" hidden>
+<h2>Demandes de retrait</h2>
+<p class="muted" id="adminEmail"></p>
+<button id="refresh">Actualiser</button>
+<button id="logout">Déconnexion</button>
+<p id="listMessage" aria-live="polite"></p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Utilisateur</th>
+<th>Montant</th>
+<th>Réseau</th>
+<th>Adresse</th>
+<th>Statut</th>
+<th>TXID</th>
+</tr>
+</thead>
+<tbody id="withdrawals"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://rmhzkdnoxqnmfqridjhv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_taxagg_7BOYazYoKezutUw_QexhPd3F";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const listMessage = document.getElementById("listMessage");
+const withdrawals = document.getElementById("withdrawals");
+
+function showMessage(text, error = false) {
+  message.textContent = text;
+  message.className = error ? "error" : "success";
+}
+
+async function checkAdmin() {
+  const { data: sessionData, error: sessionError } =
+    await client.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    loginPanel.hidden = false;
+    dashboard.hidden = true;
+    return false;
+  }
+
+  const { data, error } = await client.rpc("is_picotearn_admin");
+
+  if (error || data !== true) {
+    await client.auth.signOut();
+    loginPanel.hidden = false;
+    dashboard.hidden = true;
+    showMessage("Accès refusé : compte administrateur requis.", true);
+    return false;
+  }
+
+  loginPanel.hidden = true;
+  dashboard.hidden = false;
+  document.getElementById("adminEmail").textContent =
+    "Connecté : " + sessionData.session.user.email;
+
+  await loadWithdrawals();
+  return true;
+}
+
+async function loadWithdrawals() {
+  listMessage.textContent = "Chargement des demandes...";
+  withdrawals.replaceChildren();
+
+  const { data, error } = await client
+    .from("withdrawal_requests")
+    .select("id,user_id,amount_usdt,wallet_address,network,status,txid,created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    listMessage.textContent =
+      "Erreur de chargement : " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    listMessage.textContent = "Aucune demande de retrait.";
+    return;
+  }
+
+  listMessage.textContent = data.length + " demande(s) trouvée(s).";
+
+  for (const item of data) {
+    const tr = document.createElement("tr");
+
+    const values = [
+      item.created_at
+        ? new Date(item.created_at).toLocaleString("fr-FR")
+        : "—",
+      item.user_id || "—",
+      Number(item.amount_usdt).toFixed(2) + " USDT",
+      item.network || "—",
+      item.wallet_address || "—",
+      item.status || "—",
+      item.txid || "—"
+    ];
+
+    for (const value of values) {
+      const td = document.createElement("td");
+      td.textContent = String(value);
+      tr.appendChild(td);
+    }
+
+    withdrawals.appendChild(tr);
+  }
+}
+
+document.getElementById("login").addEventListener("click", async () => {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if (!email || !password) {
+    showMessage("Entre ton email et ton mot de passe.", true);
+    return;
+  }
+
+  const button = document.getElementById("login");
+  button.disabled = true;
+  showMessage("Connexion en cours...");
+
+  const { error } = await client.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  button.disabled = false;
+
+  if (error) {
+    showMessage("Erreur de connexion : " + error.message, true);
+    return;
+  }
+
+  await checkAdmin();
+});
+
+document.getElementById("refresh").addEventListener("click", () => {
+  loadWithdrawals();
+});
+
+document.getElementById("logout").addEventListener("click", async () => {
+  await client.auth.signOut();
+  dashboard.hidden = true;
+  loginPanel.hidden = false;
+  withdrawals.replaceChildren();
+  showMessage("Déconnexion effectuée.");
+});
+
+checkAdmin();
+</script>
 </body>
 </html>
