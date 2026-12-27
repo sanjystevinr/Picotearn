@@ -550,3 +550,27 @@ if (client) {
 
   initializeApp();
 }
+/* MISE À JOUR DU SOLDE EN HAUT DE PAGE */
+
+async function updateConfirmedBalance() {
+  const balanceElement = document.getElementById("confirmedBalance");
+  const messageElement = document.getElementById("confirmedMessage");
+
+  if (!balanceElement || !currentUser || !client) return;
+
+  try {
+    const balance = await loadBalance();
+
+    balanceElement.textContent = formatUSDT(balance);
+
+    if (messageElement) {
+      messageElement.textContent = "Votre solde confirmé est à jour.";
+    }
+  } catch (error) {
+    console.error("Erreur affichage solde :", error);
+
+    if (messageElement) {
+      messageElement.textContent = "Impossible de récupérer le solde.";
+    }
+  }
+}
