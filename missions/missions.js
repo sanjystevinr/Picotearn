@@ -1263,18 +1263,3 @@ if (client) {
 
   initializeApp();
 }
-</textarea>
-<script>
-document.getElementById('copy').addEventListener('click', async function(){
- const area=document.getElementById('code');
- try {
-   await navigator.clipboard.writeText(area.value);
-   document.getElementById('status').textContent=' Code copié !';
- } catch(e) {
-   area.focus(); area.select();
-   const ok=document.execCommand('copy');
-   document.getElementById('status').textContent=ok?' Code copié !':' Sélectionne le code puis fais Ctrl+C.';
- }
-});
-</script>
-</main></body></html>
