@@ -116,14 +116,15 @@ async function auth(mode) {
       const referralCode = params.get("ref");
 
       result = await client.auth.signUp({
-        email,
-        password,
-        options: referralCode
-          ? { data: { referral_code: referralCode } }
-          : {}
-      });
-    }
-
+  email,
+  password,
+  options: {
+    emailRedirectTo: "https://sanjystevinr.github.io/Picotearn/espace-membre.html",
+    data: referralCode
+      ? { referral_code: referralCode }
+      : {}
+  }
+});
     if (result.error) throw result.error;
 
     if (mode === "signup" && !result.data.session) {
