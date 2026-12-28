@@ -399,6 +399,71 @@ html += `
   }
 }
 
+async function submitMissionProof(event) {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const missionId = form.dataset.missionId;
+  const proofField = form.querySelector('[name="proof_text"]');
+  const message = form.querySelector(".mission-proof-message");
+  const button = form.querySelector('button[type="submit"]');
+
+  const proof = proofField.value.trim();
+
+  if (!currentUser || !currentUser.id) {
+    message.textContent = "Reconnecte-toi à ton compte.";
+    return;
+  }
+
+  if (proof.length < 10 || proof.length > 1500) {
+    message.textContent =
+      "La preuve doit contenir entre 10 et 1500 caractères.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Envoi de la preuve...";
+
+  try {
+    const { data: existing, error: checkError } = await client
+      .from("submissions")
+      .select("id")
+      .eq("user_id", currentUser.id)
+      .eq("mission_id", missionId)
+      .eq("status", "pending")
+      .limit(1);
+
+    if (checkError) throw checkError;
+
+    if (existing && existing.length > 0) {
+      message.textContent =
+        "Tu as déjà une preuve en attente pour cette mission.";
+      return;
+    }
+
+    const { error } = await client
+      .from("submissions")
+      .insert({
+        mission_id: missionId,
+        user_id: currentUser.id,
+        proof_text: proof,
+        status: "pending"
+      });
+
+    if (error) throw error;
+
+    proofField.value = "";
+
+    message.textContent =
+      "Preuve envoyée avec succès ! En attente de validation.";
+
+  } catch (error) {
+    console.error("Erreur soumission :", error);
+    message.textContent = "Erreur : " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
 
 /* RÉCOMPENSES */
 
