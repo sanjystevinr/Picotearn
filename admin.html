@@ -670,8 +670,12 @@ document.getElementById("login").addEventListener("click", async () => {
   await checkAdmin();
 });
 
-document.getElementById("refresh").addEventListener("click", () => {
-  loadWithdrawals();
+document.getElementById("refresh").addEventListener("click", async () => {
+  await Promise.all([
+    loadWithdrawals(),
+    loadSubmissions(),
+    loadMissions()
+  ]);
 });
 
 document.getElementById("logout").addEventListener("click", async () => {
