@@ -691,6 +691,7 @@ document.getElementById("signup")
 
 document.getElementById("forgotPassword")
   ?.addEventListener("click", async () => {
+
     if (!requireClient()) return;
 
     const email = emailInput?.value.trim();
@@ -698,13 +699,15 @@ document.getElementById("forgotPassword")
 
     if (!email) {
       showMessage("Entre ton adresse e-mail.", true);
+      emailInput?.focus();
       return;
     }
 
     button.disabled = true;
-    showMessage("Envoi du lien de récupération...");
 
     try {
+      showMessage("Envoi du lien de récupération...");
+
       const { error } = await client.auth.resetPasswordForEmail(email, {
         redirectTo:
           "https://sanjystevinr.github.io/Picotearn/reset-password.html"
@@ -713,8 +716,11 @@ document.getElementById("forgotPassword")
       if (error) throw error;
 
       showMessage("Lien envoyé ! Vérifie ta boîte Gmail.");
+
     } catch (error) {
+      console.error("Erreur récupération :", error);
       showMessage(error.message, true);
+
     } finally {
       button.disabled = false;
     }
@@ -722,13 +728,6 @@ document.getElementById("forgotPassword")
 
 document.getElementById("logout")
   ?.addEventListener("click", logout);
-
-document.querySelectorAll("[data-page]")
-  .forEach(button => {
-    button.addEventListener("click", () => {
-      displayPage(button.dataset.page);
-    });
-  });
 
 /* SESSION */
 
