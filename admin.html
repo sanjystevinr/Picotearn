@@ -741,7 +741,8 @@ document.getElementById("refresh").addEventListener("click", async () => {
   await Promise.all([
     loadWithdrawals(),
     loadSubmissions(),
-    loadMissions()
+    loadMissions(),
+    loadMembers()
   ]);
 });
 
