@@ -125,6 +125,7 @@ async function auth(mode) {
       : {}
   }
 });
+}
     if (result.error) throw result.error;
 
     if (mode === "signup" && !result.data.session) {
