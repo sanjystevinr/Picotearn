@@ -305,20 +305,47 @@ async function showMissions() {
       html += "<p>Aucune mission disponible pour le moment.</p>";
     } else {
       data.forEach(mission => {
-        const reward = mission.rewards_usdt ?? mission.reward_usdt ?? 0;
+       const reward = mission.reward_usdt ?? mission.rewards_usdt ?? 0;
 
-        html += `
-          <div class="quick-item">
-            <h3>${escapeHTML(mission.title)}</h3>
-            <p>${escapeHTML(mission.description || "")}</p>
-            <p>Récompense : ${escapeHTML(formatUSDT(reward))}</p>
-            <p>Durée : ${escapeHTML(mission.estimated_minutes || 0)} minutes</p>
-          </div>
-        `;
+html += `
+  <div class="quick-item">
+    <h3>${escapeHTML(mission.title)}</h3>
+
+    <p>${escapeHTML(mission.description || "")}</p>
+
+    <p>Récompense : ${escapeHTML(formatUSDT(reward))}</p>
+
+    <p>Durée : ${escapeHTML(mission.estimated_minutes || 0)} minutes</p>
+
+    <form class="mission-proof-form"
+          data-mission-id="${escapeHTML(mission.id)}">
+
+      <label>Ta preuve de réalisation</label>
+
+      <textarea
+        name="proof_text"
+        minlength="10"
+        maxlength="1500"
+        required
+        placeholder="Décris le travail réellement effectué..."
+        style="width:100%;min-height:100px;padding:12px;">
+      </textarea>
+
+      <button type="submit">Envoyer ma preuve</button>
+
+      <p class="mission-proof-message"></p>
+    </form>
+  </div>
+`;
       });
     }
 
     pagecontent.innerHTML = html;
+
+   pagecontent.querySelectorAll(".mission-proof-form")
+  .forEach(form => {
+    form.addEventListener("submit", submitMissionProof);
+  });
 
     document.getElementById("openPartnerOffers")
       ?.addEventListener("click", async () => {
