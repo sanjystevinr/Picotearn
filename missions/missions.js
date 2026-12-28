@@ -559,33 +559,109 @@ async function showReferrals() {
       return;
     }
 
+    const { data: rewards, error: rewardsError } = await client
+      .from("referral_rewards")
+      .select("referred_user_id, reward_usdt, status, created_at")
+      .eq("referrer_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (rewardsError) throw rewardsError;
+
+    const allRewards = rewards || [];
+
+    const approvedRewards = allRewards.filter(
+      item => item.status === "approved"
+    );
+
+    const totalRewards = approvedRewards.reduce(
+      (total, item) => total + Number(item.reward_usdt || 0),
+      0
+    );
+
     const link = new URL(location.href);
     link.search = "";
     link.hash = "";
     link.searchParams.set("ref", data.referral_code);
 
+    const historyHTML = allRewards.length
+      ? allRewards.map(item => {
+          const approved = item.status === "approved";
+          const date = item.created_at
+            ? new Date(item.created_at).toLocaleDateString("fr-FR")
+            : "";
+
+          return `
+            <div style="padding:12px;margin:8px 0;
+                        background:#142943;border-radius:10px;">
+              <strong>${approved ? "✓ Prime confirmée" : "Annulée"}</strong>
+              <p>${escapeHTML(formatUSDT(item.reward_usdt))}</p>
+              <small>${escapeHTML(date)}</small>
+            </div>
+          `;
+        }).join("")
+      : "<p>Aucune prime de parrainage pour le moment.</p>";
+
     pagecontent.innerHTML = `
-      <h2>Parrainer un ami</h2>
-      <p>Partage ton lien personnel :</p>
-      <input id="referralLink" readonly value="${escapeHTML(link.href)}">
-      <button type="button" id="copyReferral">Copier le lien</button>
-      <p id="referralMessage"></p>
+      <section>
+        <h2>Parrainer un ami</h2>
+
+        <p>Partage ton lien personnel :</p>
+
+        <input
+          id="referralLink"
+          readonly
+          value="${escapeHTML(link.href)}"
+        >
+
+        <button type="button" id="copyReferral">
+          Copier le lien
+        </button>
+
+        <p id="referralMessage"></p>
+
+        <hr>
+
+        <h3>Mes récompenses de parrainage</h3>
+
+        <h2>${escapeHTML(formatUSDT(totalRewards))}</h2>
+
+        <p>Total des primes confirmées</p>
+
+        <p>
+          Nombre de primes actives :
+          ${approvedRewards.length}
+        </p>
+
+        <h3>Historique des primes</h3>
+
+        ${historyHTML}
+
+        <p>
+          Une prime correspond à 20 % de la part de PICOTEARN
+          sur la première offre validée du filleul.
+        </p>
+      </section>
     `;
 
     document.getElementById("copyReferral")
       ?.addEventListener("click", async () => {
         const field = document.getElementById("referralLink");
+
         try {
           await navigator.clipboard.writeText(field.value);
-          document.getElementById("referralMessage").textContent = "Lien copié.";
+
+          document.getElementById("referralMessage").textContent =
+            "Lien copié.";
         } catch {
           field.select();
+
           document.getElementById("referralMessage").textContent =
             "Sélectionne le lien puis fais Ctrl+C.";
         }
       });
 
   } catch (error) {
+    console.error("Erreur parrainage :", error);
     showPageMessage("Erreur parrainage : " + error.message);
   }
 }
