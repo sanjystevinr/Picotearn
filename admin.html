@@ -663,8 +663,52 @@ document.getElementById("missionForm")
       button.disabled = false;
     }
   });
-  
-document.getElementById("login").addEventListener("click", async () => {
+  async function loadMembers() {
+  const message = document.getElementById("memberMessage");
+  const tbody = document.getElementById("membersList");
+
+  message.textContent = "Chargement des membres...";
+  tbody.replaceChildren();
+
+  const { data, error } = await client
+    .from("profiles")
+    .select("id, full_name, points_balance, referral_code, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    message.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    message.textContent = "Aucun membre inscrit.";
+    return;
+  }
+
+  message.textContent = data.length + " membre(s) trouvé(s).";
+
+  for (const member of data) {
+    const tr = document.createElement("tr");
+
+    const values = [
+      new Date(member.created_at).toLocaleString("fr-FR"),
+      member.id,
+      member.full_name || "—",
+      Number(member.points_balance).toFixed(2),
+      member.referral_code || "—"
+    ];
+
+    values.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = String(value);
+      tr.appendChild(td);
+    });
+
+    tbody.appendChild(tr);
+  }
+}
+
+  document.getElementById("login").addEventListener("click", async () => {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
 
