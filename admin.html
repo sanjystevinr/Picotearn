@@ -669,7 +669,6 @@ document.getElementById("missionForm")
   const tbody = document.getElementById("membersList");
 
   message.textContent = "Chargement des membres...";
-  tbody.replaceChildren();
 
   const { data, error } = await client
     .from("profiles")
@@ -680,7 +679,9 @@ document.getElementById("missionForm")
     message.textContent = "Erreur : " + error.message;
     return;
   }
-
+    
+  tbody.replaceChildren();
+    
   if (!data || data.length === 0) {
     message.textContent = "Aucun membre inscrit.";
     return;
