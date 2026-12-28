@@ -133,13 +133,13 @@ async function checkAdmin() {
 
   loginPanel.hidden = true;
   dashboard.hidden = false;
+
   document.getElementById("adminEmail").textContent =
     "Connecté : " + sessionData.session.user.email;
 
-  await Promise.all([
-    loadWithdrawals(),
-    loadSubmissions()
-  ]);
+  await loadWithdrawals();
+  await loadSubmissions();
+
   return true;
 }
 
