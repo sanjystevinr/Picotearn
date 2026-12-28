@@ -136,7 +136,10 @@ async function checkAdmin() {
   document.getElementById("adminEmail").textContent =
     "Connecté : " + sessionData.session.user.email;
 
-  await loadWithdrawals();
+  await Promise.all([
+    loadWithdrawals(),
+    loadSubmissions()
+  ]);
   return true;
 }
 
