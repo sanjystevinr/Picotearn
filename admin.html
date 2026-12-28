@@ -460,7 +460,190 @@ async function loadWithdrawals() {
     tbody.appendChild(tr);
   }
 }
+async function loadMissions() {
+  const message = document.getElementById("missionMessage");
+  const tbody = document.getElementById("missionsList");
 
+  message.textContent = "Chargement des missions...";
+  tbody.replaceChildren();
+
+  const { data, error } = await client
+    .from("missions")
+    .select("id,title,description,category,reward_usdt,estimated_minutes,is_active")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    message.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    message.textContent = "Aucune mission enregistrée.";
+    return;
+  }
+
+  message.textContent = data.length + " mission(s) trouvée(s).";
+
+  for (const item of data) {
+    const tr = document.createElement("tr");
+
+    const values = [
+      item.title,
+      item.category,
+      Number(item.reward_usdt).toFixed(6) + " USDT",
+      item.estimated_minutes + " min",
+      item.is_active ? "Active" : "Inactive"
+    ];
+
+    values.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = String(value);
+      tr.appendChild(td);
+    });
+
+    const actions = document.createElement("td");
+
+    addActionButton(actions, "Modifier", "", async () => {
+      document.getElementById("missionId").value = item.id;
+      document.getElementById("missionTitle").value = item.title;
+      document.getElementById("missionDescription").value = item.description;
+      document.getElementById("missionCategory").value = item.category;
+      document.getElementById("missionReward").value = item.reward_usdt;
+      document.getElementById("missionMinutes").value =
+        item.estimated_minutes;
+      document.getElementById("missionActive").checked = item.is_active;
+
+      document.getElementById("saveMission").textContent =
+        "Enregistrer les modifications";
+
+      document.getElementById("missionForm").scrollIntoView({
+        behavior: "smooth"
+      });
+    });
+
+    addActionButton(
+      actions,
+      item.is_active ? "Désactiver" : "Activer",
+      item.is_active ? "reject" : "",
+      async () => {
+        if (!confirm("Modifier l'état de cette mission ?")) return;
+
+        const { error } = await client
+          .from("missions")
+          .update({ is_active: !item.is_active })
+          .eq("id", item.id);
+
+        if (error) {
+          alert("Erreur : " + error.message);
+          return;
+        }
+
+        await loadMissions();
+      }
+    );
+
+    tr.appendChild(actions);
+    tbody.appendChild(tr);
+  }
+}
+
+function resetMissionForm() {
+  document.getElementById("missionForm").reset();
+  document.getElementById("missionId").value = "";
+  document.getElementById("missionActive").checked = true;
+  document.getElementById("missionMinutes").value = 5;
+  document.getElementById("saveMission").textContent =
+    "Créer la mission";
+}
+
+document.getElementById("cancelMission")
+  .addEventListener("click", resetMissionForm);
+
+document.getElementById("missionForm")
+  .addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const id = document.getElementById("missionId").value;
+
+    const title = document.getElementById("missionTitle").value.trim();
+    const description =
+      document.getElementById("missionDescription").value.trim();
+    const category =
+      document.getElementById("missionCategory").value.trim();
+    const reward = Number(
+      document.getElementById("missionReward").value
+    );
+    const minutes = Number(
+      document.getElementById("missionMinutes").value
+    );
+
+    const message = document.getElementById("missionMessage");
+    const button = document.getElementById("saveMission");
+
+    if (
+      !title ||
+      !description ||
+      !category ||
+      !Number.isFinite(reward) ||
+      reward <= 0 ||
+      !Number.isInteger(minutes) ||
+      minutes < 1 ||
+      minutes > 1440
+    ) {
+      message.textContent = "Vérifie les informations de la mission.";
+      return;
+    }
+
+    const payload = {
+      title,
+      description,
+      category,
+      reward_usdt: reward,
+      estimated_minutes: minutes,
+      is_active: document.getElementById("missionActive").checked
+    };
+
+    button.disabled = true;
+    message.textContent = "Enregistrement en cours...";
+
+    try {
+      let result;
+
+      if (id) {
+        result = await client
+          .from("missions")
+          .update(payload)
+          .eq("id", id)
+          .select("id")
+          .maybeSingle();
+      } else {
+        result = await client
+          .from("missions")
+          .insert(payload)
+          .select("id")
+          .single();
+      }
+
+      if (result.error) throw result.error;
+
+      if (!result.data) {
+        throw new Error("Aucune mission modifiée.");
+      }
+
+      message.textContent = id
+        ? "Mission modifiée avec succès."
+        : "Mission créée avec succès.";
+
+      resetMissionForm();
+      await loadMissions();
+
+    } catch (error) {
+      message.textContent = "Erreur : " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  
 document.getElementById("login").addEventListener("click", async () => {
   const email = document.getElementById("email").value.trim();
   const password = document.getElementById("password").value;
