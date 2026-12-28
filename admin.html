@@ -628,6 +628,8 @@ document.getElementById("missionForm")
     const payload = {
       title,
       description,
+      destination_url:
+  document.getElementById("missionUrl").value.trim() || null,
       category,
       reward_usdt: reward,
       estimated_minutes: minutes,
