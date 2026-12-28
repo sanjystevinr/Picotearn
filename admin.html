@@ -209,10 +209,11 @@ async function checkAdmin() {
   document.getElementById("adminEmail").textContent =
     "Connecté : " + sessionData.session.user.email;
 
-  await Promise.all([
-    loadWithdrawals(),
-    loadSubmissions()
-  ]);
+await Promise.all([
+  loadWithdrawals(),
+  loadSubmissions(),
+  loadMissions()
+]);
 
   return true;
 }
@@ -230,11 +231,8 @@ async function updateWithdrawal(id, status, note = null, txid = null) {
     return;
   }
 
-  alert("Demande mise à jour avec succès.");
-  await Promise.all([
-  loadWithdrawals(),
-  loadSubmissions()
-]);
+alert("Demande mise à jour avec succès.");
+await loadWithdrawals();
 }
 
 function addActionButton(cell, label, className, callback) {
