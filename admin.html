@@ -154,7 +154,10 @@ async function updateWithdrawal(id, status, note = null, txid = null) {
   }
 
   alert("Demande mise à jour avec succès.");
-  await loadWithdrawals();
+  await Promise.all([
+  loadWithdrawals(),
+  loadSubmissions()
+]);
 }
 
 function addActionButton(cell, label, className, callback) {
@@ -276,6 +279,109 @@ async function loadWithdrawals() {
   );
 
   await loadSubmissions();
+}
+  async function loadSubmissions() {
+  const message = document.getElementById("submissionMessage");
+  const tbody = document.getElementById("submissions");
+
+  if (!message || !tbody) {
+    console.error("Tableau des soumissions introuvable.");
+    return;
+  }
+
+  message.textContent = "Chargement des preuves...";
+  tbody.replaceChildren();
+
+  const { data, error } = await client
+    .from("submissions")
+    .select(`
+      id,
+      user_id,
+      mission_id,
+      proof_text,
+      status,
+      admin_note,
+      created_at,
+      missions(title, reward_usdt)
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    message.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    message.textContent = "Aucune preuve soumise.";
+    return;
+  }
+
+  message.textContent = data.length + " soumission(s) trouvée(s).";
+
+  for (const item of data) {
+    const tr = document.createElement("tr");
+
+    const mission = Array.isArray(item.missions)
+      ? item.missions[0]
+      : item.missions;
+
+    const values = [
+      item.created_at
+        ? new Date(item.created_at).toLocaleString("fr-FR")
+        : "—",
+      item.user_id,
+      mission?.title || "Mission inconnue",
+      mission?.reward_usdt != null
+        ? Number(mission.reward_usdt).toFixed(6) + " USDT"
+        : "—",
+      item.proof_text,
+      item.status,
+      item.admin_note || "—"
+    ];
+
+    values.forEach((value, index) => {
+      const td = document.createElement("td");
+      td.textContent = String(value);
+
+      if (index === 4) {
+        td.style.maxWidth = "320px";
+        td.style.whiteSpace = "pre-wrap";
+        td.style.overflowWrap = "anywhere";
+      }
+
+      tr.appendChild(td);
+    });
+
+    const actions = document.createElement("td");
+
+    if (item.status === "pending") {
+      addActionButton(actions, "Accepter", "", async () => {
+        if (!confirm("Accepter cette preuve et créditer la récompense ?")) {
+          return;
+        }
+
+        await reviewSubmission(item.id, "approved");
+      });
+
+      addActionButton(actions, "Refuser", "reject", async () => {
+        const note = prompt("Motif du refus :");
+
+        if (note === null) return;
+
+        if (!note.trim()) {
+          alert("Le motif du refus est obligatoire.");
+          return;
+        }
+
+        await reviewSubmission(item.id, "rejected", note.trim());
+      });
+    } else {
+      actions.textContent = "Déjà traitée";
+    }
+
+    tr.appendChild(actions);
+    tbody.appendChild(tr);
+  }
 }
 
 async function loadSubmissions() {
