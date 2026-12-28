@@ -796,6 +796,31 @@ document.getElementById("login")
 document.getElementById("signup")
   ?.addEventListener("click", () => auth("signup"));
 
+document.getElementById("forgotPassword")
+  ?.addEventListener("click", async () => {
+    if (!requireClient()) return;
+
+    const email = emailInput?.value.trim();
+
+    if (!email) {
+      showMessage("Entre ton adresse e-mail.", true);
+      return;
+    }
+
+    try {
+      showMessage("Envoi du lien...");
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: "https://sanjystevinr.github.io/Picotearn/reset-password.html"
+      });
+
+      if (error) throw error;
+
+      showMessage("Consulte ta boîte Gmail pour récupérer ton compte.");
+    } catch (error) {
+      showMessage(error.message, true);
+    }
+  });
+
 document.getElementById("logout")
   ?.addEventListener("click", logout);
 
