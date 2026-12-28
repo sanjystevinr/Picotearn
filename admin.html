@@ -486,7 +486,6 @@ async function loadMissions() {
   const tbody = document.getElementById("missionsList");
 
   message.textContent = "Chargement des missions...";
-  tbody.replaceChildren();
 
   const { data, error } = await client
     .from("missions")
@@ -497,6 +496,7 @@ async function loadMissions() {
     message.textContent = "Erreur : " + error.message;
     return;
   }
+  tbody.replaceChildren();
 
   if (!data || data.length === 0) {
     message.textContent = "Aucune mission enregistrée.";
