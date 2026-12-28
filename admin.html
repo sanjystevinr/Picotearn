@@ -497,7 +497,7 @@ async function loadMissions() {
 
   const { data, error } = await client
     .from("missions")
-    .select("id,title,description,category,reward_usdt,estimated_minutes,is_active")
+    .select("id,title,description,destination_url,category,reward_usdt,estimated_minutes,is_active")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -536,6 +536,8 @@ async function loadMissions() {
       document.getElementById("missionId").value = item.id;
       document.getElementById("missionTitle").value = item.title;
       document.getElementById("missionDescription").value = item.description;
+      document.getElementById("missionUrl").value =
+  item.destination_url || "";
       document.getElementById("missionCategory").value = item.category;
       document.getElementById("missionReward").value = item.reward_usdt;
       document.getElementById("missionMinutes").value =
