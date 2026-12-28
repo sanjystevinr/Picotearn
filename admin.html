@@ -88,6 +88,78 @@ th,td{padding:11px;border-bottom:1px solid #29415f;text-align:left}
     </table>
   </div>
 </section>
+  <section class="panel">
+  <h2>Gestion des missions</h2>
+
+  <p id="missionMessage" class="muted">
+    Gestion des missions PICOTEARN
+  </p>
+
+  <form id="missionForm">
+
+    <input type="hidden" id="missionId">
+
+    <label>Titre de la mission</label>
+    <input id="missionTitle" maxlength="150" required>
+
+    <label>Description</label>
+    <textarea id="missionDescription"
+      maxlength="3000"
+      required
+      style="width:100%;min-height:100px;padding:12px;background:#071426;color:white;border:1px solid #29415f;border-radius:8px;">
+    </textarea>
+
+    <label>Catégorie</label>
+    <input id="missionCategory" maxlength="80" required>
+
+    <label>Récompense en USDT</label>
+    <input id="missionReward"
+      type="number"
+      min="0.000001"
+      step="0.000001"
+      required>
+
+    <label>Durée estimée (minutes)</label>
+    <input id="missionMinutes"
+      type="number"
+      min="1"
+      max="1440"
+      value="5"
+      required>
+
+    <label>
+      <input id="missionActive" type="checkbox" checked>
+      Mission active
+    </label>
+
+    <button type="submit" id="saveMission">
+      Créer la mission
+    </button>
+
+    <button type="button" id="cancelMission">
+      Réinitialiser
+    </button>
+
+  </form>
+
+  <h3>Liste des missions</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Titre</th>
+          <th>Catégorie</th>
+          <th>Récompense</th>
+          <th>Durée</th>
+          <th>Statut</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="missionsList"></tbody>
+    </table>
+  </div>
+</section>
 </div>
 </div>
 
