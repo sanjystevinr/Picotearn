@@ -234,7 +234,8 @@ async function checkAdmin() {
 await Promise.all([
   loadWithdrawals(),
   loadSubmissions(),
-  loadMissions()
+  loadMissions(),
+  loadMembers()
 ]);
 
   return true;
