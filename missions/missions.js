@@ -683,113 +683,6 @@ async function logout() {
 
 /* ÉVÉNEMENTS */
 
-const forgotPasswordButton =
-  document.getElementById("forgotPassword");
-
-forgotPasswordButton?.addEventListener("click", async () => {
-  if (!requireClient()) return;
-
-  const email = emailInput?.value.trim();
-
-  if (!email) {
-    showMessage("Entre ton adresse e-mail.", true);
-    emailInput?.focus();
-    return;
-  }
-
-  forgotPasswordButton.disabled = true;
-  showMessage("Envoi du lien de récupération...");
-
-  try {
-    const { error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo:
-        "https://sanjystevinr.github.io/Picotearn/reset-password.html"
-    });
-
-    if (error) throw error;
-
-    showMessage(
-      "Vérifie ta boîte Gmail pour le lien de récupération."
-    );
-
-  } catch (error) {
-    showMessage(error.message, true);
-  } finally {
-    forgotPasswordButton.disabled = false;
-  }
-});
-
-const forgotPasswordButton =
-  document.getElementById("forgotPassword");
-
-forgotPasswordButton?.addEventListener("click", async () => {
-  if (!requireClient()) return;
-
-  const email = emailInput?.value.trim();
-
-  if (!email) {
-    showMessage("Entre ton adresse e-mail.", true);
-    emailInput?.focus();
-    return;
-  }
-
-  forgotPasswordButton.disabled = true;
-  showMessage("Envoi du lien de récupération...");
-
-  try {
-    const { error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo:
-        "https://sanjystevinr.github.io/Picotearn/reset-password.html"
-    });
-
-    if (error) throw error;
-
-    showMessage("Vérifie ta boîte Gmail pour le lien de récupération.");
-
-  } catch (error) {
-    showMessage(error.message, true);
-  } finally {
-    forgotPasswordButton.disabled = false;
-  }
-});
-
-const forgotPasswordButton =
-  document.getElementById("forgotPassword");
-
-forgotPasswordButton?.addEventListener("click", async () => {
-  if (!requireClient()) return;
-
-  const email = emailInput?.value.trim();
-
-  if (!email) {
-    showMessage("Entre ton adresse e-mail avant de continuer.", true);
-    emailInput?.focus();
-    return;
-  }
-
-  forgotPasswordButton.disabled = true;
-  showMessage("Envoi du lien de récupération...");
-
-  try {
-    const { error } = await client.auth.resetPasswordForEmail(email, {
-      redirectTo:
-        "https://sanjystevinr.github.io/Picotearn/reset-password.html"
-    });
-
-    if (error) throw error;
-
-    showMessage(
-      "Lien envoyé ! Vérifie ta boîte Gmail et tes courriers indésirables."
-    );
-
-  } catch (error) {
-    console.error("Erreur récupération :", error);
-    showMessage(error.message, true);
-  } finally {
-    forgotPasswordButton.disabled = false;
-  }
-});
-
 document.getElementById("login")
   ?.addEventListener("click", () => auth("login"));
 
@@ -798,41 +691,20 @@ document.getElementById("signup")
 
 document.getElementById("forgotPassword")
   ?.addEventListener("click", async () => {
-    const email = emailInput?.value.trim();
-
-    if (!email) {
-      showMessage("Entre ton adresse e-mail.", true);
-      return;
-    }
-
-    try {
-      showMessage("Envoi du lien...");
-      const { error } = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: "https://sanjystevinr.github.io/Picotearn/reset-password.html"
-      });
-
-      if (error) throw error;
-
-      showMessage("Consulte ta boîte Gmail.");
-    } catch (error) {
-      showMessage(error.message, true);
-    }
-  });
-
-document.getElementById("forgotPassword")
-  ?.addEventListener("click", async () => {
     if (!requireClient()) return;
 
     const email = emailInput?.value.trim();
+    const button = document.getElementById("forgotPassword");
 
     if (!email) {
       showMessage("Entre ton adresse e-mail.", true);
       return;
     }
 
-    try {
-      showMessage("Envoi du lien de récupération...");
+    button.disabled = true;
+    showMessage("Envoi du lien de récupération...");
 
+    try {
       const { error } = await client.auth.resetPasswordForEmail(email, {
         redirectTo:
           "https://sanjystevinr.github.io/Picotearn/reset-password.html"
@@ -840,34 +712,11 @@ document.getElementById("forgotPassword")
 
       if (error) throw error;
 
-      showMessage("Consulte ta boîte Gmail pour récupérer ton compte.");
+      showMessage("Lien envoyé ! Vérifie ta boîte Gmail.");
     } catch (error) {
       showMessage(error.message, true);
-    }
-  });
-
-document.getElementById("forgotPassword")
-  ?.addEventListener("click", async () => {
-    if (!requireClient()) return;
-
-    const email = emailInput?.value.trim();
-
-    if (!email) {
-      showMessage("Entre ton adresse e-mail.", true);
-      return;
-    }
-
-    try {
-      showMessage("Envoi du lien...");
-      const { error } = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: "https://sanjystevinr.github.io/Picotearn/reset-password.html"
-      });
-
-      if (error) throw error;
-
-      showMessage("Consulte ta boîte Gmail pour récupérer ton compte.");
-    } catch (error) {
-      showMessage(error.message, true);
+    } finally {
+      button.disabled = false;
     }
   });
 
