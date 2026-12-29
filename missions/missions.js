@@ -307,6 +307,30 @@ async function showMissions() {
       data.forEach(mission => {
        const reward = mission.reward_usdt ?? mission.rewards_usdt ?? 0;
 
+let destinationLink = "";
+
+if (mission.destination_url) {
+  try {
+    const url = new URL(mission.destination_url);
+
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      destinationLink = `
+        <p>
+          <a
+            href="${escapeHTML(url.href)}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Visiter la page partenaire
+          </a>
+        </p>
+      `;
+    }
+  } catch (error) {
+    console.error("Lien de mission invalide :", error);
+  }
+}
+
 html += `
   <div class="quick-item">
     <h3>${escapeHTML(mission.title)}</h3>
@@ -316,6 +340,8 @@ html += `
     <p>Récompense : ${escapeHTML(formatUSDT(reward))}</p>
 
     <p>Durée : ${escapeHTML(mission.estimated_minutes || 0)} minutes</p>
+
+    ${destinationLink}
 
     <form class="mission-proof-form"
           data-mission-id="${escapeHTML(mission.id)}">
