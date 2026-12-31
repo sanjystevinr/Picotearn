@@ -600,7 +600,13 @@ async function showWithdrawals() {
             <option value="ERC20">ERC20</option>
           </select>
         </p>
-        <button type="submit">Envoyer ma demande</button>
+        <button
+  type="submit"
+  class="withdraw-submit-btn"
+>
+  <i data-lucide="wallet"></i>
+  Envoyer une demande de retrait
+</button>
         <p id="withdrawMessage"></p>
       </form>
       <h3>Historique</h3>
