@@ -475,6 +475,142 @@ footer {
   cursor: wait;
   transform: none;
 }
+
+/* =====================================
+   PICOTEARN ASSISTANT — DESIGN
+===================================== */
+
+#pt-chat-launcher {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 9999;
+  width: 62px;
+  height: 62px;
+  border: 2px solid #65ddff;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#087fbd,#20c5ff);
+  color: white;
+  font-size: 25px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 30px rgba(32,197,255,.35);
+}
+
+#pt-chat-window {
+  display: none;
+  position: fixed;
+  right: 22px;
+  bottom: 96px;
+  z-index: 9999;
+  width: min(360px, calc(100vw - 30px));
+  height: 460px;
+  max-height: calc(100vh - 130px);
+  overflow: hidden;
+  border: 1px solid #2879a9;
+  border-radius: 20px;
+  background: #091a2e;
+  color: #eef8ff;
+  box-shadow: 0 18px 55px rgba(0,0,0,.5);
+}
+
+#pt-chat-window.pt-open {
+  display: flex;
+  flex-direction: column;
+}
+
+.pt-chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: linear-gradient(120deg,#087fbd,#168cff);
+}
+
+.pt-chat-header strong {
+  font-size: 15px;
+}
+
+.pt-chat-header small {
+  display: block;
+  margin-top: 3px;
+  color: #e1f7ff;
+}
+
+#pt-chat-close {
+  border: 0;
+  background: transparent;
+  color: white;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+#pt-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+}
+
+.pt-chat-message {
+  max-width: 90%;
+  padding: 11px 13px;
+  margin: 8px 0;
+  border-radius: 13px;
+  background: #142d49;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.pt-chat-message.pt-user {
+  margin-left: auto;
+  background: #087fbd;
+}
+
+.pt-chat-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 0 12px 12px;
+}
+
+.pt-chat-questions button {
+  border: 1px solid #2879a9;
+  border-radius: 20px;
+  padding: 8px 10px;
+  background: #102b46;
+  color: #dff6ff;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.pt-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid #24435e;
+}
+
+.pt-chat-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #31516f;
+  border-radius: 11px;
+  background: #071426;
+  color: white;
+}
+
+.pt-chat-form button {
+  padding: 0 15px;
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(135deg,#168cff,#20c5ff);
+  color: white;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 </style>
 </head>
 
@@ -705,6 +841,43 @@ footer {
   <p>Les publicités AdSense ne sont pas affichées dans cet espace.</p>
 </footer>
 
+
+<!-- PICOTEARN ASSISTANT -->
+<button id="pt-chat-launcher" type="button"
+  aria-label="Ouvrir PICOTEARN Assistant">P</button>
+
+<section id="pt-chat-window" aria-label="Assistant PICOTEARN">
+  <header class="pt-chat-header">
+    <div>
+      <strong>PICOTEARN Assistant</strong>
+      <small>● Assistant automatique</small>
+    </div>
+    <button id="pt-chat-close" type="button"
+      aria-label="Fermer">×</button>
+  </header>
+
+  <div id="pt-chat-messages" aria-live="polite">
+    <div class="pt-chat-message">
+      Bonjour ! 👋 Bienvenue sur PICOTEARN.
+      Comment puis-je t'aider ?
+    </div>
+  </div>
+
+  <div class="pt-chat-questions">
+    <button type="button" data-chat="missions">Missions</button>
+    <button type="button" data-chat="rewards">Récompenses</button>
+    <button type="button" data-chat="withdrawals">Retraits</button>
+    <button type="button" data-chat="account">Mon compte</button>
+  </div>
+
+  <form class="pt-chat-form" id="pt-chat-form">
+    <input id="pt-chat-input" type="text"
+      placeholder="Écris ta question..." maxlength="300"
+      autocomplete="off" required>
+    <button type="submit">Envoyer</button>
+  </form>
+</section>
+
 <!-- AFFICHER / MASQUER LE MOT DE PASSE -->
 <script>
 const togglePassword = document.getElementById("togglePassword");
@@ -734,6 +907,93 @@ document.addEventListener("DOMContentLoaded", function() {
     lucide.createIcons();
   }
 });
+</script>
+
+
+<script>
+(function () {
+  const launcher = document.getElementById("pt-chat-launcher");
+  const panel = document.getElementById("pt-chat-window");
+  const close = document.getElementById("pt-chat-close");
+  const messages = document.getElementById("pt-chat-messages");
+  const form = document.getElementById("pt-chat-form");
+  const input = document.getElementById("pt-chat-input");
+
+  if (!launcher || !panel || !form) return;
+
+  launcher.addEventListener("click", function () {
+    panel.classList.toggle("pt-open");
+    if (panel.classList.contains("pt-open")) input.focus();
+  });
+
+  close.addEventListener("click", function () {
+    panel.classList.remove("pt-open");
+  });
+
+  function addMessage(text, isUser) {
+    const div = document.createElement("div");
+    div.className = "pt-chat-message" + (isUser ? " pt-user" : "");
+    div.textContent = text;
+    messages.appendChild(div);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  function getAnswer(question) {
+    const q = question.toLowerCase();
+
+    if (/bonjour|salut|hello|bonsoir/.test(q)) {
+      return "Bonjour ! 😊 Je suis l'assistant PICOTEARN. Pose-moi une question sur les missions, les récompenses ou les retraits.";
+    }
+
+    if (/mission|offre|offerwall|sondage|survey/.test(q)) {
+      return "Pour découvrir les missions, connecte-toi à ton espace membre puis ouvre « Mes missions ». Les offres partenaires sont proposées selon leur disponibilité et leurs conditions.";
+    }
+
+    if (/retrait|payer|paiement|binance|usdt|wallet|portefeuille/.test(q)) {
+      return "Le retrait minimum est de 10 USDT. Ouvre « Mes retraits », indique le montant, ton adresse de réception et le réseau correct. Vérifie bien l'adresse avant l'envoi.";
+    }
+
+    if (/point|récompense|gain|solde|argent/.test(q)) {
+      return "Tes récompenses validées sont visibles dans « Mes récompenses » et ton solde confirmé dans le tableau de bord. Les offres partenaires peuvent avoir des délais de validation.";
+    }
+
+    if (/compte|connexion|connecter|inscription|mot de passe|password/.test(q)) {
+      return "Pour accéder à ton compte, utilise ton adresse e-mail et ton mot de passe sur la page de connexion. Ne partage jamais ton mot de passe avec quelqu'un.";
+    }
+
+    if (/parrain|filleul|inviter|lien/.test(q)) {
+      return "Dans ton espace membre, ouvre la rubrique Parrainage pour retrouver ton lien personnel et le partager avec tes amis.";
+    }
+
+    if (/problème|erreur|bug|marche pas|fonctionne pas/.test(q)) {
+      return "Désolé pour ce problème. Vérifie ta connexion Internet, recharge la page et réessaie. Si le problème continue, contacte l'équipe PICOTEARN.";
+    }
+
+    if (/merci/.test(q)) {
+      return "Avec plaisir ! 😊 L'équipe PICOTEARN te souhaite une bonne expérience.";
+    }
+
+    return "Je n'ai pas encore la réponse à cette question. Essaie de demander de l'aide sur les missions, les récompenses, le solde, le parrainage ou les retraits.";
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    const question = input.value.trim();
+    if (!question) return;
+
+    addMessage(question, true);
+    addMessage(getAnswer(question), false);
+    input.value = "";
+  });
+
+  panel.querySelectorAll("[data-chat]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const topic = button.dataset.chat;
+      addMessage(button.textContent, true);
+      addMessage(getAnswer(topic), false);
+    });
+  });
+})();
 </script>
 
 </body>
