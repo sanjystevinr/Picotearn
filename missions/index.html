@@ -404,6 +404,77 @@ footer {
     height:18px;
   }
 }
+/* =====================================
+   BOUTON PARRAINAGE — BLEU VIOLET
+===================================== */
+
+#dashboard #pagecontent .referral-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 24px;
+  min-height: 50px;
+  border: 1px solid #7087ff;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #3159da, #7754e8);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 7px 20px rgba(91, 91, 230, .25);
+  transition: all .25s ease;
+}
+
+#dashboard #pagecontent .referral-copy-btn:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.15);
+  box-shadow: 0 11px 26px rgba(91, 91, 230, .38);
+}
+
+#dashboard #pagecontent .referral-copy-btn:active {
+  transform: scale(.97);
+}
+
+
+/* =====================================
+   BOUTON RETRAIT — BLEU CYAN
+===================================== */
+
+#dashboard #pagecontent .withdraw-submit-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 54px;
+  padding: 15px 22px;
+  border: 1px solid #45d5ff;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #087fbd, #20c5ff);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(22, 184, 229, .25);
+  transition: all .25s ease;
+}
+
+#dashboard #pagecontent .withdraw-submit-btn:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.13);
+  box-shadow: 0 12px 30px rgba(22, 184, 229, .38);
+}
+
+#dashboard #pagecontent .withdraw-submit-btn:active {
+  transform: scale(.98);
+}
+
+#dashboard #pagecontent .withdraw-submit-btn:disabled {
+  opacity: .65;
+  cursor: wait;
+  transform: none;
+}
 </style>
 </head>
 
