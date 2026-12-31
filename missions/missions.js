@@ -731,9 +731,14 @@ async function showReferrals() {
           value="${escapeHTML(link.href)}"
         >
 
-        <button type="button" id="copyReferral">
-          Copier le lien
-        </button>
+       <button
+  type="button"
+  id="copyReferralLink"
+  class="referral-copy-btn"
+>
+  <i data-lucide="copy"></i>
+  Copier le lien
+</button>
 
         <p id="referralMessage"></p>
 
