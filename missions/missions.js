@@ -283,27 +283,54 @@ async function showMissions() {
       .order("created_at", { ascending: false });
 
     if (error) throw error;
+    
+let html = `
+  <h2>Missions disponibles</h2>
 
-    let html = `
-      <h2>Missions disponibles</h2>
-
-      <div class="quick-item">
-        <h3>🌐 Offres partenaires</h3>
-        <p>Découvrez les offres et enquêtes proposées par nos partenaires.</p>
-       <button type="button" id="openPartnerOffers">
-  Découvrir Offerwall.me
-</button>
-
-<button type="button" id="openOfferwallGG" style="margin-top:12px;">
-  Découvrir Offerwall.GG
-</button>
-        <p id="offerwallMessage"></p>
+  <div class="partner-offers-card">
+    <div class="partner-offers-heading">
+      <div class="partner-heading-icon">✦</div>
+      <div>
+        <h3>Offres partenaires</h3>
+        <p>Découvre des opportunités et gagne des récompenses.</p>
       </div>
+    </div>
 
-      <div id="offerwallContainer"></div>
+    <div class="partner-offer-item">
+      <div class="partner-offer-info">
+        <div class="partner-offer-icon">🌐</div>
+        <div>
+          <h4>Offerwall.me</h4>
+          <p>Offres, enquêtes et missions partenaires</p>
+        </div>
+      </div>
+      <button type="button" id="openPartnerOffers"
+        class="partner-offer-btn offerwall-me-btn">
+        Découvrir Offerwall.me <span>→</span>
+      </button>
+    </div>
 
-      <h2>Autres missions</h2>
-    `;
+    <div class="partner-offer-item">
+      <div class="partner-offer-info">
+        <div class="partner-offer-icon">🎁</div>
+        <div>
+          <h4>Offerwall.GG</h4>
+          <p>Découvre d'autres opportunités de récompenses</p>
+        </div>
+      </div>
+      <button type="button" id="openOfferwallGG"
+        class="partner-offer-btn offerwall-gg-btn">
+        Découvrir Offerwall.GG <span>→</span>
+      </button>
+    </div>
+
+    <p id="offerwallMessage"></p>
+  </div>
+
+  <div id="offerwallContainer"></div>
+
+  <h2>Autres missions</h2>
+`;
 
     if (!data || data.length === 0) {
       html += "<p>Aucune mission disponible pour le moment.</p>";
