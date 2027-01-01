@@ -955,6 +955,7 @@ document.addEventListener("click", function(event) {
   displayPage(page);
 });
 /* OUVERTURE OFFERWALL.GG */
+
 async function openOfferwallGG() {
   if (!currentUser || !currentUser.id) {
     alert("Connecte-toi pour ouvrir Offerwall.GG.");
