@@ -983,6 +983,7 @@ document.addEventListener("click", function(event) {
 });
 /* OUVERTURE OFFERWALL.GG */
 
+
 async function openOfferwallGG() {
   if (!currentUser || !currentUser.id) {
     alert("Connecte-toi pour ouvrir Offerwall.GG.");
@@ -991,18 +992,16 @@ async function openOfferwallGG() {
 
   const button = document.getElementById("openOfferwallGG");
   const message = document.getElementById("offerwallMessage");
+  const container = document.getElementById("offerwallContainer");
 
-  // Ouvrir une fenêtre immédiatement pour éviter le blocage du navigateur.
-  const popup = window.open("about:blank", "_blank");
-
-  if (!popup) {
-    alert("Autorise les fenêtres pop-up pour PICOTEARN, puis réessaie.");
+  if (!container) {
+    alert("Espace Offerwall introuvable.");
     return;
   }
 
   if (button) {
     button.disabled = true;
-    button.textContent = "Ouverture...";
+    button.textContent = "Chargement...";
   }
 
   try {
@@ -1017,26 +1016,38 @@ async function openOfferwallGG() {
       throw new Error(data?.error || "Lien signé indisponible.");
     }
 
-    popup.location.href = data.url;
+    container.innerHTML = `
+      <div class="partner-iframe-wrapper">
+        <iframe
+          src="${data.url}"
+          title="Offerwall.GG"
+          width="100%"
+          height="850"
+          style="border:0; border-radius:14px;"
+          allow="clipboard-read; clipboard-write"
+        ></iframe>
+      </div>
+    `;
+
+    container.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
 
     if (message) {
-      message.textContent = "Offerwall.GG est prêt.";
+      message.textContent = "Offerwall.GG est chargé.";
     }
+
   } catch (error) {
     console.error("Erreur Offerwall.GG :", error);
 
-    popup.close();
-
     if (message) {
-      message.textContent =
-        "Impossible d'ouvrir Offerwall.GG : " + error.message;
-    } else {
-      alert("Erreur Offerwall.GG : " + error.message);
+      message.textContent = "Erreur : " + error.message;
     }
   } finally {
     if (button) {
       button.disabled = false;
-      button.textContent = "Découvrir Offerwall.GG";
+      button.innerHTML = "Découvrir Offerwall.GG <span>→</span>";
     }
   }
 }
