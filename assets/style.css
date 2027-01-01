@@ -735,3 +735,139 @@ footer a { margin: 0 8px; }
     padding: 14px;
   }
 }
+
+
+/* ===== PICOTEARN - OFFRES PARTENAIRES PREMIUM ===== */
+
+.partner-offers-card {
+  background: linear-gradient(145deg, #101f38, #142b49);
+  border: 1px solid rgba(69, 190, 255, 0.22);
+  border-radius: 20px;
+  padding: 22px;
+  margin: 20px 0;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+}
+
+.partner-offers-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.partner-heading-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(36, 174, 235, 0.16);
+  color: #54d5ff;
+  font-size: 26px;
+}
+
+.partner-offers-heading h3 {
+  color: #ffffff;
+  margin: 0 0 5px;
+  font-size: 19px;
+}
+
+.partner-offers-heading p {
+  color: #9fb5cf;
+  margin: 0;
+  font-size: 13px;
+}
+
+.partner-offer-item {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(120, 180, 230, 0.13);
+  border-radius: 16px;
+  padding: 17px;
+  margin-top: 13px;
+  transition: 0.25s ease;
+}
+
+.partner-offer-item:hover {
+  border-color: rgba(69, 190, 255, 0.55);
+  transform: translateY(-2px);
+  background: rgba(45, 130, 190, 0.12);
+}
+
+.partner-offer-info {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 15px;
+}
+
+.partner-offer-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(54, 174, 235, 0.15);
+  font-size: 22px;
+}
+
+.partner-offer-info h4 {
+  color: #ffffff;
+  margin: 0 0 5px;
+  font-size: 16px;
+}
+
+.partner-offer-info p {
+  color: #a8bdd5;
+  margin: 0;
+  font-size: 12px;
+}
+
+.partner-offer-btn {
+  width: 100%;
+  min-height: 48px;
+  border: none;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.25s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.offerwall-me-btn {
+  background: linear-gradient(100deg, #087da9, #13b5d9);
+  box-shadow: 0 5px 18px rgba(19, 181, 217, 0.2);
+}
+
+.offerwall-gg-btn {
+  background: linear-gradient(100deg, #2456a8, #387fe0);
+  box-shadow: 0 5px 18px rgba(56, 127, 224, 0.2);
+}
+
+.partner-offer-btn:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+
+.partner-offer-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  .partner-offers-card {
+    padding: 15px;
+    border-radius: 16px;
+  }
+
+  .partner-offer-item {
+    padding: 13px;
+  }
+}
