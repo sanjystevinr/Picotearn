@@ -290,9 +290,13 @@ async function showMissions() {
       <div class="quick-item">
         <h3>🌐 Offres partenaires</h3>
         <p>Découvrez les offres et enquêtes proposées par nos partenaires.</p>
-        <button type="button" id="openPartnerOffers">
-          Découvrir les offres partenaires
-        </button>
+       <button type="button" id="openPartnerOffers">
+  Découvrir Offerwall.me
+</button>
+
+<button type="button" id="openOfferwallGG" style="margin-top:12px;">
+  Découvrir Offerwall.GG
+</button>
         <p id="offerwallMessage"></p>
       </div>
 
@@ -414,8 +418,11 @@ html += `
         } finally {
           button.disabled = false;
           button.textContent = "Ouvrir les offres partenaires";
-        }
+         }
       });
+
+    document.getElementById("openOfferwallGG")
+      ?.addEventListener("click", openOfferwallGG);
 
   } catch (error) {
     console.error("Erreur missions :", error);
@@ -947,3 +954,18 @@ document.addEventListener("click", function(event) {
 
   displayPage(page);
 });
+/* OUVERTURE OFFERWALL.GG */
+function openOfferwallGG() {
+  if (!currentUser || !currentUser.id) {
+    alert("Connecte-toi pour ouvrir Offerwall.GG.");
+    return;
+  }
+
+  const userId = encodeURIComponent(currentUser.id);
+
+  const url =
+    "https://offerwall.gg/wall/1a5acb4000125349ec581b1a6ebe3a4f?userId=" +
+    userId;
+
+  window.open(url, "_blank", "noopener,noreferrer");
+}
