@@ -955,17 +955,60 @@ document.addEventListener("click", function(event) {
   displayPage(page);
 });
 /* OUVERTURE OFFERWALL.GG */
-function openOfferwallGG() {
+async function openOfferwallGG() {
   if (!currentUser || !currentUser.id) {
     alert("Connecte-toi pour ouvrir Offerwall.GG.");
     return;
   }
 
-  const userId = encodeURIComponent(currentUser.id);
+  const button = document.getElementById("openOfferwallGG");
+  const message = document.getElementById("offerwallMessage");
 
-  const url =
-    "https://offerwall.gg/wall/1a5acb4000125349ec581b1a6ebe3a4f?userId=" +
-    userId;
+  // Ouvrir une fenêtre immédiatement pour éviter le blocage du navigateur.
+  const popup = window.open("about:blank", "_blank");
 
-  window.open(url, "_blank", "noopener,noreferrer");
+  if (!popup) {
+    alert("Autorise les fenêtres pop-up pour PICOTEARN, puis réessaie.");
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Ouverture...";
+  }
+
+  try {
+    const { data, error } = await client.functions.invoke(
+      "offerwall-gg-user-signature",
+      { body: {} }
+    );
+
+    if (error) throw error;
+
+    if (!data || !data.url) {
+      throw new Error(data?.error || "Lien signé indisponible.");
+    }
+
+    popup.location.href = data.url;
+
+    if (message) {
+      message.textContent = "Offerwall.GG est prêt.";
+    }
+  } catch (error) {
+    console.error("Erreur Offerwall.GG :", error);
+
+    popup.close();
+
+    if (message) {
+      message.textContent =
+        "Impossible d'ouvrir Offerwall.GG : " + error.message;
+    } else {
+      alert("Erreur Offerwall.GG : " + error.message);
+    }
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Découvrir Offerwall.GG";
+    }
+  }
 }
