@@ -190,6 +190,9 @@ async function loadBalance() {
 
 /* NAVIGATION */
 
+function showAdmin() {
+  window.location.href = "../admin.html";
+}
 async function displayPage(page) {
   if (!currentUser || !pagecontent) return;
 
