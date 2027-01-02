@@ -230,9 +230,10 @@ window.showMarketplace = async function() {
   `;
 
   const container = document.getElementById("marketplaceOrders");
-   document.getElementById("publishMarketplaceMission")
-  ?.addEventListener("click", showPublishMissionForm);
-
+  document.getElementById("publishMarketplaceMission")
+  ?.addEventListener("click", () => {
+    window.showPublishMissionForm();
+  });
   const { data, error } = await client
     .from("marketplace_orders")
     .select("id, title, description, category, budget_usdt, estimated_days, created_at")
