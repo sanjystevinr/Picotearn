@@ -354,10 +354,37 @@ window.showPublishMissionForm = function() {
         return;
       }
 
-      document.getElementById("missionFormMessage").textContent =
-        "Formulaire prêt. La prochaine étape sera l'enregistrement sécurisé et le paiement.";
+      const message = document.getElementById("missionFormMessage");
+const submitButton = document.querySelector(
+  "#marketplaceMissionForm button[type='submit']"
+);
+
+message.textContent = "Enregistrement de votre mission...";
+submitButton.disabled = true;
+
+try {
+  const { data, error } = await client.rpc("create_marketplace_order", {
+    p_title: title,
+    p_description: description,
+    p_category: category,
+    p_budget: budget,
+    p_days: days
+  });
+
+  if (error) throw error;
+
+  message.textContent =
+    "Mission enregistrée ! Elle est en attente de paiement et de vérification par PICOTEARN.";
+
+} catch (error) {
+  console.error("Erreur création mission :", error);
+  message.textContent = "Erreur : " + error.message;
+} finally {
+  submitButton.disabled = false;
+}
     });
 };
+
 /* ACCUEIL */
 
 async function showHome() {
