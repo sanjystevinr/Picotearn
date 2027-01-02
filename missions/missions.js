@@ -274,6 +274,88 @@ window.showMarketplace = async function() {
   }).join("");
 }
 
+window.showPublishMissionForm = function() {
+  pagecontent.innerHTML = `
+    <div class="page-header">
+      <h2>Publier une mission</h2>
+      <p>Décris le travail que tu souhaites confier à un membre.</p>
+    </div>
+
+    <div class="card" style="padding:20px;">
+      <form id="marketplaceMissionForm">
+        <label>Titre de la mission</label>
+        <input
+          type="text"
+          id="missionTitle"
+          placeholder="Ex : Traduction français-anglais"
+          required
+        >
+
+        <label>Description</label>
+        <textarea
+          id="missionDescription"
+          placeholder="Décris précisément le travail demandé..."
+          required
+        ></textarea>
+
+        <label>Catégorie</label>
+        <select id="missionCategory" required>
+          <option value="">Choisir une catégorie</option>
+          <option value="Traduction">Traduction</option>
+          <option value="Rédaction">Rédaction</option>
+          <option value="Création visuelle">Création visuelle</option>
+          <option value="Saisie de données">Saisie de données</option>
+          <option value="Autre">Autre</option>
+        </select>
+
+        <label>Budget total (USDT)</label>
+        <input
+          type="number"
+          id="missionBudget"
+          min="1"
+          step="0.01"
+          placeholder="Ex : 10"
+          required
+        >
+
+        <label>Délai estimé (jours)</label>
+        <input
+          type="number"
+          id="missionDays"
+          min="1"
+          value="3"
+          required
+        >
+
+        <button type="submit" class="btn primary">
+          Continuer
+        </button>
+
+        <p id="missionFormMessage"></p>
+      </form>
+    </div>
+  `;
+
+  document.getElementById("marketplaceMissionForm")
+    .addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const title = document.getElementById("missionTitle").value.trim();
+      const description = document.getElementById("missionDescription").value.trim();
+      const category = document.getElementById("missionCategory").value;
+      const budget = Number(document.getElementById("missionBudget").value);
+      const days = Number(document.getElementById("missionDays").value);
+
+      if (!title || !description || !category || budget < 1 || days < 1) {
+        document.getElementById("missionFormMessage").textContent =
+          "Vérifie les informations saisies.";
+        return;
+      }
+
+      document.getElementById("missionFormMessage").textContent =
+        "Formulaire prêt. La prochaine étape sera l'enregistrement sécurisé et le paiement.";
+    });
+};
 /* ACCUEIL */
 
 async function showHome() {
