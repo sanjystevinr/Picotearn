@@ -1096,11 +1096,14 @@ async function updateConfirmedBalance() {
   } catch (error) {
     console.error("Erreur affichage solde :", error);
 
+    balanceElement.textContent = "Indisponible";
+
     if (messageElement) {
-      messageElement.textContent = "Impossible de récupérer le solde.";
+      messageElement.textContent = "Erreur de récupération du solde.";
     }
   }
 }
+
 /* MISE À JOUR DU SOLDE CONFIRMÉ */
 
 async function updateConfirmedBalance() {
