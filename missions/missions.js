@@ -230,9 +230,14 @@ window.showMarketplace = async function() {
   `;
 
   const container = document.getElementById("marketplaceOrders");
-document.getElementById("publishMarketplaceMission")
+ document.getElementById("publishMarketplaceMission")
   ?.addEventListener("click", () => {
-    window.showPublishMissionForm();
+    if (typeof window.showPublishMissionForm === "function") {
+      window.showPublishMissionForm();
+    } else {
+      console.error("La fonction showPublishMissionForm est introuvable.");
+      alert("Le formulaire n'est pas encore chargé.");
+    }
   });
    
   const { data, error } = await client
