@@ -210,6 +210,20 @@ async function displayPage(page) {
   showPageMessage("Cette page n'est pas disponible.");
 }
 
+async function checkAdminAccess() {
+  const adminButton = document.getElementById("adminMenuButton");
+
+  if (!adminButton) return;
+
+  adminButton.style.display = "none";
+
+  const { data, error } = await client.rpc("is_picotearn_admin");
+
+  if (!error && data === true) {
+    adminButton.style.display = "";
+  }
+}
+
 window.showMarketplace = async function() {
   pagecontent.innerHTML = `
    <div class="page-header">
