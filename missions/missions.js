@@ -211,10 +211,19 @@ async function displayPage(page) {
 
 window.showMarketplace = async function() {
   pagecontent.innerHTML = `
-    <div class="page-header">
-      <h2>Marketplace PICOTEARN</h2>
-      <p>Découvre les missions proposées par les clients.</p>
-    </div>
+   <div class="page-header">
+  <h2>Marketplace PICOTEARN</h2>
+  <p>Découvre les missions proposées par les clients.</p>
+
+  <button
+    type="button"
+    id="publishMarketplaceMission"
+    class="btn primary"
+    style="margin-top:15px;"
+  >
+    + Publier une mission
+  </button>
+</div>
     <div id="marketplaceOrders">
       Chargement des missions...
     </div>
