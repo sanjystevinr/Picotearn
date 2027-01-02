@@ -237,6 +237,9 @@ async function checkAdminAccess() {
   }
 }
 
+
+/* FORMULAIRE DE PUBLICATION ET PAIEMENT MARKETPLACE */
+
 window.showPublishMissionForm = function() {
   pagecontent.innerHTML = `
     <div class="page-header">
@@ -247,19 +250,13 @@ window.showPublishMissionForm = function() {
     <div class="card" style="padding:20px;">
       <form id="marketplaceMissionForm">
         <label>Titre de la mission</label>
-        <input
-          type="text"
-          id="missionTitle"
-          placeholder="Ex : Traduction français-anglais"
-          required
-        >
+        <input type="text" id="missionTitle"
+          placeholder="Ex : Traduction français-anglais" required>
 
         <label>Description</label>
-        <textarea
-          id="missionDescription"
+        <textarea id="missionDescription"
           placeholder="Décris précisément le travail demandé..."
-          required
-        ></textarea>
+          required></textarea>
 
         <label>Catégorie</label>
         <select id="missionCategory" required>
@@ -272,23 +269,12 @@ window.showPublishMissionForm = function() {
         </select>
 
         <label>Budget total (USDT)</label>
-        <input
-          type="number"
-          id="missionBudget"
-          min="1"
-          step="0.01"
-          placeholder="Ex : 10"
-          required
-        >
+        <input type="number" id="missionBudget"
+          min="1" step="0.01" placeholder="Ex : 10" required>
 
         <label>Délai estimé (jours)</label>
-        <input
-          type="number"
-          id="missionDays"
-          min="1"
-          value="3"
-          required
-        >
+        <input type="number" id="missionDays"
+          min="1" value="3" required>
 
         <button type="submit" class="btn primary">
           Continuer
@@ -309,43 +295,210 @@ window.showPublishMissionForm = function() {
       const budget = Number(document.getElementById("missionBudget").value);
       const days = Number(document.getElementById("missionDays").value);
 
-      if (!title || !description || !category || budget < 1 || days < 1) {
-        document.getElementById("missionFormMessage").textContent =
-          "Vérifie les informations saisies.";
+      const message = document.getElementById("missionFormMessage");
+      const submitButton = this.querySelector("button[type='submit']");
+
+      if (!title || !description || !category ||
+          !Number.isFinite(budget) || budget < 1 ||
+          !Number.isInteger(days) || days < 1) {
+        message.textContent = "Vérifie les informations saisies.";
         return;
       }
 
-      const message = document.getElementById("missionFormMessage");
-const submitButton = document.querySelector(
-  "#marketplaceMissionForm button[type='submit']"
-);
+      submitButton.disabled = true;
+      message.textContent = "Création de la mission...";
 
-message.textContent = "Enregistrement de votre mission...";
-submitButton.disabled = true;
+      try {
+        const { data, error } = await client.rpc(
+          "create_marketplace_order",
+          {
+            p_title: title,
+            p_description: description,
+            p_category: category,
+            p_budget: budget,
+            p_days: days
+          }
+        );
 
-try {
-  const { data, error } = await client.rpc("create_marketplace_order", {
-    p_title: title,
-    p_description: description,
-    p_category: category,
-    p_budget: budget,
-    p_days: days
-  });
+        if (error) throw error;
 
-  if (error) throw error;
+        const created = Array.isArray(data) ? data[0] : data;
+        const paymentId = created?.payment_id;
 
-  message.textContent =
-    "Mission enregistrée ! Elle est en attente de paiement et de vérification par PICOTEARN.";
+        if (!paymentId) {
+          throw new Error(
+            "La mission a été créée, mais son identifiant de paiement est introuvable."
+          );
+        }
 
-} catch (error) {
-  console.error("Erreur création mission :", error);
-  message.textContent = "Erreur : " + error.message;
-} finally {
-  submitButton.disabled = false;
-}
+        await showMarketplacePaymentInstructions(paymentId);
+
+      } catch (error) {
+        console.error("Erreur création mission :", error);
+        message.textContent = "Erreur : " + error.message;
+        submitButton.disabled = false;
+      }
     });
 };
 
+
+/* AFFICHAGE SÉCURISÉ DES INSTRUCTIONS DE PAIEMENT */
+
+async function showMarketplacePaymentInstructions(paymentId) {
+  showPageMessage("Chargement des instructions de paiement...");
+
+  try {
+    const { data, error } = await client.functions.invoke(
+      "get-marketplace-payment-instructions",
+      {
+        body: { payment_id: paymentId }
+      }
+    );
+
+    if (error) throw error;
+    if (!data?.success || !data?.payment?.deposit_address) {
+      throw new Error(data?.error || "Instructions de paiement indisponibles.");
+    }
+
+    const payment = data.payment;
+
+    pagecontent.innerHTML = `
+      <div class="page-header">
+        <h2>Finaliser le paiement</h2>
+        <p>Ta mission attend la confirmation de ton paiement.</p>
+      </div>
+
+      <div class="card" style="padding:20px;">
+        <h3>${escapeHTML(payment.title)}</h3>
+
+        <p>Montant à payer :</p>
+        <h2>${escapeHTML(formatUSDT(payment.amount_usdt))}</h2>
+
+        <p><strong>Réseau obligatoire :</strong> TRC20</p>
+        <p><strong>Cryptomonnaie :</strong> USDT</p>
+
+        <label>Adresse de dépôt PICOTEARN</label>
+        <input
+          id="marketplaceDepositAddress"
+          type="text"
+          readonly
+          value="${escapeHTML(payment.deposit_address)}"
+        >
+
+        <button type="button" id="copyMarketplaceAddress"
+          class="btn secondary">
+          Copier l'adresse
+        </button>
+
+        <hr>
+
+        <p style="color:#ffb45c;">
+          Attention : envoie exactement le montant demandé
+          sur le réseau TRC20. Vérifie l'adresse avant de confirmer.
+        </p>
+
+        <form id="marketplaceTxidForm">
+          <label>TXID de ta transaction Binance</label>
+          <input
+            type="text"
+            id="marketplaceTxid"
+            minlength="64"
+            maxlength="64"
+            placeholder="Colle ici ton TXID"
+            required
+          >
+
+          <button type="submit" class="btn primary">
+            Envoyer et vérifier mon paiement
+          </button>
+
+          <p id="marketplacePaymentMessage"></p>
+        </form>
+      </div>
+    `;
+
+    document.getElementById("copyMarketplaceAddress")
+      .addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(payment.deposit_address);
+          document.getElementById("marketplacePaymentMessage").textContent =
+            "Adresse copiée.";
+        } catch {
+          document.getElementById("marketplaceDepositAddress").select();
+          document.getElementById("marketplacePaymentMessage").textContent =
+            "Adresse sélectionnée. Fais Ctrl+C pour copier.";
+        }
+      });
+
+    document.getElementById("marketplaceTxidForm")
+      .addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const txid = document.getElementById("marketplaceTxid")
+          .value.trim().toLowerCase();
+
+        const message = document.getElementById("marketplacePaymentMessage");
+        const button = this.querySelector("button[type='submit']");
+
+        if (!/^[a-f0-9]{64}$/.test(txid)) {
+          message.textContent = "Le TXID doit contenir 64 caractères hexadécimaux.";
+          return;
+        }
+
+        button.disabled = true;
+        message.textContent = "Enregistrement du TXID...";
+
+        try {
+          const { error: submitError } = await client.rpc(
+            "submit_marketplace_payment_txid",
+            {
+              p_payment_id: paymentId,
+              p_transaction_id: txid
+            }
+          );
+
+          if (submitError) throw submitError;
+
+          message.textContent = "TXID enregistré. Vérification sur la blockchain...";
+
+          const { data: verification, error: verifyError } =
+            await client.functions.invoke(
+              "verify-marketplace-payment",
+              {
+                body: { payment_id: paymentId }
+              }
+            );
+
+          if (verifyError) {
+            throw new Error(
+              "TXID enregistré, mais vérification impossible pour le moment. " +
+              verifyError.message
+            );
+          }
+
+          if (verification?.success) {
+            message.textContent =
+              verification.message ||
+              "Vérification terminée. Ton paiement attend la confirmation de PICOTEARN.";
+          } else {
+            message.textContent =
+              verification?.error ||
+              "TXID enregistré. La vérification n'a pas encore abouti. Réessaie ultérieurement.";
+          }
+
+        } catch (error) {
+          console.error("Erreur paiement Marketplace :", error);
+          message.textContent = "Information : " + error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+  } catch (error) {
+    console.error("Erreur instructions paiement :", error);
+    showPageMessage("Impossible de charger les instructions : " + error.message);
+  }
+}
 
 /* MARKETPLACE PICOTEARN */
 
