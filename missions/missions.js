@@ -193,6 +193,7 @@ async function displayPage(page) {
 
   if (page === "home") return showHome();
   if (page === "missions") return showMissions();
+  if (page === "marketplace") return showMarketplace();
   if (page === "profile") return showProfile();
   if (page === "rewards") return showRewards();
   if (page === "submissions") return showSubmissions();
