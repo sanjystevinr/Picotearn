@@ -230,6 +230,8 @@ window.showMarketplace = async function() {
   `;
 
   const container = document.getElementById("marketplaceOrders");
+   document.getElementById("publishMarketplaceMission")
+  ?.addEventListener("click", showPublishMissionForm);
 
   const { data, error } = await client
     .from("marketplace_orders")
