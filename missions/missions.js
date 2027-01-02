@@ -346,6 +346,70 @@ try {
     });
 };
 
+/* MARKETPLACE PICOTEARN */
+
+async function showMarketplace() {
+  showPageMessage("Chargement de la Marketplace...");
+
+  try {
+    const { data, error } = await client
+      .from("marketplace_orders")
+      .select("id,title,description,category,budget_usdt,estimated_days,created_at")
+      .eq("status", "open")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    let html = `
+      <div class="page-header">
+        <h2>Marketplace PICOTEARN</h2>
+        <p>Découvre les missions proposées par les clients.</p>
+      </div>
+
+      <div class="card" style="padding:20px;">
+        <h3>Tu as un travail à proposer ?</h3>
+        <p>Les particuliers et les entreprises peuvent publier leurs missions.</p>
+        <button type="button" id="publishMarketplaceMission"
+                class="btn primary">
+          + Publier une mission
+        </button>
+      </div>
+
+      <h3>Missions financées disponibles</h3>
+    `;
+
+    if (!data || data.length === 0) {
+      html += `
+        <div class="card" style="padding:20px;">
+          <p>Aucune mission financée n'est disponible pour le moment.</p>
+          <p>Reviens bientôt découvrir les nouvelles missions !</p>
+        </div>
+      `;
+    } else {
+      data.forEach(mission => {
+        html += `
+          <div class="quick-item">
+            <h3>${escapeHTML(mission.title)}</h3>
+            <p>${escapeHTML(mission.description || "")}</p>
+            <p>Catégorie : ${escapeHTML(mission.category || "Autre")}</p>
+            <p>Budget : ${escapeHTML(formatUSDT(mission.budget_usdt))}</p>
+            <p>Délai : ${escapeHTML(mission.estimated_days || 0)} jours</p>
+          </div>
+        `;
+      });
+    }
+
+    pagecontent.innerHTML = html;
+
+    document.getElementById("publishMarketplaceMission")
+      ?.addEventListener("click", window.showPublishMissionForm);
+
+  } catch (error) {
+    console.error("Erreur Marketplace :", error);
+    showPageMessage("Impossible de charger la Marketplace : " + error.message);
+  }
+}
+
 /* ACCUEIL */
 
 async function showHome() {
