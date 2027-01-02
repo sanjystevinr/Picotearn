@@ -205,6 +205,7 @@ async function displayPage(page) {
   if (page === "submissions") return showSubmissions();
   if (page === "withdrawals") return showWithdrawals();
   if (page === "referrals") return showReferrals();
+  if (page === "admin") return showAdmin();
 
   showPageMessage("Cette page n'est pas disponible.");
 }
