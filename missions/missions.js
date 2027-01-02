@@ -1124,7 +1124,7 @@ async function updateConfirmedBalance() {
       messageElement.textContent = "Erreur de récupération du solde.";
     }
   }
-}/* NAVIGATION DU MENU PICOTEARN */
+/* NAVIGATION DU MENU PICOTEARN */
 
 document.addEventListener("click", function(event) {
   const button = event.target.closest("[data-page]");
