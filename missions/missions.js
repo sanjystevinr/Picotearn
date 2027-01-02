@@ -203,6 +203,60 @@ async function displayPage(page) {
   showPageMessage("Cette page n'est pas disponible.");
 }
 
+async function showMarketplace() {
+  pagecontent.innerHTML = `
+    <div class="page-header">
+      <h2>Marketplace PICOTEARN</h2>
+      <p>Découvre les missions proposées par les clients.</p>
+    </div>
+    <div id="marketplaceOrders">
+      Chargement des missions...
+    </div>
+  `;
+
+  const container = document.getElementById("marketplaceOrders");
+
+  const { data, error } = await client
+    .from("marketplace_orders")
+    .select("id, title, description, category, budget_usdt, estimated_days, created_at")
+    .eq("status", "open")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Impossible de charger les missions.";
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML = `
+      <p>Aucune mission financée n'est disponible pour le moment.</p>
+      <p>Reviens bientôt découvrir les nouvelles missions !</p>
+    `;
+    return;
+  }
+
+  container.innerHTML = data.map(mission => {
+    const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+
+    return `
+      <div class="card" style="margin-bottom:16px;padding:20px;">
+        <h3>${safe(mission.title)}</h3>
+        <p>${safe(mission.description)}</p>
+        <p><strong>Catégorie :</strong> ${safe(mission.category)}</p>
+        <p><strong>Budget :</strong> ${safe(mission.budget_usdt)} USDT</p>
+        <p><strong>Délai :</strong> ${safe(mission.estimated_days)} jours</p>
+      </div>
+    `;
+  }).join("");
+}
+
 /* ACCUEIL */
 
 async function showHome() {
