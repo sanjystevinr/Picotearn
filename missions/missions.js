@@ -213,82 +213,28 @@ async function displayPage(page) {
 async function checkAdminAccess() {
   const adminButton = document.getElementById("adminMenuButton");
 
-  if (!adminButton) return;
+  console.log("TEST ADMIN : début");
 
-  adminButton.style.display = "none";
+  if (!adminButton) {
+    console.error("Bouton admin introuvable dans HTML");
+    return;
+  }
+
+  const { data: sessionData } = await client.auth.getSession();
+
+  console.log("SESSION :", sessionData.session);
 
   const { data, error } = await client.rpc("is_picotearn_admin");
 
+  console.log("RÉSULTAT ADMIN :", data);
+  console.log("ERREUR ADMIN :", error);
+
   if (!error && data === true) {
-    adminButton.style.display = "";
+    adminButton.style.display = "inline-flex";
+    console.log("ADMIN AUTORISÉ");
+  } else {
+    console.log("ADMIN NON AUTORISÉ");
   }
-}
-
-window.showMarketplace = async function() {
-  pagecontent.innerHTML = `
-   <div class="page-header">
-  <h2>Marketplace PICOTEARN</h2>
-  <p>Découvre les missions proposées par les clients.</p>
-
-  <button
-    type="button"
-    id="publishMarketplaceMission"
-    class="btn primary"
-    style="margin-top:15px;"
-  >
-    + Publier une mission
-  </button>
-</div>
-    <div id="marketplaceOrders">
-      Chargement des missions...
-    </div>
-  `;
-
-const container = document.getElementById("marketplaceOrders");
-
-document.getElementById("publishMarketplaceMission").onclick = function() {
-  window.showPublishMissionForm();
-};
-   
-  const { data, error } = await client
-    .from("marketplace_orders")
-    .select("id, title, description, category, budget_usdt, estimated_days, created_at")
-    .eq("status", "open")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    container.textContent = "Impossible de charger les missions.";
-    console.error(error);
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    container.innerHTML = `
-      <p>Aucune mission financée n'est disponible pour le moment.</p>
-      <p>Reviens bientôt découvrir les nouvelles missions !</p>
-    `;
-    return;
-  }
-
-  container.innerHTML = data.map(mission => {
-    const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[char]);
-
-    return `
-      <div class="card" style="margin-bottom:16px;padding:20px;">
-        <h3>${safe(mission.title)}</h3>
-        <p>${safe(mission.description)}</p>
-        <p><strong>Catégorie :</strong> ${safe(mission.category)}</p>
-        <p><strong>Budget :</strong> ${safe(mission.budget_usdt)} USDT</p>
-        <p><strong>Délai :</strong> ${safe(mission.estimated_days)} jours</p>
-      </div>
-    `;
-  }).join("");
 }
 
 window.showPublishMissionForm = function() {
