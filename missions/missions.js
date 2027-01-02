@@ -449,8 +449,9 @@ async function showMarketplacePaymentInstructions(paymentId) {
         message.textContent = "Enregistrement du TXID...";
 
         try {
-           console.log("PAYMENT ID :", paymentId);
-console.log("TXID FORMAT VALIDE :", /^[a-fA-F0-9]{64}$/.test(txid));
+        console.log("LONGUEUR TXID :", txid.length);
+        console.log("TXID HEX VALIDE :", /^[a-f0-9]+$/.test(txid));
+        console.log("TXID 64 CARACTÈRES :", txid.length === 64);
           const { error: submitError } = await client.rpc(
             "submit_marketplace_payment_txid",
             {
