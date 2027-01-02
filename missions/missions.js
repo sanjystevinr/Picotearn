@@ -222,7 +222,7 @@ async function checkAdminAccess() {
 
   const { data: sessionData } = await client.auth.getSession();
 
-  console.log("SESSION :", sessionData.session);
+  console.log("SESSION ACTIVE :", Boolean(sessionData.session));
 
   const { data, error } = await client.rpc("is_picotearn_admin");
 
