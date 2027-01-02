@@ -229,16 +229,11 @@ window.showMarketplace = async function() {
     </div>
   `;
 
-  const container = document.getElementById("marketplaceOrders");
- document.getElementById("publishMarketplaceMission")
-  ?.addEventListener("click", () => {
-    if (typeof window.showPublishMissionForm === "function") {
-      window.showPublishMissionForm();
-    } else {
-      console.error("La fonction showPublishMissionForm est introuvable.");
-      alert("Le formulaire n'est pas encore chargé.");
-    }
-  });
+const container = document.getElementById("marketplaceOrders");
+
+document.getElementById("publishMarketplaceMission").onclick = function() {
+  window.showPublishMissionForm();
+};
    
   const { data, error } = await client
     .from("marketplace_orders")
