@@ -21,6 +21,12 @@ let client = null;
 let currentUser = null;
 let busy = false;
 
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.addEventListener("click", () => {
+    displayPage(button.dataset.page);
+  });
+});
+
 function showMessage(message, error = false) {
   if (!msg) return;
   msg.textContent = message;
