@@ -1118,7 +1118,10 @@ if (client) {
       showLogin();
     }
 
-    if (event === "SIGNED_IN") {
+    if (
+      (event === "SIGNED_IN" || event === "INITIAL_SESSION") &&
+      session
+    ) {
       setTimeout(() => {
         checkAdminAccess();
       }, 500);
