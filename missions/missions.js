@@ -950,7 +950,7 @@ async function showReferrals() {
       </section>
     `;
 
-    document.getElementById("copyReferral")
+    document.getElementById("copyReferralLink")
       ?.addEventListener("click", async () => {
         const field = document.getElementById("referralLink");
 
