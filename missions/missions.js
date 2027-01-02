@@ -339,7 +339,7 @@ window.showPublishMissionForm = function() {
   `;
 
   document.getElementById("marketplaceMissionForm")
-    .addEventListener("submit", function(event) {
+    .addEventListener("submit", async function(event) {
       event.preventDefault();
 
       const title = document.getElementById("missionTitle").value.trim();
