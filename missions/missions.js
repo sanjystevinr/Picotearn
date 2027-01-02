@@ -470,22 +470,33 @@ async function showMarketplacePaymentInstructions(paymentId) {
             );
 
           if (verifyError) {
-            throw new Error(
-              "TXID enregistré, mais vérification impossible pour le moment. " +
-              verifyError.message
-            );
-          }
+  let details = "";
 
-          if (verification?.success) {
-            message.textContent =
-              verification.message ||
-              "Vérification terminée. Ton paiement attend la confirmation de PICOTEARN.";
-          } else {
-            message.textContent =
-              verification?.error ||
-              "TXID enregistré. La vérification n'a pas encore abouti. Réessaie ultérieurement.";
-          }
+  try {
+    if (verifyError.context) {
+      const response = await verifyError.context.json();
+      details = response.error || response.message || "";
+    }
+  } catch (e) {
+    console.log("Impossible de lire le détail de l'erreur.");
+  }
 
+  message.textContent =
+    "Vérification : " +
+    (details || verifyError.message || "Erreur inconnue.");
+
+} else if (verification?.success) {
+
+  message.textContent =
+    verification.message ||
+    "Paiement vérifié. En attente de confirmation PICOTEARN.";
+
+} else {
+
+  message.textContent =
+    verification?.error ||
+    "La vérification n'a pas abouti. Réessaie ultérieurement.";
+}
         } catch (error) {
           console.error("Erreur paiement Marketplace :", error);
           message.textContent = "Information : " + error.message;
