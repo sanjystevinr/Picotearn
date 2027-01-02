@@ -209,7 +209,7 @@ async function displayPage(page) {
   showPageMessage("Cette page n'est pas disponible.");
 }
 
-async function showMarketplace() {
+window.showMarketplace = async function() {
   pagecontent.innerHTML = `
     <div class="page-header">
       <h2>Marketplace PICOTEARN</h2>
