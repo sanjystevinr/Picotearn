@@ -1076,7 +1076,7 @@ if (client) {
 }
 
   initializeApp();
-}
+
 /* MISE À JOUR DU SOLDE EN HAUT DE PAGE */
 
 async function updateConfirmedBalance() {
