@@ -462,12 +462,37 @@ async function showMarketplacePaymentInstructions(paymentId) {
           message.textContent = "TXID enregistré. Vérification sur la blockchain...";
 
           const { data: verification, error: verifyError } =
-            await client.functions.invoke(
-              "verify-marketplace-payment",
-              {
-                body: { payment_id: paymentId }
-              }
-            );
+  await client.functions.invoke(
+    "verify-marketplace-payment",
+    {
+      body: { payment_id: paymentId }
+    }
+  );
+
+console.log("RÉPONSE VÉRIFICATION :", verification);
+console.log("ERREUR VÉRIFICATION :", verifyError);
+
+if (verifyError) {
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/verify-marketplace-payment`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${(await client.auth.getSession()).data.session.access_token}`,
+          "apikey": SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({ payment_id: paymentId })
+      }
+    );
+
+    const details = await response.json();
+    message.textContent = "Vérification : " + (details.error || details.message || "Erreur inconnue.");
+  } catch (e) {
+    message.textContent = "Erreur de communication avec le serveur.";
+  }
+}
 
           if (verifyError) {
   let details = "";
