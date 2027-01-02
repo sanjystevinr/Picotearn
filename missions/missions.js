@@ -1117,7 +1117,14 @@ if (client) {
     if (event === "SIGNED_OUT") {
       showLogin();
     }
+
+    if (event === "SIGNED_IN") {
+      setTimeout(() => {
+        checkAdminAccess();
+      }, 500);
+    }
   });
+}
 
   initializeApp();
 }
